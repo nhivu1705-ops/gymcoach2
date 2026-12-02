@@ -9,6 +9,7 @@ import { MovementStep } from "./MovementStep";
 import { adjustForInjuries, INJURY_KEY, isZoneList, toggleZone } from "@/lib/session/injury";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { playSfx, unlockSfx } from "./sfx";
+import { unlockSpeech } from "./speech";
 import { focusForDate } from "@/lib/session/week";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
@@ -43,7 +44,11 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
   const [sfxOn, setSfxOn] = useStoredValue<boolean>(SFX_KEY, isBool, true);
   const [injuries, setInjuries] = useStoredValue<InjuryZone[]>(INJURY_KEY, isZoneList, EMPTY_ZONES);
-  const toggleVoice = () => setVoiceOn(!voiceOn);
+  const toggleVoice = () => {
+    // Bật tiếng là một lần chạm: mở khoá giọng nói ngay tại đây
+    if (!voiceOn) unlockSpeech();
+    setVoiceOn(!voiceOn);
+  };
   const [choice, setChoice] = useState<SourceChoice | null>(null);
   const [state, dispatch] = useReducer(workoutReducer, undefined, () => createWorkout("base"));
   const [history, setHistory] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY_HISTORY);
@@ -111,6 +116,7 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
   const cooldownMoves = useMemo(() => cooldownFor(cooldownGroups), [cooldownGroups]);
   const beginWith = (action: () => void) => {
     unlockSfx();
+    unlockSpeech();
     setCooldownDone(false);
     setPending(() => action);
   };
