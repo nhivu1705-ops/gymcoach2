@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { Card } from "@/components/ui/Card";
 import { TODAY_EXERCISES } from "@/lib/session/plan";
-import { buildCustomSets, GOALS, type Goal } from "@/lib/session/plan";
+import { buildCustomSets, GOALS, type Goal, type SetPlan } from "@/lib/session/plan";
 import { createWorkout, workoutReducer, type Feeling } from "@/lib/session/workout";
 import { saveFeeling } from "@/lib/storage";
 import { HISTORY_KEY, isSessionRecord, progressionTargets, type SessionRecord } from "@/lib/progress/history";
@@ -151,6 +151,11 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
   };
 
   // Tập nhanh: một bài với số hiệp, mục tiêu và thời gian nghỉ tự chọn
+  const startTimeBox = (sets: SetPlan[]) => {
+    setChoice(null);
+    startedAt.current = new Date().toISOString();
+    dispatch({ type: "START", goal, customSets: sets });
+  };
   const startQuick = (q: QuickWorkout) => {
     setChoice(null);
     startedAt.current = new Date().toISOString();
@@ -224,7 +229,7 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
                 )}
               </Card>
             )}
-            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={adjusted.adjustments} />
+            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={adjusted.adjustments} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} />
           </div>
         </>
       )}
