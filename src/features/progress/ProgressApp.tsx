@@ -24,6 +24,8 @@ import {
 import { FEELING_LABEL } from "@/lib/session/workout";
 import { BackupPanel } from "./BackupPanel";
 import { MuscleHeatmap } from "./MuscleHeatmap";
+import { ChallengesPanel } from "./ChallengesPanel";
+import { ShareCardPanel } from "./ShareCardPanel";
 import { BodyMetrics } from "./BodyMetrics";
 
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
@@ -81,6 +83,8 @@ export function ProgressApp() {
           </Card>
         ) : (
           <>
+            <ChallengesPanel sessions={history} now={now} />
+            <ShareCardPanel sessions={history} now={now} />
             <div className="grid grid-cols-2 gap-3">
               <Card className="flex flex-col gap-1 border-accent/30 bg-gradient-to-br from-accent/25 via-zinc-900/70 to-zinc-900/70 shadow-[0_0_30px_rgba(212,255,58,0.12)]">
                 <div className="text-xs font-bold uppercase tracking-wider text-muted">Streak hiện tại</div>
