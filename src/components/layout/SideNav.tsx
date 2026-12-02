@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "./nav-items";
 import { NavIcon } from "./NavIcon";
 
-const ICONS = ["coach", "library", "nutrition", "progress"] as const;
-
 // Sidebar cho màn hình từ md trở lên
 export function SideNav() {
   const pathname = usePathname();
@@ -16,7 +14,7 @@ export function SideNav() {
         GYM<span className="text-accent">COACH</span>
       </div>
       <nav aria-label="Điều hướng chính" className="flex flex-col gap-1">
-        {NAV_ITEMS.map((item, i) => {
+        {NAV_ITEMS.map((item) => {
           const active = pathname === item.href;
           return (
             <Link
@@ -30,7 +28,7 @@ export function SideNav() {
               {active && (
                 <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />
               )}
-              <NavIcon name={ICONS[i]} className="h-5 w-5" />
+              <NavIcon name={item.icon} className="h-5 w-5" />
               {item.label}
             </Link>
           );

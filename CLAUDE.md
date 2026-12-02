@@ -19,7 +19,9 @@ Next.js 16 có thay đổi so với bản cũ. Trước khi dùng API mới, đ�
 src/
   app/                    # route của App Router, chỉ ghép UI, không chứa logic
     layout.tsx            # AppShell + font + theme
-    page.tsx              # redirect sang /coach
+    page.tsx              # "/": Landing nếu chưa làm bảng hỏi, Tổng quan nếu đã làm
+    onboarding/page.tsx   # bảng hỏi 5 bước (mục tiêu, trình độ, lịch, vùng đau, dụng cụ)
+    chat/page.tsx         # Chat với PT (Gemini qua route /api/coach-chat)
     coach/page.tsx        # AI Tập Luyện (camera)
     library/page.tsx      # Thư Viện bài tập
     nutrition/page.tsx    # Thực Đơn & Dinh Dưỡng

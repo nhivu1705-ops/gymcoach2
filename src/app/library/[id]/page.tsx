@@ -24,7 +24,11 @@ async function ExerciseContent({ params }: { params: Promise<{ id: string }> }) 
   if (!exercise) notFound();
   return (
     <>
-      <PageHeader eyebrow="Chi tiết bài tập" title={exercise.nameVi} description={exercise.nameEn} />
+      <PageHeader
+        eyebrow="Chi tiết bài tập"
+        title={exercise.nameVi}
+        description={exercise.nameEn.trim().toLowerCase() !== exercise.nameVi.trim().toLowerCase() ? exercise.nameEn : undefined}
+      />
       <div className="p-5 md:p-8">
         <ExerciseDetail exercise={exercise} />
       </div>

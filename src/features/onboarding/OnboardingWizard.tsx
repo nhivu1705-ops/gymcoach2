@@ -1,0 +1,207 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Card } from "@/components/ui/Card";
+import {
+  DAYS_RANGE,
+  DEFAULT_ONBOARDING,
+  EQUIPMENT_LABEL,
+  LEVEL_LABEL,
+  saveOnboarding,
+  type Equipment,
+  type FitnessLevel,
+  type Onboarding,
+} from "@/lib/onboarding/onboarding";
+import { GOALS, type Goal } from "@/lib/session/plan";
+import { INJURY_LABEL, INJURY_ZONES, saveInjuries, toggleZone } from "@/lib/session/injury";
+import type { InjuryZone } from "@/lib/pose/exercises/types";
+import { writeJSON } from "@/lib/storage";
+
+const GOAL_KEY = "gymcoach.goal.v1";
+const TOTAL_STEPS = 5;
+
+const GOAL_HINT: Record<Goal, string> = {
+  muscle: "Tập nặng hơn, nghỉ dài để hồi sức",
+  fatloss: "Nhiều rep hơn, nghỉ ngắn để giữ nhịp",
+  base: "Làm quen kỹ thuật, nhịp vừa phải",
+};
+
+// Bảng hỏi 5 bước. Kết quả lưu vào hồ sơ, đặt mục tiêu cho trang Tập và vùng cần chú ý.
+export function OnboardingWizard() {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState<Onboarding>(DEFAULT_ONBOARDING);
+  const [error, setError] = useState<string | null>(null);
+
+  const finish = () => {
+    if (!saveOnboarding(data)) {
+      setError("Không lưu được. Trình duyệt có thể đang chặn bộ nhớ, hãy thử lại.");
+      return;
+    }
+    writeJSON(GOAL_KEY, data.goal);
+    saveInjuries(data.injuries);
+    router.push("/");
+  };
+
+  const next = () => (step === TOTAL_STEPS - 1 ? finish() : setStep((s) => s + 1));
+  const back = () => setStep((s) => Math.max(0, s - 1));
+
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-5 md:p-8">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.2em] text-muted">
+          <span>Bước {step + 1} / {TOTAL_STEPS}</span>
+          {step > 0 && (
+            <button type="button" onClick={back} className="normal-case tracking-normal text-muted hover:text-text">
+              ← Quay lại
+            </button>
+          )}
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden>
+          <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }} />
+        </div>
+      </div>
+
+      <Card className="flex flex-col gap-6">
+        {step === 0 && (
+          <Choice<Goal>
+            title="Mục tiêu của bạn là gì?"
+            value={data.goal}
+            options={(Object.keys(GOALS) as Goal[]).map((g) => ({ value: g, label: GOALS[g].label, hint: GOAL_HINT[g] }))}
+            onChange={(goal) => setData({ ...data, goal })}
+          />
+        )}
+        {step === 1 && (
+          <Choice<FitnessLevel>
+            title="Bạn đã tập được bao lâu?"
+            value={data.level}
+            options={(Object.keys(LEVEL_LABEL) as FitnessLevel[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))}
+            onChange={(level) => setData({ ...data, level })}
+          />
+        )}
+        {step === 2 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-black">Một tuần bạn muốn tập mấy buổi?</h2>
+            <div className="flex items-center justify-center gap-6">
+              <button
+                type="button"
+                aria-label="Giảm số buổi"
+                disabled={data.daysPerWeek <= DAYS_RANGE.min}
+                onClick={() => setData({ ...data, daysPerWeek: Math.max(DAYS_RANGE.min, data.daysPerWeek - 1) })}
+                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+              >
+                −
+              </button>
+              <span className="min-w-20 text-center text-5xl font-black text-accent">{data.daysPerWeek}</span>
+              <button
+                type="button"
+                aria-label="Tăng số buổi"
+                disabled={data.daysPerWeek >= DAYS_RANGE.max}
+                onClick={() => setData({ ...data, daysPerWeek: Math.min(DAYS_RANGE.max, data.daysPerWeek + 1) })}
+                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+              >
+                +
+              </button>
+            </div>
+            <p className="text-center text-sm text-muted">buổi mỗi tuần. Người mới nên bắt đầu từ 3 buổi.</p>
+          </div>
+        )}
+        {step === 3 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-black">Có vùng nào đang đau hoặc cần chú ý không?</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {INJURY_ZONES.map((z) => {
+                const on = data.injuries.includes(z);
+                return (
+                  <ToggleChip key={z} active={on} onClick={() => setData({ ...data, injuries: toggleZone(data.injuries, z) })}>
+                    {INJURY_LABEL[z]}
+                  </ToggleChip>
+                );
+              })}
+            </div>
+            <ToggleChip active={data.injuries.length === 0} onClick={() => setData({ ...data, injuries: [] as InjuryZone[] })}>
+              Không có vùng nào
+            </ToggleChip>
+          </div>
+        )}
+        {step === 4 && (
+          <Choice<Equipment>
+            title="Bạn tập ở đâu?"
+            value={data.equipment}
+            options={(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((e) => ({ value: e, label: EQUIPMENT_LABEL[e] }))}
+            onChange={(equipment) => setData({ ...data, equipment })}
+          />
+        )}
+      </Card>
+
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+
+      <button type="button" onClick={next} className="rounded-xl bg-accent px-5 py-4 text-base font-black text-accent-ink">
+        {step === TOTAL_STEPS - 1 ? "Hoàn tất" : "Tiếp tục"}
+      </button>
+      <p className="text-center text-xs text-muted">Bạn có thể làm lại bảng hỏi này bất cứ lúc nào từ trang Tổng quan.</p>
+    </div>
+  );
+}
+
+function Choice<T extends string>({
+  title,
+  value,
+  options,
+  onChange,
+}: {
+  title: string;
+  value: T;
+  options: { value: T; label: string; hint?: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-xl font-black">{title}</h2>
+      <div role="radiogroup" aria-label={title} className="grid gap-2">
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(o.value)}
+              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
+                active ? "border-accent bg-accent/10" : "border-white/10 hover:border-white/25"
+              }`}
+            >
+              <span className="flex flex-col">
+                <span className="font-bold">{o.label}</span>
+                {o.hint && <span className="text-xs text-muted">{o.hint}</span>}
+              </span>
+              <span
+                aria-hidden
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${active ? "border-accent bg-accent text-accent-ink" : "border-white/25"}`}
+              >
+                {active ? "✓" : ""}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ToggleChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition-colors ${
+        active ? "border-accent bg-accent/10 text-accent" : "border-white/10 text-muted hover:border-white/25 hover:text-text"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
