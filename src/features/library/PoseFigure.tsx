@@ -19,14 +19,20 @@ function anim(attr: string, a: number, b: number) {
 }
 
 /** Minh họa tư thế động trên nền lưới kỹ thuật: hai pha lặp lại, các khớp chính sáng lime. */
-export function PoseFigure({ exerciseId, label }: { exerciseId: string; label: string }) {
+export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId: string; label: string; compact?: boolean }) {
   const phases = FIGURES[exerciseId];
   if (!phases) return null;
   const up = buildFigure(phases.up);
   const down = buildFigure(phases.down);
   return (
     <figure className="flex w-full flex-col items-center gap-2">
-      <div className="relative w-full max-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-950">
+      <div
+        className={
+          compact
+            ? "relative w-full max-w-[150px]"
+            : "relative w-full max-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
+        }
+      >
         <svg viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`} className="block w-full" role="img" aria-label={`Minh họa tư thế ${label}`}>
           <defs>
             <pattern id="pose-grid" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -62,7 +68,7 @@ export function PoseFigure({ exerciseId, label }: { exerciseId: string; label: s
           ))}
         </svg>
       </div>
-      <figcaption className="text-xs text-muted">Minh họa: lặp lại hai pha, chỉ mang tính tham khảo tư thế.</figcaption>
+      {!compact && <figcaption className="text-xs text-muted">Minh họa: lặp lại hai pha, chỉ mang tính tham khảo tư thế.</figcaption>}
     </figure>
   );
 }

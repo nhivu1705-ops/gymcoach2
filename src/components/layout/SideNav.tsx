@@ -23,12 +23,13 @@ export function SideNav() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                active
-                  ? "bg-accent text-accent-ink shadow-[0_0_20px_rgba(212,255,58,0.25)]"
-                  : "text-muted hover:bg-white/5 hover:text-text"
+              className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                active ? "bg-accent/12 text-accent" : "text-muted hover:bg-white/5 hover:text-text"
               }`}
             >
+              {active && (
+                <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />
+              )}
               <NavIcon name={ICONS[i]} className="h-5 w-5" />
               {item.label}
             </Link>

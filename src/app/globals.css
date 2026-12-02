@@ -5,6 +5,8 @@
   --color-bg: #09090b;
   --color-surface: #18181b;
   --color-surface-2: #27272a;
+  /* Nền thẻ: sáng hơn nền trang một chút để tách lớp rõ hơn */
+  --color-card: #141418;
   --color-border: rgba(255, 255, 255, 0.1);
   --color-text: #fafafa;
   --color-muted: #a1a1aa;
@@ -13,7 +15,7 @@
   --color-danger: #ff5c5c;
   --color-ok: #3ddc84;
   --color-warn: #ffb347;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -58,6 +60,13 @@ body {
 
 .animate-flash {
   animation: flash 0.6s ease-out forwards;
+}
+
+/* Lưới kỹ thuật mờ dùng làm nền khung minh họa */
+.bg-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Thanh cuộn ngang ẩn, vẫn vuốt được */
