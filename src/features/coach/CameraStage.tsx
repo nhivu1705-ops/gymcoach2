@@ -1,0 +1,431 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { PoseLandmarker } from "@mediapipe/tasks-vision";
+import { EXERCISES } from "@/lib/pose/exercises";
+import { checkCalibration, createCountdown } from "@/lib/pose/calibration";
+import { createRepCounter } from "@/lib/pose/repCounter";
+import { createHoldCounter } from "@/lib/pose/hold";
+import { describeMetrics, type MetricReading } from "@/lib/pose/debug";
+import { ProgressRing } from "@/components/ui/ProgressRing";
+import type { Landmarks } from "@/lib/pose/landmarks";
+import { createSpeechPolicy } from "@/lib/voice/policy";
+import { recordRep, type SetStats } from "@/lib/session/workout";
+import { validUnit, type SetPlan } from "@/lib/session/plan";
+import { drawSkeleton } from "./draw";
+import { speakVi } from "./speech";
+import { useWakeLock } from "./useWakeLock";
+import { playSfx } from "./sfx";
+import { shouldPlayAgain } from "@/lib/audio/sfx-plan";
+import { type Facing, useVideoSource } from "./useVideoSource";
+
+export type SourceChoice = { kind: "camera"; facing: Facing } | { kind: "file"; file: File };
+
+interface Hud {
+  hint: string | null;
+  countdown: 3 | 2 | 1 | "start" | null;
+  validReps: number;
+  totalAttempts: number;
+  cue: string | null;
+}
+
+const EMPTY_HUD: Hud = { hint: null, countdown: null, validReps: 0, totalAttempts: 0, cue: null };
+
+interface Props {
+  stage: "calibrate" | "active";
+  set: SetPlan;
+  landmarker: PoseLandmarker;
+  choice: SourceChoice;
+  voiceOn: boolean;
+  onToggleVoice: () => void;
+  onChoice: (c: SourceChoice | null) => void;
+  onCalibrated: () => void;
+  onSetDone: (stats: SetStats) => void;
+  /** Gợi ý góc đặt camera của bài đang tập. */
+  cameraTip?: string;
+  /** Hiệu ứng âm thanh bật hay tắt. */
+  sfxOn: boolean;
+  onToggleSfx: () => void;
+}
+
+const EMPTY_STATS: SetStats = { validReps: 0, totalAttempts: 0, faultCounts: {} };
+
+export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleVoice, onChoice, onCalibrated, onSetDone, cameraTip, sfxOn, onToggleSfx }: Props) {
+  const src = useVideoSource();
+  // Giữ màn hình sáng suốt lúc đang vào vị trí và tập; component này chỉ tồn tại trong các giai đoạn đó
+  useWakeLock(true);
+  const { videoRef, kind, error } = src;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hud, setHud] = useState<Hud>(EMPTY_HUD);
+  const [starting, setStarting] = useState(true);
+  const [debugOn, setDebugOn] = useState(false);
+  const [debugRows, setDebugRows] = useState<MetricReading[]>([]);
+  const debugRef = useRef(false);
+  useEffect(() => {
+    debugRef.current = debugOn;
+  }, [debugOn]);
+
+  // Các giá trị đọc trong vòng lặp rAF, giữ trong ref để không phải khởi tạo lại vòng lặp
+  const voiceRef = useRef(voiceOn);
+  const onCalibratedRef = useRef(onCalibrated);
+  const onSetDoneRef = useRef(onSetDone);
+  const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: 3000 }));
+  const latestStats = useRef<SetStats>(EMPTY_STATS);
+  const sfxRef = useRef(sfxOn);
+  useEffect(() => {
+    voiceRef.current = voiceOn;
+    sfxRef.current = sfxOn;
+    onCalibratedRef.current = onCalibrated;
+    onSetDoneRef.current = onSetDone;
+  }, [voiceOn, sfxOn, onCalibrated, onSetDone]);
+
+  // Mở nguồn hình khi vào màn hình, và tắt khi rời đi
+  const { startCamera, loadFile, restartFile, stop } = src;
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      setStarting(true);
+      if (choice.kind === "camera") await startCamera(choice.facing);
+      else loadFile(choice.file);
+      if (alive) setStarting(false);
+    })();
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, [choice, startCamera, loadFile, stop]);
+
+  // Vòng lặp nhận dạng: calibration khi stage = calibrate, đếm rep khi stage = active
+  useEffect(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas || kind === null) return;
+
+    if (stage === "calibrate" && kind === "file") restartFile();
+
+    const cfg = EXERCISES[set.exercise];
+    const countdown = createCountdown({ holdMs: 800, stepMs: 1000 });
+    // Bài đếm rep dùng bộ đếm rep; bài giữ tư thế (plank) dùng bộ đếm giây
+    const hold = cfg.mode === "hold" ? createHoldCounter(cfg) : null;
+    const counter = hold ? null : createRepCounter(cfg);
+    let nextSpeakSec = 10;
+    const policy = policyRef.current;
+    let stats: SetStats = { validReps: 0, totalAttempts: 0, faultCounts: {} };
+    latestStats.current = stats;
+    let lastTime = -1;
+    let spokenCount: number | null = null;
+    let finished = false;
+    let lastPush = 0;
+    let lastKey = "";
+    let raf = 0;
+    let sized = false;
+    let lastDebugPush = 0;
+
+    const pushHud = (next: Hud, now: number) => {
+      const key = JSON.stringify(next);
+      if (key === lastKey || now - lastPush < 120) return;
+      lastKey = key;
+      lastPush = now;
+      setHud(next);
+    };
+
+    let lastWarnAt: number | null = null;
+    const playOn = (kind: Parameters<typeof playSfx>[0]) => {
+      if (sfxRef.current) playSfx(kind);
+    };
+    const warnSound = (now: number) => {
+      if (shouldPlayAgain(lastWarnAt, now, 3000)) {
+        lastWarnAt = now;
+        playOn("formWarning");
+      }
+    };
+
+    const speak = (u: { kind: string; text: string } | null, interrupt = false) => {
+      if (u && voiceRef.current) speakVi(u.text, { interrupt });
+    };
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (video.readyState < 2 || video.currentTime === lastTime) return;
+      lastTime = video.currentTime;
+      if (!sized && video.videoWidth > 0) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        sized = true;
+      }
+      const now = performance.now();
+      let lm: Landmarks | null = null;
+      try {
+        lm = landmarker.detectForVideo(video, now).landmarks[0] ?? null;
+      } catch {
+        return;
+      }
+
+      // Chế độ Debug: dùng chung kết quả nhận dạng, cập nhật tối đa 5 lần mỗi giây
+      if (debugRef.current && lm && now - lastDebugPush > 200) {
+        lastDebugPush = now;
+        setDebugRows(describeMetrics(cfg.metrics, lm));
+      }
+
+      if (stage === "calibrate") {
+        if (!lm) {
+          drawSkeleton(canvas, null, []);
+          countdown.update(false, now);
+          pushHud({ ...EMPTY_HUD, hint: "Không thấy người. Đưa toàn thân vào khung hình." }, now);
+          return;
+        }
+        const cal = checkCalibration(lm, cfg.requiredJoints);
+        drawSkeleton(canvas, lm, []);
+        const cd = countdown.update(cal.ready, now);
+        if (cd.count !== null && cd.count !== spokenCount) {
+          spokenCount = cd.count;
+          speak(policy.countdown(cd.count), true);
+          playOn("beep");
+        }
+        if (cd.phase === "done" && !finished) {
+          finished = true;
+          speak(policy.start(), true);
+          playOn("beep");
+          onCalibratedRef.current();
+          return;
+        }
+        pushHud(
+          {
+            ...EMPTY_HUD,
+            hint: cal.ready ? "Giữ yên ở vị trí…" : cal.hint,
+            countdown: cd.count ?? (cd.phase === "done" ? "start" : null),
+          },
+          now,
+        );
+        return;
+      }
+
+      // stage === "active"
+      if (!lm) {
+        drawSkeleton(canvas, null, []);
+        pushHud({ ...EMPTY_HUD, hint: "Không thấy người. Đưa toàn thân vào khung hình.", validReps: stats.validReps, totalAttempts: stats.totalAttempts }, now);
+        return;
+      }
+      if (hold) {
+        const h = hold.update(lm, now);
+        if (!h.visible) {
+          drawSkeleton(canvas, null, []);
+          pushHud({ ...EMPTY_HUD, hint: h.hint, validReps: stats.validReps, totalAttempts: stats.totalAttempts }, now);
+          return;
+        }
+        drawSkeleton(canvas, lm, h.highlightJoints);
+        stats = { validReps: h.validSeconds, totalAttempts: h.totalSeconds, faultCounts: stats.faultCounts };
+        latestStats.current = stats;
+        // Đọc mốc mỗi 10 giây giữ đúng tư thế
+        if (h.validSeconds >= nextSpeakSec) {
+          nextSpeakSec += 10;
+          speak({ kind: "count", text: `Giữ được ${h.validSeconds} giây` });
+        }
+        if (h.cue) {
+          speak(policy.cue(h.cue, now));
+          warnSound(now);
+        }
+        pushHud(
+          { ...EMPTY_HUD, hint: h.inPosition ? null : h.hint, validReps: h.validSeconds, totalAttempts: h.totalSeconds, cue: h.cue },
+          now,
+        );
+        if (h.validSeconds >= set.targetReps && !finished) {
+          finished = true;
+          onSetDoneRef.current(stats);
+        }
+        return;
+      }
+      if (!counter) return;
+      const r = counter.update(lm, now);
+      if (!r.visible) {
+        drawSkeleton(canvas, null, []);
+        pushHud({ ...EMPTY_HUD, hint: r.hint, validReps: stats.validReps, totalAttempts: stats.totalAttempts }, now);
+        return;
+      }
+      drawSkeleton(canvas, lm, r.highlightJoints);
+
+      stats = {
+        validReps: r.validReps,
+        totalAttempts: r.totalAttempts,
+        faultCounts: r.completedRep ? recordRep(stats.faultCounts, r.completedRep) : stats.faultCounts,
+      };
+      latestStats.current = stats;
+
+      if (r.completedRep?.valid) {
+        speak(policy.repCount(r.validReps));
+        playOn("repSuccess");
+      }
+      if (r.cue) {
+        speak(policy.cue(r.cue, now));
+        warnSound(now);
+      }
+
+      pushHud(
+        {
+          ...EMPTY_HUD,
+          validReps: r.validReps,
+          totalAttempts: r.totalAttempts,
+          cue: r.cue,
+        },
+        now,
+      );
+
+      if (r.validReps >= set.targetReps && !finished) {
+        finished = true;
+        onSetDoneRef.current(stats);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [landmarker, stage, set, kind, videoRef, restartFile]);
+
+  const mirrored = choice.kind === "camera" && choice.facing === "user";
+  const mirrorStyle = mirrored ? { transform: "scaleX(-1)" } : undefined;
+  const exerciseName = EXERCISES[set.exercise].name;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-black shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          className="absolute inset-0 h-full w-full object-cover"
+          style={mirrorStyle}
+        />
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={mirrorStyle} />
+
+        {debugOn && (
+          <div className="pointer-events-none absolute left-3 top-14 rounded-lg bg-black/70 px-2 py-1.5 font-mono text-[11px] leading-5 text-accent">
+            {debugRows.length === 0 && <div className="text-muted">Chưa có số đo</div>}
+            {debugRows.map((r) => (
+              <div key={r.key}>
+                {r.key}: {r.value}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Lớp vignette tối nhẹ ở viền trên và dưới để chữ luôn nổi */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/75 to-transparent" />
+
+        {stage === "active" && hud.validReps > 0 && (
+          <div key={`flash-${hud.validReps}`} className="pointer-events-none absolute inset-0 rounded-3xl border-4 border-accent animate-flash" />
+        )}
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <div className="rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-text backdrop-blur-md">
+            {exerciseName} · Hiệp {set.setNumber}/{set.setsTotal}
+          </div>
+          {stage === "active" && (
+            <div className="rounded-2xl border border-white/15 bg-black/55 px-3 py-2 text-right backdrop-blur-md">
+              {EXERCISES[set.exercise].mode === "hold" ? (
+                <ProgressRing value={hud.validReps} max={set.targetReps} size={84} stroke={7}>
+                  <span className="text-2xl font-black leading-none text-accent">{hud.validReps}</span>
+                  <span className="text-[10px] text-muted">/ {set.targetReps}s</span>
+                </ProgressRing>
+              ) : (
+                <>
+                  <div className="text-4xl font-black leading-none text-accent drop-shadow-[0_0_10px_rgba(212,255,58,0.45)]">
+                    <span key={hud.validReps} className="inline-block animate-pop">
+                      {hud.validReps}
+                    </span>
+                    <span className="text-lg text-muted"> / {set.targetReps}</span>
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-muted">{validUnit(set.exercise)}</div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {stage === "calibrate" && hud.countdown !== null && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-8xl font-black text-accent drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
+              {hud.countdown === "start" ? "GO" : hud.countdown}
+            </div>
+          </div>
+        )}
+
+        {(starting || hud.hint) && (
+          <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-black/55 px-3 py-2.5 text-center text-sm text-text backdrop-blur-md">
+            {starting ? "Đang mở nguồn hình…" : hud.hint}
+          </div>
+        )}
+        {error && (
+          <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 rounded-lg bg-danger/90 px-3 py-2 text-center text-sm font-semibold text-white">
+            {error}
+          </div>
+        )}
+      </div>
+
+      {stage === "active" && EXERCISES[set.exercise].breathing && (
+        <div className="mx-auto w-full max-w-md text-center text-xs text-muted">🫁 {EXERCISES[set.exercise].breathing}</div>
+      )}
+
+      {stage === "calibrate" && cameraTip && (
+        <div className="mx-auto w-full max-w-md text-center text-xs text-accent/90">📷 {cameraTip}</div>
+      )}
+
+      {stage === "active" && hud.cue && (
+        <div className="mx-auto w-full max-w-md rounded-2xl border border-danger/50 bg-danger/15 px-4 py-3 text-center text-sm font-semibold text-danger shadow-[0_0_24px_rgba(255,92,92,0.2)] backdrop-blur-md">
+          {hud.cue}
+        </div>
+      )}
+
+      <div className="mx-auto flex w-full max-w-md flex-wrap gap-2">
+        <button
+          type="button"
+          aria-pressed={debugOn}
+          onClick={() => setDebugOn((v) => !v)}
+          className="rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-semibold text-muted"
+        >
+          {debugOn ? "Tắt debug" : "Debug góc"}
+        </button>
+        {choice.kind === "camera" && (
+          <button
+            type="button"
+            onClick={() => onChoice({ kind: "camera", facing: choice.facing === "user" ? "environment" : "user" })}
+            className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold"
+          >
+            Lật camera
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onToggleSfx}
+          aria-pressed={sfxOn}
+          className="flex-1 rounded-xl border border-white/10 bg-zinc-900/70 px-3 py-2.5 text-sm font-semibold backdrop-blur-sm"
+        >
+          {sfxOn ? "Tắt hiệu ứng" : "Bật hiệu ứng"}
+        </button>
+        <button
+          type="button"
+          onClick={onToggleVoice}
+          aria-pressed={voiceOn}
+          className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold"
+        >
+          {voiceOn ? "Tắt tiếng" : "Bật tiếng"}
+        </button>
+        <button
+          type="button"
+          onClick={() => onChoice(null)}
+          className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold"
+        >
+          Đổi nguồn
+        </button>
+        {stage === "active" && (
+          <button
+            type="button"
+            onClick={() => onSetDoneRef.current(latestStats.current)}
+            className="w-full rounded-xl bg-accent px-3 py-3 text-sm font-black text-accent-ink"
+          >
+            Kết thúc hiệp
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

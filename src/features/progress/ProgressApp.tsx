@@ -1,0 +1,212 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ProgressRing } from "@/components/ui/ProgressRing";
+import { Card } from "@/components/ui/Card";
+import { useStoredValue } from "@/hooks/useStoredValue";
+import { EXERCISES } from "@/lib/pose/exercises";
+import { chartPoints, formatDateTime } from "@/lib/progress/format";
+import {
+  currentStreak,
+  formSeries,
+  localDateKey,
+  HISTORY_KEY,
+  isSessionRecord,
+  longestStreak,
+  summarizeSession,
+  topFaultsAcross,
+  trainedDays,
+  weekStatus,
+  type SessionRecord,
+} from "@/lib/progress/history";
+import { FEELING_LABEL } from "@/lib/session/workout";
+import { BackupPanel } from "./BackupPanel";
+import { MuscleHeatmap } from "./MuscleHeatmap";
+import { BodyMetrics } from "./BodyMetrics";
+
+const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
+const EMPTY: SessionRecord[] = [];
+const CHART_W = 320;
+const CHART_H = 120;
+
+/** Vùng tô dưới đường biểu đồ: đường gốc cộng hai điểm đáy ở hai đầu. */
+function areaPoints(pts: { x: number; y: number }[]): string {
+  if (pts.length === 0) return "";
+  const line = pts.map((p) => `${p.x},${p.y}`).join(" ");
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  return `${line} ${last.x},${CHART_H - 8} ${first.x},${CHART_H - 8}`;
+}
+
+// Ngày hôm nay chỉ tính trong trình duyệt. Lúc prerender trả về null để không đọc giờ hiện tại khi build.
+const subscribeNoop = () => () => {};
+const todayKeyClient = () => localDateKey(new Date());
+const todayKeyServer = () => null;
+
+export function ProgressApp() {
+  const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY);
+  const todayKey = useSyncExternalStore(subscribeNoop, todayKeyClient, todayKeyServer);
+  if (todayKey === null) {
+    return <PageHeader eyebrow="Tiến độ" title="Lịch sử & Streak" description="Đang tải lịch sử…" />;
+  }
+  const [y, m, d] = todayKey.split("-").map(Number);
+  const now = new Date(y, m - 1, d, 12);
+  const days = trainedDays(history);
+  const streak = currentStreak(days, now);
+  const best = longestStreak(days);
+  const week = weekStatus(days, now);
+  const series = formSeries(history, 15);
+  const faults = topFaultsAcross(history, 3);
+  const recent = [...history].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+
+  return (
+    <>
+      <PageHeader eyebrow="Tiến độ" title="Lịch sử & Streak" description="Các buổi đã hoàn thành, chuỗi ngày tập và tỷ lệ form chuẩn." />
+      <div className="flex flex-col gap-5 p-5 md:p-8">
+        <BackupPanel />
+        <MuscleHeatmap sessions={history} todayKey={todayKey} />
+        <BodyMetrics todayKey={todayKey} />
+        {history.length === 0 ? (
+          <Card className="flex flex-col items-center gap-4 py-10 text-center">
+            <ProgressRing value={0} max={1} size={104} stroke={9}>
+              <span className="text-xl font-black">0</span>
+            </ProgressRing>
+            <div className="text-lg font-black">Chưa có buổi tập nào</div>
+            <p className="max-w-xs text-sm text-muted">Hoàn thành một buổi ở AI Tập Luyện để bắt đầu chuỗi ngày và xem tỷ lệ form chuẩn.</p>
+            <Link href="/coach" className="rounded-xl bg-accent px-5 py-3 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(212,255,58,0.3)]">
+              Bắt đầu tập ngay
+            </Link>
+          </Card>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="flex flex-col gap-1 border-accent/30 bg-gradient-to-br from-accent/25 via-zinc-900/70 to-zinc-900/70 shadow-[0_0_30px_rgba(212,255,58,0.12)]">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted">Streak hiện tại</div>
+                <div className="text-4xl font-black text-accent">{streak}<span className="text-base text-muted"> ngày</span></div>
+              </Card>
+              <Card className="flex flex-col gap-1">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted">Kỷ lục</div>
+                <div className="text-4xl font-black">{best}<span className="text-base text-muted"> ngày</span></div>
+              </Card>
+            </div>
+
+            <Card className="flex flex-col gap-3">
+              <div className="font-bold">Tuần này</div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {week.map((d) => (
+                  <div key={d.key} className="flex flex-col items-center gap-1">
+                    <span className="text-[11px] text-muted">{d.label}</span>
+                    <span
+                      className={`flex h-10 w-full items-center justify-center rounded-full border text-sm font-bold transition-colors ${
+                        d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(212,255,58,0.35)]" : "border-white/10 text-muted"
+                      } ${d.isToday ? "ring-2 ring-accent/50" : ""}`}
+                      aria-label={`${d.label} ${d.done ? "đã tập" : "chưa tập"}`}
+                    >
+                      {d.done ? "✓" : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <div className="font-bold">Tỷ lệ rep chuẩn qua các buổi</div>
+                <div className="text-xs text-muted">{series.length} buổi gần nhất</div>
+              </div>
+              {series.length < 2 ? (
+                <p className="text-sm text-muted">Cần ít nhất 2 buổi để vẽ biểu đồ.</p>
+              ) : (
+                <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} className="h-auto w-full" role="img" aria-label="Biểu đồ tỷ lệ form chuẩn">
+                  <defs>
+                    <linearGradient id="formFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#d4ff3a" stopOpacity="0.4" />
+                      <stop offset="100%" stopColor="#d4ff3a" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points={areaPoints(chartPoints(series.map((p) => p.pct), CHART_W, CHART_H))} fill="url(#formFill)" />
+                  <line x1="8" y1="8" x2={CHART_W - 8} y2="8" stroke="currentColor" strokeOpacity="0.15" />
+                  <line x1="8" y1={CHART_H - 8} x2={CHART_W - 8} y2={CHART_H - 8} stroke="currentColor" strokeOpacity="0.15" />
+                  <polyline
+                    fill="none"
+                    stroke="#d4ff3a"
+                    strokeWidth="2.5"
+                    points={chartPoints(series.map((p) => p.pct), CHART_W, CHART_H).map((p) => `${p.x},${p.y}`).join(" ")}
+                  />
+                  {chartPoints(series.map((p) => p.pct), CHART_W, CHART_H).map((p, i) => (
+                    <circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#d4ff3a" />
+                  ))}
+                </svg>
+              )}
+              <div className="flex justify-between text-xs text-muted">
+                <span>0%</span>
+                <span>100%</span>
+              </div>
+            </Card>
+
+            <Card className="flex flex-col gap-3">
+              <div className="font-bold">3 lỗi cần cải thiện nhất</div>
+              {faults.length === 0 ? (
+                <p className="text-sm text-muted">Chưa có lỗi đáng chú ý.</p>
+              ) : (
+                <ol className="flex flex-col gap-2 text-sm">
+                  {faults.map((f, i) => (
+                    <li key={`${f.exercise}-${f.id}`} className="flex justify-between gap-3">
+                      <span>
+                        {i + 1}. {EXERCISES[f.exercise].name}: {f.label}
+                      </span>
+                      <span className="tabular-nums text-muted">{f.count} lần</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Card>
+
+            <section className="flex flex-col gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi tập gần đây</h2>
+              <ul className="flex flex-col gap-2">
+                {recent.map((s) => {
+                  const sum = summarizeSession(s);
+                  return (
+                    <li key={s.id}>
+                      <details className="rounded-2xl border border-border bg-surface p-4">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                          <div>
+                            <div className="font-bold">{formatDateTime(s.startedAt)}</div>
+                            <div className="text-xs text-muted">
+                              {s.sets.length} hiệp · form {sum.formPct}%
+                            </div>
+                          </div>
+                          <div className="text-right text-sm font-black tabular-nums">
+                            {sum.validTotal}/{sum.attemptTotal}
+                          </div>
+                        </summary>
+                        <ul className="mt-3 flex flex-col divide-y divide-border text-sm">
+                          {s.sets.map((set, i) => (
+                            <li key={i} className="flex items-center justify-between gap-3 py-2">
+                              <span>
+                                {EXERCISES[set.exercise].name} · hiệp {set.setNumber}
+                                <span className="block text-xs text-muted">
+                                  {set.feeling ? FEELING_LABEL[set.feeling] : "Chưa chọn cảm nhận"}
+                                </span>
+                              </span>
+                              <span className="tabular-nums">
+                                {set.validReps}/{set.totalAttempts}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,73 @@
+// Đo các chỉ số từ landmarks theo định nghĩa khai báo trong cấu hình bài tập.
+// Mỗi chỉ số trả về một số cho một frame, hoặc null nếu thiếu khớp cần thiết.
+import { angleDeg, distance, leanFromVerticalDeg, lineDeviationDeg, mean } from "./math";
+import { getJoint, type Joint, type Landmarks, SIDES } from "./landmarks";
+
+export type Aggregate = "mean" | "min" | "max";
+
+export type MetricDef =
+  /** Góc tại joints[1], trung bình (hoặc min/max) qua các bên nhìn thấy. */
+  | { kind: "angle"; joints: [Joint, Joint, Joint]; agg: Aggregate; invert?: boolean }
+  /** Độ lệch khỏi đường thẳng của joints[0]-joints[1]-joints[2]. */
+  | { kind: "line"; joints: [Joint, Joint, Joint]; agg: Aggregate }
+  /** Độ nghiêng của đoạn hông→vai so với phương thẳng đứng. */
+  | { kind: "lean"; top: Joint; bottom: Joint; agg: Aggregate }
+  /** Tỉ lệ khoảng cách giữa hai bên của `num` chia cho của `den` (đo chụm gối). */
+  | { kind: "ratio"; num: Joint; den: Joint; agg: Aggregate };
+
+function aggregate(values: number[], agg: Aggregate): number | null {
+  if (values.length === 0) return null;
+  if (agg === "min") return Math.min(...values);
+  if (agg === "max") return Math.max(...values);
+  return mean(values);
+}
+
+export function measure(def: MetricDef, lm: Landmarks): number | null {
+  switch (def.kind) {
+    case "angle":
+    case "line": {
+      const values: number[] = [];
+      for (const side of SIDES) {
+        const [a, b, c] = def.joints.map((j) => getJoint(lm, j, side));
+        if (!a || !b || !c) continue;
+        const raw = def.kind === "angle" ? angleDeg(a, b, c) : lineDeviationDeg(a, b, c);
+        // invert: đổi 180° − góc, để tay giơ cao cho giá trị nhỏ
+        const v = raw !== null && def.kind === "angle" && def.invert ? 180 - raw : raw;
+        if (v !== null) values.push(v);
+      }
+      return aggregate(values, def.agg);
+    }
+    case "lean": {
+      const values: number[] = [];
+      for (const side of SIDES) {
+        const top = getJoint(lm, def.top, side);
+        const bottom = getJoint(lm, def.bottom, side);
+        if (!top || !bottom) continue;
+        const v = leanFromVerticalDeg(top, bottom);
+        if (v !== null) values.push(v);
+      }
+      return aggregate(values, def.agg);
+    }
+    case "ratio": {
+      // Cần cả hai bên để so sánh; ảnh nhìn ngang thì không đo được
+      const l = getJoint(lm, def.num, "left");
+      const r = getJoint(lm, def.num, "right");
+      const lAnkle = getJoint(lm, def.den, "left");
+      const rAnkle = getJoint(lm, def.den, "right");
+      if (!l || !r || !lAnkle || !rAnkle) return null;
+      const den = distance(lAnkle, rAnkle);
+      if (den === 0) return null;
+      return distance(l, r) / den;
+    }
+  }
+}
+
+/** Đo toàn bộ chỉ số của một cấu hình cho một frame. */
+export function measureAll(
+  metrics: Record<string, MetricDef>,
+  lm: Landmarks,
+): Record<string, number | null> {
+  const out: Record<string, number | null> = {};
+  for (const [key, def] of Object.entries(metrics)) out[key] = measure(def, lm);
+  return out;
+}

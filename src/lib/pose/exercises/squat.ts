@@ -1,0 +1,41 @@
+import type { ExerciseConfig } from "./types";
+
+// Squat: góc gối chạm ~100° là gần song song. Lỗi lưng nghiêng dùng ngưỡng 50°
+// so với phương thẳng đứng; chụm gối khi tỉ lệ khoảng cách gối/cổ chân dưới 0.75.
+export const SQUAT: ExerciseConfig = {
+  id: "squat",
+  name: "Squat",
+  breathing: "Hít vào khi xuống · Thở ra khi đứng lên",
+  avoidForInjuries: ["knee"],
+  requiredJoints: ["shoulder", "hip", "knee", "ankle"],
+  metrics: {
+    primary: { kind: "angle", joints: ["hip", "knee", "ankle"], agg: "mean" },
+    torso: { kind: "lean", top: "shoulder", bottom: "hip", agg: "max" },
+    kneeGap: { kind: "ratio", num: "knee", den: "ankle", agg: "min" },
+  },
+  descendBelow: 150,
+  ascendAbove: 160,
+  goalAngle: 100,
+  faults: [
+    {
+      id: "torso",
+      label: "Lưng cúi quá nhiều",
+      severity: "major",
+      metric: "torso",
+      when: "above",
+      threshold: 50,
+      highlight: ["shoulder", "hip"],
+      cue: "Giữ lưng thẳng, ngực mở",
+    },
+    {
+      id: "kneeCave",
+      label: "Chụm gối",
+      severity: "minor",
+      metric: "kneeGap",
+      when: "below",
+      threshold: 0.75,
+      highlight: ["knee"],
+      cue: "Đẩy đầu gối ra theo hướng mũi chân",
+    },
+  ],
+};

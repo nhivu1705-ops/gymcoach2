@@ -1,0 +1,347 @@
+"use client";
+
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { useStoredValue } from "@/hooks/useStoredValue";
+import { computeTargets, FREQUENCY_LABEL, GOAL_RULES, type Goal, type Profile, type Sex, type TrainingFrequency } from "@/lib/nutrition/tdee";
+import { dishIdsOf, generateDay, mulberry32, SLOT_LABEL, SLOT_ORDER, type DayPlan, type Slot } from "@/lib/nutrition/meal-plan";
+import {
+  EATEN_KEY,
+  eatenProgress,
+  type EatenDay,
+  favoriteFrom,
+  FAVORITES_KEY,
+  type FavoritePlan,
+  isFavoriteList,
+  planFromFavorite,
+  rerollSlot,
+} from "@/lib/nutrition/plan-tools";
+import { localDateKey } from "@/lib/progress/history";
+import { ProgressRing } from "@/components/ui/ProgressRing";
+import { FoodScanner } from "./FoodScanner";
+import { FoodLogList } from "./FoodLogList";
+import { WaterTracker } from "./WaterTracker";
+import { entriesOn, FOOD_LOG_KEY, type FoodLogEntry, isFoodLog, removeEntry, totalOf } from "@/lib/nutrition/food-log";
+
+const PROFILE_KEY = "gymcoach.profile.v1";
+const DEFAULT_PROFILE: Profile = { sex: "male", age: 25, heightCm: 170, weightKg: 65, frequency: "3-4", goal: "maintain" };
+const EMPTY_FAVS: FavoritePlan[] = [];
+const EMPTY_LOG: FoodLogEntry[] = [];
+
+const isProfile = (v: unknown): v is Profile => {
+  if (typeof v !== "object" || v === null) return false;
+  const p = v as Record<string, unknown>;
+  return (
+    (p.sex === "male" || p.sex === "female") &&
+    typeof p.age === "number" &&
+    typeof p.heightCm === "number" &&
+    typeof p.weightKg === "number" &&
+    typeof p.frequency === "string" &&
+    typeof p.goal === "string"
+  );
+};
+const isEatenDay = (v: unknown): v is EatenDay | null => {
+  if (v === null) return true;
+  if (typeof v !== "object") return false;
+  const e = v as Record<string, unknown>;
+  return typeof e.date === "string" && Array.isArray(e.slots) && e.slots.every((s) => SLOT_ORDER.includes(s as Slot));
+};
+
+// Ngày hôm nay chỉ tính trong trình duyệt, lúc prerender trả về null
+const subscribeNoop = () => () => {};
+const todayClient = () => localDateKey(new Date());
+const todayServer = () => null;
+
+type Reroll = { slot: Slot; seed: number };
+const randomSeed = () => Math.floor(Math.random() * 2_000_000_000) + 1;
+
+export function NutritionApp() {
+  const [profile, setProfile] = useStoredValue<Profile>(PROFILE_KEY, isProfile, DEFAULT_PROFILE);
+  const [favorites, setFavorites] = useStoredValue<FavoritePlan[]>(FAVORITES_KEY, isFavoriteList, EMPTY_FAVS);
+  const [eaten, setEaten] = useStoredValue<EatenDay | null>(EATEN_KEY, isEatenDay, null);
+  const todayKey = useSyncExternalStore(subscribeNoop, todayClient, todayServer);
+  const [seed, setSeed] = useState(1);
+  const [avoid, setAvoid] = useState<string[]>([]);
+  const [rerolls, setRerolls] = useState<Reroll[]>([]);
+  const [activeFav, setActiveFav] = useState<FavoritePlan | null>(null);
+  const [foodLog, setFoodLog] = useStoredValue<FoodLogEntry[]>(FOOD_LOG_KEY, isFoodLog, EMPTY_LOG);
+
+  const result = useMemo(() => computeTargets(profile), [profile]);
+  const plan: DayPlan | null = useMemo(() => {
+    if (!result.ok) return null;
+    const start = activeFav ? planFromFavorite(activeFav, result.targets.kcal) : generateDay(result.targets.kcal, mulberry32(seed), avoid);
+    return rerolls.reduce((p, r) => rerollSlot(p, r.slot, r.seed), start);
+  }, [result, seed, avoid, rerolls, activeFav]);
+
+  const update = (patch: Partial<Profile>) => setProfile({ ...profile, ...patch });
+
+  const rerollAll = () => {
+    if (plan) setAvoid(dishIdsOf(plan));
+    setSeed(randomSeed());
+    setRerolls([]);
+    setActiveFav(null);
+  };
+  const rerollOne = (slot: Slot) => setRerolls([...rerolls, { slot, seed: randomSeed() }]);
+
+  const eatenSlots: Slot[] = todayKey && eaten && eaten.date === todayKey ? eaten.slots : [];
+  // Món chụp ảnh trong ngày, cộng vào tổng đã ăn cùng các bữa đã tick
+  const logToday = todayKey ? entriesOn(foodLog, todayKey) : [];
+  const loggedTotal = totalOf(logToday);
+  const eatenMeals = plan ? plan.meals.filter((m) => eatenSlots.includes(m.slot)) : [];
+  const consumed = {
+    kcal: eatenMeals.reduce((s, m) => s + m.kcal, 0) + loggedTotal.kcal,
+    protein: eatenMeals.reduce((s, m) => s + m.protein, 0) + loggedTotal.protein,
+    carbs: eatenMeals.reduce((s, m) => s + m.carbs, 0) + loggedTotal.carbs,
+    fat: eatenMeals.reduce((s, m) => s + m.fat, 0) + loggedTotal.fat,
+  };
+  const toggleEaten = (slot: Slot) => {
+    if (!todayKey) return;
+    const next = eatenSlots.includes(slot) ? eatenSlots.filter((s) => s !== slot) : [...eatenSlots, slot];
+    setEaten({ date: todayKey, slots: next });
+  };
+
+  const saveFavorite = () => {
+    if (!plan) return;
+    const id = globalThis.crypto?.randomUUID?.() ?? `f${Date.now()}`;
+    setFavorites([...favorites, favoriteFrom(plan, `Thực đơn ${todayKey ?? ""}`.trim(), id)]);
+  };
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Dinh dưỡng"
+        title="Thực Đơn"
+        description="Nhập số đo để tính calo và macros, nhận thực đơn gợi ý, tick món đã ăn và theo dõi calo trong ngày."
+      />
+      <div className="p-5 pb-0 md:p-8 md:pb-0">
+        <FoodScanner date={todayKey ?? ""} onAdd={(entry) => setFoodLog([...foodLog, entry])} />
+      </div>
+      <div className="grid gap-5 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <section className="flex flex-col gap-4">
+          <Card className="flex flex-col gap-4">
+            <h2 className="font-bold">Thông số của bạn</h2>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm text-muted">Giới tính</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(["male", "female"] as Sex[]).map((s) => (
+                  <Choice key={s} active={profile.sex === s} onClick={() => update({ sex: s })}>
+                    {s === "male" ? "Nam" : "Nữ"}
+                  </Choice>
+                ))}
+              </div>
+            </fieldset>
+            <div className="grid grid-cols-3 gap-2">
+              <NumberField label="Tuổi" value={profile.age} onChange={(v) => update({ age: v })} />
+              <NumberField label="Cao (cm)" value={profile.heightCm} onChange={(v) => update({ heightCm: v })} />
+              <NumberField label="Nặng (kg)" value={profile.weightKg} onChange={(v) => update({ weightKg: v })} />
+            </div>
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="text-muted">Tần suất tập</span>
+              <select value={profile.frequency} onChange={(e) => update({ frequency: e.target.value as TrainingFrequency })} className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text">
+                {(Object.keys(FREQUENCY_LABEL) as TrainingFrequency[]).map((f) => (
+                  <option key={f} value={f}>
+                    {FREQUENCY_LABEL[f]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm text-muted">Mục tiêu</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {(Object.keys(GOAL_RULES) as Goal[]).map((g) => (
+                  <Choice key={g} active={profile.goal === g} onClick={() => update({ goal: g })}>
+                    {GOAL_RULES[g].label}
+                  </Choice>
+                ))}
+              </div>
+            </fieldset>
+            {!result.ok && (
+              <ul role="alert" className="flex flex-col gap-1 rounded-xl border border-danger/60 px-3 py-2 text-sm text-danger">
+                {result.errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {result.ok && (
+            <Card className="flex flex-col gap-4">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Mục tiêu mỗi ngày</div>
+                <div className="mt-1 text-5xl font-black tabular-nums">
+                  {result.targets.kcal}
+                  <span className="text-lg text-muted"> kcal</span>
+                </div>
+                <div className="mt-1 text-xs text-muted">
+                  BMR {result.targets.bmr} · TDEE {result.targets.tdee} · {GOAL_RULES[profile.goal].label}
+                </div>
+              </div>
+              <MacroBar label="Protein" grams={result.targets.protein} share={result.targets.shares.protein} color="bg-accent" />
+              <MacroBar label="Carb" grams={result.targets.carbs} share={result.targets.shares.carbs} color="bg-sky-400" />
+              <MacroBar label="Chất béo" grams={result.targets.fat} share={result.targets.shares.fat} color="bg-amber-400" />
+            </Card>
+          )}
+
+          {favorites.length > 0 && (
+            <Card className="flex flex-col gap-3">
+              <div className="font-bold">Thực đơn yêu thích</div>
+              <ul className="flex flex-col gap-2">
+                {favorites.map((f) => (
+                  <li key={f.id} className="flex items-center justify-between gap-2 rounded-xl border border-border p-3">
+                    <span className="text-sm font-semibold">{f.name}</span>
+                    <span className="flex gap-2">
+                      <button type="button" onClick={() => { setActiveFav(f); setRerolls([]); }} className="rounded-lg border border-accent px-3 py-1.5 text-xs font-bold text-accent">
+                        Dùng lại
+                      </button>
+                      <button type="button" onClick={() => setFavorites(favorites.filter((x) => x.id !== f.id))} className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted">
+                        Xoá
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <WaterTracker weightKg={profile.weightKg} todayKey={todayKey} />
+          {plan && result.ok ? (
+            <>
+              <Card className="flex items-center gap-5">
+                <ProgressRing value={consumed.kcal} max={result.targets.kcal} size={124} stroke={11}>
+                  <span className="text-2xl font-black tabular-nums">{consumed.kcal}</span>
+                  <span className="text-[10px] text-muted">/ {result.targets.kcal} kcal</span>
+                </ProgressRing>
+                <div className="flex flex-col gap-1">
+                  <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Đã ăn hôm nay</div>
+                  <div className="text-sm font-semibold">
+                    {eatenProgress(plan.meals, eatenSlots).doneCount}/{plan.meals.length} bữa
+                  </div>
+                  <div className="text-xs text-muted">Còn {Math.max(0, result.targets.kcal - consumed.kcal)} kcal</div>
+                </div>
+              </Card>
+
+              <Card className="flex flex-col gap-3">
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Macros đã ăn</div>
+                {(["protein", "carbs", "fat"] as const).map((k) => {
+                  const label = k === "protein" ? "Protein" : k === "carbs" ? "Carb" : "Chất béo";
+                  const target = k === "protein" ? result.targets.protein : k === "carbs" ? result.targets.carbs : result.targets.fat;
+                  const value = consumed[k];
+                  const pct = target > 0 ? Math.min(100, Math.round((value / target) * 100)) : 0;
+                  const color = k === "protein" ? "bg-accent" : k === "carbs" ? "bg-sky-400" : "bg-amber-400";
+                  return (
+                    <div key={k} className="flex flex-col gap-1.5">
+                      <div className="flex justify-between text-sm">
+                        <span>{label}</span>
+                        <span className="tabular-nums text-muted">
+                          {value} / {target} g
+                        </span>
+                      </div>
+                      <div className="h-2.5 overflow-hidden rounded-full bg-zinc-800">
+                        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </Card>
+
+              <FoodLogList
+                entries={logToday}
+                onRemove={(id) => setFoodLog(removeEntry(foodLog, id))}
+              />
+
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="font-bold">Thực đơn gợi ý hôm nay</h2>
+                  <p className="text-sm text-muted">
+                    Tổng {plan.kcal} kcal · P {plan.protein} g · C {plan.carbs} g · F {plan.fat} g
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={saveFavorite} className="rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-bold hover:border-accent">
+                    Lưu yêu thích
+                  </button>
+                  <button type="button" onClick={rerollAll} className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-bold hover:border-accent">
+                    Đổi thực đơn khác
+                  </button>
+                </div>
+              </div>
+
+              {plan.meals.map((m) => {
+                const done = eatenSlots.includes(m.slot);
+                return (
+                  <Card key={m.slot} className={`flex flex-col gap-3 transition-colors ${done ? "border-accent/40 bg-accent/5" : ""}`}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-muted">{SLOT_LABEL[m.slot]}</div>
+                        <div className="font-bold">{m.dishName}</div>
+                      </div>
+                      <div className="text-right text-sm">
+                        <div className="font-black tabular-nums">{m.kcal} kcal</div>
+                        <div className="text-xs text-muted">P {m.protein} · C {m.carbs} · F {m.fat}</div>
+                      </div>
+                    </div>
+                    <ul className="flex flex-col gap-1 text-sm">
+                      {m.ingredients.map((i) => (
+                        <li key={i.foodId} className="flex justify-between gap-3 border-b border-border/60 pb-1 last:border-0">
+                          <span>{i.name}</span>
+                          <span className="tabular-nums text-muted">{i.grams} g · {Math.round(i.kcal)} kcal</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-muted">{m.how}</p>
+                    <div className="flex gap-2">
+                      <button type="button" aria-pressed={done} onClick={() => toggleEaten(m.slot)} disabled={!todayKey} className={`flex-1 rounded-xl border px-3 py-2.5 text-sm font-bold disabled:opacity-40 ${done ? "border-accent bg-accent text-accent-ink" : "border-border"}`}>
+                        {done ? "✓ Đã ăn" : "Đánh dấu đã ăn"}
+                      </button>
+                      <button type="button" onClick={() => rerollOne(m.slot)} className="rounded-xl border border-border px-3 py-2.5 text-sm font-bold hover:border-accent">
+                        Đổi bữa này
+                      </button>
+                    </div>
+                  </Card>
+                );
+              })}
+              <p className="text-xs text-muted">Giá trị dinh dưỡng là ước lượng từ bảng thành phần thực phẩm, có thể lệch so với thực tế.</p>
+            </>
+          ) : (
+            <Card className="text-sm text-muted">Nhập thông số hợp lệ để xem thực đơn gợi ý.</Card>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function Choice({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-pressed={active} onClick={onClick} className={`rounded-xl border px-2 py-2.5 text-sm font-bold transition-colors ${active ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2 text-text hover:border-accent"}`}>
+      {children}
+    </button>
+  );
+}
+
+function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm">
+      <span className="text-muted">{label}</span>
+      <input type="number" inputMode="decimal" value={Number.isFinite(value) ? value : ""} onChange={(e) => onChange(e.target.value === "" ? Number.NaN : Number(e.target.value))} className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text tabular-nums" />
+    </label>
+  );
+}
+
+function MacroBar({ label, grams, share, color }: { label: string; grams: number; share: number; color: string }) {
+  const pct = Math.round(share * 100);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex justify-between text-sm">
+        <span>{label}</span>
+        <span className="tabular-nums text-muted">{grams} g · {pct}%</span>
+      </div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-surface-2" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}

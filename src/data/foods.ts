@@ -1,0 +1,31 @@
+// Giá trị dinh dưỡng trên 100 g, làm tròn từ bảng thành phần thực phẩm thông dụng.
+// Chỉ dùng để ước lượng; người dùng nên đối chiếu nhãn thực tế khi cần độ chính xác cao.
+export interface Food {
+  id: string;
+  name: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export const FOODS: Record<string, Food> = {
+  egg: { id: "egg", name: "Trứng gà", kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5 },
+  chicken: { id: "chicken", name: "Ức gà", kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
+  beef: { id: "beef", name: "Thịt bò nạc", kcal: 200, protein: 29, carbs: 0, fat: 9 },
+  salmon: { id: "salmon", name: "Cá hồi", kcal: 208, protein: 20, carbs: 0, fat: 13 },
+  basa: { id: "basa", name: "Cá basa", kcal: 105, protein: 18, carbs: 0, fat: 3 },
+  tofu: { id: "tofu", name: "Đậu hũ", kcal: 76, protein: 8, carbs: 1.9, fat: 4.8 },
+  brownRice: { id: "brownRice", name: "Gạo lứt (nấu chín)", kcal: 112, protein: 2.6, carbs: 23.5, fat: 0.9 },
+  sweetPotato: { id: "sweetPotato", name: "Khoai lang luộc", kcal: 86, protein: 1.6, carbs: 20, fat: 0.1 },
+  oats: { id: "oats", name: "Yến mạch khô", kcal: 389, protein: 16.9, carbs: 66, fat: 6.9 },
+  bread: { id: "bread", name: "Bánh mì nguyên cám", kcal: 247, protein: 13, carbs: 41, fat: 3.4 },
+  banana: { id: "banana", name: "Chuối", kcal: 89, protein: 1.1, carbs: 22.8, fat: 0.3 },
+  apple: { id: "apple", name: "Táo", kcal: 52, protein: 0.3, carbs: 14, fat: 0.2 },
+  milk: { id: "milk", name: "Sữa tươi ít béo", kcal: 47, protein: 3.4, carbs: 5, fat: 1.5 },
+  almonds: { id: "almonds", name: "Hạnh nhân", kcal: 579, protein: 21, carbs: 22, fat: 50 },
+  broccoli: { id: "broccoli", name: "Bông cải xanh", kcal: 34, protein: 2.8, carbs: 6.6, fat: 0.4 },
+  morningGlory: { id: "morningGlory", name: "Rau muống", kcal: 19, protein: 2.6, carbs: 3.1, fat: 0.2 },
+  spinach: { id: "spinach", name: "Cải bó xôi", kcal: 23, protein: 2.9, carbs: 3.6, fat: 0.4 },
+  oil: { id: "oil", name: "Dầu oliu", kcal: 884, protein: 0, carbs: 0, fat: 100 },
+};

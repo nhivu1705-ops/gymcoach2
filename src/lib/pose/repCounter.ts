@@ -1,0 +1,174 @@
+// Máy trạng thái đếm rep. Nhận landmarks từng frame, trả về trạng thái để UI hiển thị.
+// Nguyên tắc "Form trước, số sau":
+//   - validReps: rep đủ độ sâu và không có lỗi nặng. Đây là số hiển thị chính.
+//   - totalAttempts: mọi lần thực hiện đủ dài, dùng cho tổng kết.
+import type { ExerciseConfig, FaultRule } from "./exercises/types";
+import { measureAll } from "./metrics";
+import { JOINT_LABEL, type Joint, type Landmarks, visibleSide } from "./landmarks";
+
+export interface RepCounterOptions {
+  /** Hệ số làm mượt EMA cho góc chính, 0..1. Nhỏ hơn thì mượt hơn nhưng trễ hơn. */
+  alpha?: number;
+  /** Rep ngắn hơn ngưỡng này (ms) được coi là nhiễu và không tính. */
+  minRepMs?: number;
+}
+
+export interface RepSummary {
+  /** Thứ tự lần thực hiện, tính cả rep chưa chuẩn. */
+  index: number;
+  valid: boolean;
+  reachedGoal: boolean;
+  minPrimary: number;
+  durationMs: number;
+  majorFaults: string[];
+  minorFaults: string[];
+}
+
+export interface RepFrame {
+  /** Đủ khớp để đo ở frame này. */
+  visible: boolean;
+  /** Câu hướng dẫn khi không đo được. */
+  hint: string | null;
+  phase: "up" | "down";
+  validReps: number;
+  totalAttempts: number;
+  /** Mã các lỗi đang xảy ra trong rep hiện tại. */
+  activeFaults: string[];
+  /** Khớp cần tô đỏ trên khung xương. */
+  highlightJoints: Joint[];
+  /** Một câu nhắc sửa form, ưu tiên lỗi nặng. Null khi không có gì cần nhắc. */
+  cue: string | null;
+  /** Rep vừa kết thúc ở frame này, nếu có. */
+  completedRep: RepSummary | null;
+}
+
+type Stats = { min: Record<string, number>; max: Record<string, number> };
+
+function addStats(stats: Stats, values: Record<string, number | null>): void {
+  for (const [key, v] of Object.entries(values)) {
+    if (v === null) continue;
+    stats.min[key] = Math.min(stats.min[key] ?? v, v);
+    stats.max[key] = Math.max(stats.max[key] ?? v, v);
+  }
+}
+
+// Lỗi được xét trên giá trị tệ nhất trong rep (max với "above", min với "below")
+function triggeredFaults(faults: readonly FaultRule[], stats: Stats): FaultRule[] {
+  return faults.filter((f) => {
+    const worst = f.when === "above" ? stats.max[f.metric] : stats.min[f.metric];
+    if (worst === undefined) return false;
+    return f.when === "above" ? worst > f.threshold : worst < f.threshold;
+  });
+}
+
+export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions = {}) {
+  const alpha = opts.alpha ?? 0.5;
+  const minRepMs = opts.minRepMs ?? 500;
+
+  let phase: "up" | "down" = "up";
+  let smoothed: number | null = null;
+  let stats: Stats | null = null;
+  let startedAt = 0;
+  let validReps = 0;
+  let totalAttempts = 0;
+
+  function notVisibleHint(lm: Landmarks): string {
+    const missing = config.requiredJoints.filter((j) => visibleSide(lm, j) === null);
+    if (missing.length === 0) return "Đứng lùi ra để thấy toàn thân.";
+    return `Chưa thấy rõ ${missing.map((j) => JOINT_LABEL[j]).join(", ")}.`;
+  }
+
+  function finishRep(t: number): RepSummary | null {
+    if (!stats) return null;
+    const duration = t - startedAt;
+    if (duration < minRepMs) return null; // nhiễu, không tính vào bất kỳ số nào
+
+    totalAttempts += 1;
+    const minPrimary = stats.min.primary ?? Number.NaN;
+    const reachedGoal = minPrimary <= config.goalAngle;
+    const hit = triggeredFaults(config.faults, stats);
+    const major = hit.filter((f) => f.severity === "major");
+    const minor = hit.filter((f) => f.severity === "minor");
+    const valid = reachedGoal && major.length === 0;
+    if (valid) validReps += 1;
+
+    return {
+      index: totalAttempts,
+      valid,
+      reachedGoal,
+      minPrimary,
+      durationMs: duration,
+      majorFaults: major.map((f) => f.id),
+      minorFaults: minor.map((f) => f.id),
+    };
+  }
+
+  return {
+    update(lm: Landmarks, t: number): RepFrame {
+      const values = measureAll(config.metrics, lm);
+      const raw = values.primary;
+
+      // Mất khớp giữa rep: huỷ rep đang dở, không tính vào số nào
+      if (raw === null || raw === undefined) {
+        phase = "up";
+        stats = null;
+        smoothed = null;
+        return {
+          visible: false,
+          hint: notVisibleHint(lm),
+          phase,
+          validReps,
+          totalAttempts,
+          activeFaults: [],
+          highlightJoints: [],
+          cue: null,
+          completedRep: null,
+        };
+      }
+
+      smoothed = smoothed === null ? raw : alpha * raw + (1 - alpha) * smoothed;
+      let completedRep: RepSummary | null = null;
+
+      if (phase === "up") {
+        if (smoothed < config.descendBelow) {
+          phase = "down";
+          stats = { min: {}, max: {} };
+          startedAt = t;
+          addStats(stats, values);
+        }
+      } else if (stats) {
+        addStats(stats, values);
+        if (smoothed > config.ascendAbove) {
+          completedRep = finishRep(t);
+          phase = "up";
+          stats = null;
+        }
+      }
+
+      // Lỗi đang diễn ra và câu nhắc (chỉ trong lúc đang trong rep)
+      const active = phase === "down" && stats ? triggeredFaults(config.faults, stats) : [];
+      const major = active.filter((f) => f.severity === "major");
+      const minor = active.filter((f) => f.severity === "minor");
+      const highlight = new Set<Joint>(active.flatMap((f) => f.highlight));
+
+      let cue: string | null = [...major, ...minor][0]?.cue ?? null;
+      if (!cue && completedRep && !completedRep.reachedGoal) {
+        cue = "Xuống sâu thêm chút để tính là rep chuẩn.";
+      }
+
+      return {
+        visible: true,
+        hint: null,
+        phase,
+        validReps,
+        totalAttempts,
+        activeFaults: active.map((f) => f.id),
+        highlightJoints: [...highlight],
+        cue,
+        completedRep,
+      };
+    },
+  };
+}
+
+export type RepCounter = ReturnType<typeof createRepCounter>;
