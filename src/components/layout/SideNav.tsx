@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NAV_ITEMS } from "./nav-items";
+import { NavIcon } from "./NavIcon";
+
+const ICONS = ["coach", "library", "nutrition", "progress"] as const;
+
+// Sidebar cho màn hình từ md trở lên
+export function SideNav() {
+  const pathname = usePathname();
+  return (
+    <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-white/10 md:bg-zinc-950/80 md:p-4 md:backdrop-blur-xl">
+      <div className="mb-6 px-2 text-lg font-black tracking-tight">
+        GYM<span className="text-accent">COACH</span>
+      </div>
+      <nav aria-label="Điều hướng chính" className="flex flex-col gap-1">
+        {NAV_ITEMS.map((item, i) => {
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                active
+                  ? "bg-accent text-accent-ink shadow-[0_0_20px_rgba(212,255,58,0.25)]"
+                  : "text-muted hover:bg-white/5 hover:text-text"
+              }`}
+            >
+              <NavIcon name={ICONS[i]} className="h-5 w-5" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+}
