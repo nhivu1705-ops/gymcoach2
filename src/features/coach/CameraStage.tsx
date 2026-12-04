@@ -19,6 +19,7 @@ import { drawSkeleton } from "./draw";
 import { speakVi } from "./speech";
 import { useWakeLock } from "./useWakeLock";
 import { playSfx } from "./sfx";
+import { hapticPattern, type HapticKind } from "@/lib/audio/haptics";
 import { shouldPlayAgain } from "@/lib/audio/sfx-plan";
 import { type Facing, useVideoSource } from "./useVideoSource";
 
@@ -140,8 +141,17 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     };
 
     let lastWarnAt: number | null = null;
+    // Âm thanh và rung cùng một công tắc: người dùng tắt âm cũng không bị rung
     const playOn = (kind: Parameters<typeof playSfx>[0]) => {
-      if (sfxRef.current) playSfx(kind);
+      if (!sfxRef.current) return;
+      playSfx(kind);
+      if (kind === "repSuccess" || kind === "formWarning") {
+        try {
+          navigator.vibrate?.(hapticPattern(kind as HapticKind));
+        } catch {
+          /* trình duyệt không hỗ trợ rung */
+        }
+      }
     };
     const warnSound = (now: number) => {
       if (shouldPlayAgain(lastWarnAt, now, 3000)) {

@@ -35,6 +35,7 @@ import { CorrectionsCard } from "./CorrectionsCard";
 import { VoiceSettingsCard } from "./VoiceSettingsCard";
 import { CalendarCard } from "./CalendarCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
+import { sessionsToCsv } from "@/lib/progress/csv";
 import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
 import { ReminderCard } from "./ReminderCard";
@@ -190,7 +191,12 @@ export function ProgressApp() {
             </Card>
 
             <section className="flex flex-col gap-2">
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi tập gần đây</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi tập gần đây</h2>
+                <button type="button" onClick={() => downloadCsv(history)} className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-muted hover:text-text">
+                  Xuất CSV
+                </button>
+              </div>
               <ul className="flex flex-col gap-2">
                 {recent.map((s) => {
                   const sum = summarizeSession(s);
@@ -235,6 +241,17 @@ export function ProgressApp() {
       </div>
     </>
   );
+}
+
+// Tải lịch sử dạng CSV về máy để mở bằng Excel hoặc Google Sheets
+function downloadCsv(sessions: readonly SessionRecord[]) {
+  const blob = new Blob([sessionsToCsv(sessions)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `gymcoach-lich-su-${localDateKey(new Date())}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // Sao chép tóm tắt buổi tập vào bộ nhớ tạm để dán đi nơi khác
