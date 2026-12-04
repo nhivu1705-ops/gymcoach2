@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { localDateKey, type SessionRecord } from "@/lib/progress/history";
 import { loadInjuries } from "@/lib/session/injury";
-import { focusForDate } from "@/lib/session/week";
+import { buildTodayPlan, loadTodayInputs, todayPlanSummary } from "@/lib/planner/today-plan";
 import { isOnboarding, loadOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
 import { summarizeRecent, type ChatMessage, type CoachContext } from "@/lib/coach-chat/context";
 import { matchAutoReply, type AutoRule } from "@/lib/coach-chat/auto-reply";
@@ -40,7 +40,10 @@ function greeting(name: string): ChatMessage {
 // Ngữ cảnh lấy từ dữ liệu trên máy, tóm tắt trước khi gửi đi
 function collectContext(history: readonly SessionRecord[]): CoachContext {
   const onboarding = loadOnboarding();
-  const today = localDateKey(new Date());
+  const now = new Date();
+  const today = localDateKey(now);
+  // Cùng nguồn với Tổng quan và /coach, nên chat nói đúng buổi người dùng đang thấy
+  const { plan } = buildTodayPlan(loadTodayInputs(), now, today);
   const goals = goalProgress(loadGoals(), history);
   const todaySoreness = loadSoreness().find((e) => e.date === today) ?? null;
   const regionLabel = (id: string) => REGIONS.find((r) => r.id === id)?.label ?? id;
@@ -51,7 +54,7 @@ function collectContext(history: readonly SessionRecord[]): CoachContext {
     daysPerWeek: onboarding?.daysPerWeek ?? null,
     equipment: onboarding?.equipment ?? null,
     injuries: loadInjuries(),
-    todayFocus: focusForDate(today).label,
+    todayFocus: todayPlanSummary(plan),
     recent: summarizeRecent(history),
     faults: correctionTips(history, 3).map((t) => `${t.exerciseName}: ${t.label}`),
     deload: deload.recommend ? deload.reason : null,

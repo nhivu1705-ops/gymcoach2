@@ -6,20 +6,18 @@ import { cooldownFor, WARMUP_MOVES } from "@/lib/session/warmup";
 import type { MuscleGroup } from "@/types/exercise";
 import { MovementStep } from "./MovementStep";
 import { INJURY_KEY, isZoneList, toggleZone } from "@/lib/session/injury";
-import { isOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { playSfx, unlockSfx } from "./sfx";
 import { unlockSpeech } from "./speech";
-import { planDaily } from "@/lib/planner/adaptivePlanner";
-import { DAILY_CONTEXT_KEY, DEFAULT_DAILY_CONTEXT, isDailyContext, withContext, type DailyContext } from "@/lib/planner/daily-context";
+import { useTodayPlan } from "@/features/planner/useTodayPlan";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { useExerciseTuning } from "./useExerciseTuning";
 import { Card } from "@/components/ui/Card";
-import { buildCustomSets, GOALS, type Goal, type SetPlan } from "@/lib/session/plan";
+import { buildCustomSets, GOALS, type SetPlan } from "@/lib/session/plan";
 import { createWorkout, workoutReducer, type Feeling } from "@/lib/session/workout";
 import { saveFeeling } from "@/lib/storage";
-import { HISTORY_KEY, isSessionRecord, progressionTargets, type SessionRecord } from "@/lib/progress/history";
+import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
 import { flattenRoutine, isRoutineList, ROUTINES_KEY, type Routine } from "@/lib/routine/routine";
 import { CameraStage, type SourceChoice } from "./CameraStage";
 import { DoneStep } from "./DoneStep";
@@ -29,10 +27,8 @@ import { SourcePicker } from "./SourcePicker";
 import { usePoseLandmarker } from "./useMediaPipe";
 import { useStoredValue } from "@/hooks/useStoredValue";
 
-const GOAL_KEY = "gymcoach.goal.v1";
 const VOICE_KEY = "gymcoach.voice.v1";
 const SFX_KEY = "gymcoach.sfx.v1";
-const isGoal = (v: unknown): v is Goal => typeof v === "string" && v in GOALS;
 const isBool = (v: unknown): v is boolean => typeof v === "boolean";
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 const EMPTY_HISTORY: SessionRecord[] = [];
@@ -48,11 +44,9 @@ export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: stri
 
 function CoachAppInner({ initialExercise, routineId }: { initialExercise?: ExerciseId; routineId?: string }) {
   const model = usePoseLandmarker();
-  const [goal, chooseGoal] = useStoredValue<Goal>(GOAL_KEY, isGoal, "base");
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
   const [sfxOn, setSfxOn] = useStoredValue<boolean>(SFX_KEY, isBool, true);
   const [injuries, setInjuries] = useStoredValue<InjuryZone[]>(INJURY_KEY, isZoneList, EMPTY_ZONES);
-  const [onboarding] = useStoredValue<Onboarding | null>(ONBOARDING_KEY, (v): v is Onboarding | null => v === null || isOnboarding(v), null);
   const toggleVoice = () => {
     // Bật tiếng là một lần chạm: mở khoá giọng nói ngay tại đây
     if (!voiceOn) unlockSpeech();
@@ -62,7 +56,6 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
   const [state, dispatch] = useReducer(workoutReducer, undefined, () => createWorkout("base"));
   const [history, setHistory] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY_HISTORY);
   // Mục tiêu đã tăng theo cảm nhận "Nhẹ" của buổi trước
-  const targets = useMemo(() => progressionTargets(history), [history]);
   const [routines] = useStoredValue<Routine[]>(ROUTINES_KEY, isRoutineList, []);
   const routine = routineId ? routines.find((r) => r.id === routineId) : undefined;
   const startedAt = useRef<string>(new Date().toISOString());
@@ -141,29 +134,13 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
   const nextSet = state.sets[state.cursor + 1] ?? null;
 
   // Buổi gợi ý theo ngày: tính lại khi sang ngày mới, khi lịch sử, mục tiêu, vùng đau hoặc lựa chọn nhanh đổi
-  const [dailyCtx, setDailyCtx] = useStoredValue<DailyContext>(DAILY_CONTEXT_KEY, isDailyContext, DEFAULT_DAILY_CONTEXT);
-  // Tăng số này để xoay sang tổ hợp bài khác cùng nhóm cơ (nút "Đổi gợi ý")
-  const [variant, setVariant] = useState(0);
-  const plan = useMemo(
-    () =>
-      planDaily({
-        history,
-        now: new Date(),
-        goal,
-        injuries,
-        context: dailyCtx,
-        progression: targets,
-        pinned: initialExercise,
-        variant,
-      }),
-    [history, goal, injuries, dailyCtx, targets, initialExercise, variant],
-  );
-  const updateContext = (patch: Partial<DailyContext>) => setDailyCtx(withContext(dailyCtx, patch));
+  // Buổi gợi ý hôm nay dùng chung với Tổng quan và Chat (xem features/planner/useTodayPlan)
+  const { plan, context: dailyCtx, goal, chooseGoal, updateContext, shuffle, onboarding } = useTodayPlan(initialExercise);
 
   const start = () => {
     setChoice(null);
     startedAt.current = new Date().toISOString();
-    dispatch({ type: "START", goal, customSets: plan.sets });
+    dispatch({ type: "START", goal, customSets: plan?.sets ?? [] });
   };
   const toggleSfx = () => setSfxOn(!sfxOn);
 
@@ -253,7 +230,9 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
                 )}
               </Card>
             )}
-            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} plan={plan} context={dailyCtx} onContext={updateContext} onShuffle={() => setVariant((v) => v + 1)} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
+            {plan && dailyCtx && (
+              <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} plan={plan} context={dailyCtx} onContext={updateContext} onShuffle={shuffle} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
+            )}
           </div>
         </>
       )}

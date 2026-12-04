@@ -128,7 +128,7 @@ export function parseChatRequest(body: unknown): { ok: true; messages: ChatMessa
       daysPerWeek: typeof c.daysPerWeek === "number" && c.daysPerWeek >= 1 && c.daysPerWeek <= 7 ? c.daysPerWeek : null,
       equipment: EQUIPMENTS.includes(c.equipment as Equipment) ? (c.equipment as Equipment) : null,
       injuries,
-      todayFocus: str(c.todayFocus, 80) ?? "",
+      todayFocus: str(c.todayFocus, 300) ?? "",
       recent,
     },
   };
@@ -150,7 +150,7 @@ export function buildSystemPrompt(ctx: CoachContext): string {
   if (ctx.daysPerWeek) lines.push(`- Mục tiêu số buổi mỗi tuần: ${ctx.daysPerWeek}`);
   if (ctx.equipment) lines.push(`- Dụng cụ: ${EQUIPMENT_LABEL[ctx.equipment]}`);
   if (ctx.injuries.length) lines.push(`- Vùng cần chú ý: ${ctx.injuries.map((z) => INJURY_SHORT[z]).join(", ")}`);
-  if (ctx.todayFocus) lines.push(`- Trọng tâm hôm nay: ${ctx.todayFocus}`);
+  if (ctx.todayFocus) lines.push(`- Buổi tập hôm nay (app gợi ý theo lịch sử và thể trạng): ${ctx.todayFocus}`);
   if (ctx.faults.length) lines.push(`- Lỗi form hay gặp: ${ctx.faults.join("; ")}`);
   if (ctx.deload) lines.push(`- Gợi ý nghỉ nhẹ từ app: ${ctx.deload}`);
   if (ctx.soreness) lines.push(`- Cảm giác cơ hôm nay: ${ctx.soreness}`);

@@ -5,49 +5,40 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MuscleHeatmap } from "@/features/progress/MuscleHeatmap";
 import { useStoredValue } from "@/hooks/useStoredValue";
-import { useTodayKey } from "@/hooks/useTodayKey";
+import { useTodayPlan } from "@/features/planner/useTodayPlan";
 import { dashboardStats, dashboardTip, type DashboardStats } from "@/lib/home/dashboard";
-import { adjustForInjuries, INJURY_KEY, isZoneList } from "@/lib/session/injury";
-import { adjustForEquipment } from "@/lib/session/equipment";
 import { muscleHeatStats } from "@/lib/progress/heatmap";
 import { SorenessCard } from "./SorenessCard";
 import { deloadAdvice } from "@/lib/session/deload";
-import type { InjuryZone } from "@/lib/pose/exercises/types";
+import type { DailyPlan } from "@/lib/planner/adaptivePlanner";
 import { EXERCISES } from "@/lib/pose/exercises";
 import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
-import { buildSets, estimateMinutes, GOALS } from "@/lib/session/plan";
-import { focusForDate } from "@/lib/session/week";
+import { GOALS } from "@/lib/session/plan";
 import type { Onboarding } from "@/lib/onboarding/onboarding";
 
 const EMPTY: SessionRecord[] = [];
-const EMPTY_ZONES: InjuryZone[] = [];
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 
 export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
+  // Lịch hôm nay lấy từ cùng nguồn với /coach và Chat, nên ba nơi luôn hiện cùng một buổi
+  const { todayKey, plan, goal, injuries } = useTodayPlan();
   const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY);
-  const [injuries] = useStoredValue<InjuryZone[]>(INJURY_KEY, isZoneList, EMPTY_ZONES);
-  const todayKey = useTodayKey();
 
-  if (todayKey === null) {
+  if (todayKey === null || plan === null) {
     return <PageHeader eyebrow="Tổng quan" title="Chào bạn" description="Đang tải số liệu…" />;
   }
 
   const [y, m, d] = todayKey.split("-").map(Number);
   const now = new Date(y, m - 1, d, 12);
   const stats = dashboardStats(history, now, onboarding.daysPerWeek);
-  const focus = focusForDate(todayKey);
-  const byInjury = adjustForInjuries(focus.exercises, injuries);
-  const plan = adjustForEquipment(byInjury.exercises, onboarding.equipment);
-  const adjustedCount = byInjury.adjustments.length + plan.adjustments.length;
   const heat = muscleHeatStats(history, todayKey, 7);
-  const minutes = estimateMinutes(buildSets(onboarding.goal, plan.exercises));
 
   return (
     <>
       <PageHeader
-        eyebrow={`Hôm nay · ${focus.label}`}
+        eyebrow={`Hôm nay · ${plan.focusLabel}`}
         title="Tổng quan"
-        description={`${onboarding.name ? `Chào ${onboarding.name}. ` : ""}Mục tiêu: ${GOALS[onboarding.goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
+        description={`${onboarding.name ? `Chào ${onboarding.name}. ` : ""}Mục tiêu: ${GOALS[goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
         action={
           <Link href="/coach" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
             Bắt đầu buổi tập
@@ -59,7 +50,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <ActivityCard stats={stats} />
-          <TodayCard exercises={plan.exercises} minutes={minutes} label={focus.label} adjusted={adjustedCount > 0} />
+          <TodayCard plan={plan} />
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -131,19 +122,25 @@ function ActivityCard({ stats }: { stats: DashboardStats }) {
   );
 }
 
-function TodayCard({ exercises, minutes, label, adjusted }: { exercises: readonly (keyof typeof EXERCISES)[]; minutes: number; label: string; adjusted: boolean }) {
+function TodayCard({ plan }: { plan: DailyPlan }) {
   return (
     <Card className="flex flex-col gap-4">
       <div>
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Trọng tâm hôm nay</div>
-        <div className="mt-1 text-xl font-black">{label}</div>
-        <div className="text-sm text-muted">≈ {minutes} phút · {exercises.length} bài{adjusted ? " · đã điều chỉnh theo vùng đau" : ""}</div>
+        <div className="mt-1 text-xl font-black">{plan.focusLabel}</div>
+        <div className="text-sm text-muted">≈ {plan.totalMinutes} phút · {plan.items.length} bài</div>
+        {plan.reason && <p className="mt-2 text-sm text-muted">{plan.reason}</p>}
       </div>
+      {plan.notes.length > 0 && (
+        <ul className="flex flex-col gap-1 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+          {plan.notes.map((n) => <li key={n}>{n}</li>)}
+        </ul>
+      )}
       <ul className="flex flex-col gap-1.5 text-sm">
-        {exercises.map((id) => (
-          <li key={id} className="flex justify-between gap-2">
-            <span>{EXERCISES[id].name}</span>
-            <span className="text-muted">{EXERCISES[id].mode === "hold" ? "giữ tư thế" : "rep"}</span>
+        {plan.items.map((it) => (
+          <li key={it.exercise} className="flex justify-between gap-2">
+            <span>{EXERCISES[it.exercise].name}</span>
+            <span className="text-muted">{it.setsEach}×{it.targetReps} {EXERCISES[it.exercise].mode === "hold" ? "giây" : "rep"}</span>
           </li>
         ))}
       </ul>

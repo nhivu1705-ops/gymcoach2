@@ -18,7 +18,8 @@ import { EXERCISES } from "../pose/exercises";
 import type { StorageLike } from "../storage";
 import { writeJSON } from "../storage";
 import { isReminderPref, REMINDER_KEY } from "../reminder/reminder";
-import { DAILY_CONTEXT_KEY, isDailyContext } from "../planner/daily-context";
+import { DAILY_CONTEXT_KEY, isDailyOverrides } from "../planner/daily-context";
+import { DAILY_VARIANT_KEY, isStoredVariant } from "../planner/today-plan";
 
 export const BACKUP_VERSION = 1;
 
@@ -44,6 +45,7 @@ export const BACKUP_KEYS = {
   chat: "gymcoach.chat.v1",
   reminder: REMINDER_KEY,
   dailyContext: DAILY_CONTEXT_KEY,
+  dailyVariant: DAILY_VARIANT_KEY,
 } as const;
 export type BackupName = keyof typeof BACKUP_KEYS;
 
@@ -96,7 +98,8 @@ const VALIDATORS: Record<BackupName, (v: unknown) => boolean> = {
   voicePref: (v) => isVoicePref(v),
   chat: (v) => v === null || isChatMessageList(v),
   reminder: (v) => isReminderPref(v),
-  dailyContext: (v) => isDailyContext(v),
+  dailyContext: (v) => isDailyOverrides(v),
+  dailyVariant: (v) => isStoredVariant(v),
 };
 
 /** Đọc toàn bộ dữ liệu hiện có và đóng gói thành một file. */
