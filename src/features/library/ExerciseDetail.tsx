@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { DIFFICULTY_LABEL } from "@/data/exercises";
+import { DEMO_VIDEOS } from "@/data/demo-videos";
 import { FIGURES } from "@/data/figures";
 import { EXERCISES as AI_EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { GOALS, HOLD_TARGET_SEC, isHoldExercise } from "@/lib/session/plan";
@@ -34,6 +35,21 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
             </div>
           )}
         </Card>
+
+        {DEMO_VIDEOS[exercise.id] && (
+          <Card className="flex flex-col gap-3">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Video mẫu</div>
+            <p className="text-sm text-muted">{DEMO_VIDEOS[exercise.id]!.note}</p>
+            <a
+              href={DEMO_VIDEOS[exercise.id]!.viewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-accent px-4 py-2.5 text-center text-sm font-bold text-accent transition-colors hover:bg-accent/10"
+            >
+              Xem video mẫu trên Canva
+            </a>
+          </Card>
+        )}
 
         <Card className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
