@@ -8,6 +8,7 @@ import { NavIcon } from "./NavIcon";
 // Sidebar cho màn hình từ md trở lên
 export function SideNav() {
   const pathname = usePathname();
+  if (pathname === "/auth") return null;
   return (
     <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-white/10 md:bg-zinc-950/80 md:p-4 md:backdrop-blur-xl">
       <div className="mb-6 px-2 text-lg font-black tracking-tight">

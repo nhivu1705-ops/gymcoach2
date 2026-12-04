@@ -9,6 +9,7 @@ import { NavIcon } from "./NavIcon";
 // Đáy cách mép màn hình và tránh vùng an toàn của iPhone.
 export function BottomNav() {
   const pathname = usePathname();
+  if (pathname === "/auth") return null;
   return (
     <nav
       aria-label="Điều hướng chính"

@@ -8,6 +8,7 @@
   --color-surface-2: #2c2c2c;
   --color-card: #1e1e1e;
   --color-lime-soft: #7ed321;
+  --color-accent-soft: #7ed321;
   /* Gradient: lime chính, và các gradient nổi bật cho thẻ số liệu */
   --gradient-lime: linear-gradient(135deg, #c6ff00 0%, #7ed321 100%);
   --gradient-violet: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
