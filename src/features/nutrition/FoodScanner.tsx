@@ -188,7 +188,7 @@ export function FoodScanner({ date, onAdd }: Props) {
         <div className="font-bold">Chụp ảnh món ăn</div>
         <p className="mt-1 text-sm text-muted">AI ước lượng calo và macros. Bạn có thể chỉnh lại trước khi lưu.</p>
       </div>
-      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-4 py-3.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
+      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-4 py-3.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(16,185,129,0.25)]">
         Chụp / Tải ảnh món ăn
         <input
           type="file"

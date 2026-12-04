@@ -53,14 +53,14 @@ export function ChallengesPanel({ sessions, now }: { sessions: readonly SessionR
 // Huy hiệu lục giác lime, theo kit: viền phát sáng và biểu tượng đơn giản ở giữa
 function Hexagon() {
   return (
-    <svg viewBox="0 0 64 72" className="h-16 w-14 drop-shadow-[0_0_10px_rgba(198,255,0,0.45)]" aria-hidden>
+    <svg viewBox="0 0 64 72" className="h-16 w-14 drop-shadow-[0_0_10px_rgba(16,185,129,0.45)]" aria-hidden>
       <polygon points="32,2 62,18 62,54 32,70 2,54 2,18" fill="url(#hexGrad)" />
       <polygon points="32,8 56,21 56,51 32,64 8,51 8,21" fill="#1e1e1e" />
-      <path d="M24 36l5 5 11-11" fill="none" stroke="#c6ff00" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 36l5 5 11-11" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <defs>
         <linearGradient id="hexGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c6ff00" />
-          <stop offset="1" stopColor="#7ed321" />
+          <stop offset="0" stopColor="#10b981" />
+          <stop offset="1" stopColor="#14b8a6" />
         </linearGradient>
       </defs>
     </svg>

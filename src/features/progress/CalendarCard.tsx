@@ -46,7 +46,7 @@ export function CalendarCard({ sessions, todayKey }: { sessions: readonly Sessio
                   c.key === null
                     ? ""
                     : c.trained
-                      ? "bg-[image:var(--gradient-lime)] text-accent-ink shadow-[0_0_12px_rgba(198,255,0,0.3)]"
+                      ? "bg-[image:var(--gradient-lime)] text-accent-ink shadow-[0_0_12px_rgba(16,185,129,0.3)]"
                       : "bg-surface-2 text-muted"
                 } ${c.today ? "ring-2 ring-accent ring-offset-2 ring-offset-card" : ""}`}
               >

@@ -356,7 +356,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
                 </ProgressRing>
               ) : (
                 <>
-                  <div className="text-4xl font-black leading-none text-accent drop-shadow-[0_0_10px_rgba(198,255,0,0.45)]">
+                  <div className="text-4xl font-black leading-none text-accent drop-shadow-[0_0_10px_rgba(16,185,129,0.45)]">
                     <span key={hud.validReps} className="inline-block animate-pop">
                       {hud.validReps}
                     </span>

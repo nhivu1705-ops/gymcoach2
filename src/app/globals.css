@@ -1,27 +1,32 @@
 @import "tailwindcss";
 
-/* Design tokens: dark mode thể thao, nền đen sâu, nhấn lime. Đổi màu ở đây, không hard-code trong component. */
+/* Design tokens: Midnight Slate + kính mờ, nhấn Emerald (CTA, đúng form, tiến độ) và Coral (streak, cảnh báo, cơ tác động mạnh).
+   Đổi màu ở đây, không hard-code trong component. Tên biến giữ nguyên để không phải sửa mọi nơi dùng. */
 @theme {
-  /* Bộ màu theo kit: lime #C6FF00 làm nhấn chính, xám đen cho nền và thẻ */
-  --color-bg: #111111;
-  --color-surface: #1e1e1e;
-  --color-surface-2: #2c2c2c;
-  --color-card: #1e1e1e;
-  --color-lime-soft: #7ed321;
-  --color-accent-soft: #7ed321;
-  /* Gradient: lime chính, và các gradient nổi bật cho thẻ số liệu */
-  --gradient-lime: linear-gradient(135deg, #c6ff00 0%, #7ed321 100%);
+  --color-bg: #0f172a;
+  --color-bg-deep: #0b1120;
+  --color-surface: #1e293b;
+  --color-surface-2: #334155;
+  --color-card: rgba(30, 41, 59, 0.45);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-text: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-accent: #10b981;
+  --color-accent-soft: #14b8a6;
+  --color-accent-ink: #022c22;
+  --color-coral: #fb7185;
+  --color-coral-2: #f97316;
+  --color-danger: #f43f5e;
+  --color-ok: #10b981;
+  --color-warn: #f59e0b;
+  --color-lime-soft: #14b8a6;
+  /* Gradient nhấn: emerald cho CTA và tiến độ, coral cho streak và vùng cơ tác động mạnh */
+  --gradient-accent: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+  --gradient-lime: var(--gradient-accent);
+  --gradient-coral: linear-gradient(135deg, #fb7185 0%, #f97316 100%);
   --gradient-violet: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
   --gradient-blue: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
   --gradient-rose: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-text: #ffffff;
-  --color-muted: #b3b3b3;
-  --color-accent: #c6ff00;
-  --color-accent-ink: #0e0e0e;
-  --color-danger: #ff5c5c;
-  --color-ok: #3ddc84;
-  --color-warn: #ffb347;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -29,10 +34,10 @@ html {
   color-scheme: dark;
 }
 
-/* Nền đen sâu với quầng sáng lime rất nhẹ ở đỉnh trang */
+/* Nền Midnight Slate với quầng emerald rất nhẹ ở đỉnh trang */
 body {
   background-color: var(--color-bg);
-  background-image: radial-gradient(70% 45% at 50% -8%, rgba(198, 255, 0, 0.12), transparent 70%);
+  background-image: radial-gradient(70% 40% at 50% -10%, rgba(16, 185, 129, 0.1), transparent 70%);
   background-attachment: fixed;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
@@ -51,7 +56,7 @@ body {
   }
 }
 
-/* Viền lime chớp một lần khi đếm được rep */
+/* Viền emerald chớp một lần khi đếm được rep */
 @keyframes flash {
   0% {
     opacity: 0.95;
@@ -69,9 +74,9 @@ body {
   animation: flash 0.6s ease-out forwards;
 }
 
-/* Bóng phát sáng nhẹ cho thẻ và nút nổi bật */
+/* Bóng phát sáng nhẹ cho nút và chi tiết nổi bật */
 .glow-lime {
-  box-shadow: 0 0 36px -8px rgba(198, 255, 0, 0.45);
+  box-shadow: 0 0 36px -8px rgba(16, 185, 129, 0.4);
 }
 
 /* Lưới kỹ thuật mờ dùng làm nền khung minh họa */

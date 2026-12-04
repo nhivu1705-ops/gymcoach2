@@ -99,7 +99,7 @@ export function ProgressApp() {
             </ProgressRing>
             <div className="text-lg font-black">Chưa có buổi tập nào</div>
             <p className="max-w-xs text-sm text-muted">Hoàn thành một buổi ở AI Tập Luyện để bắt đầu chuỗi ngày và xem tỷ lệ form chuẩn.</p>
-            <Link href="/coach" className="rounded-full bg-accent px-5 py-3 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.3)]">
+            <Link href="/coach" className="rounded-full bg-accent px-5 py-3 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(16,185,129,0.3)]">
               Bắt đầu tập ngay
             </Link>
           </Card>
@@ -108,7 +108,7 @@ export function ProgressApp() {
             <ChallengesPanel sessions={history} now={now} />
             <ShareCardPanel sessions={history} now={now} />
             <div className="grid grid-cols-2 gap-3">
-              <Card className="flex flex-col gap-1 border-accent/30 bg-gradient-to-br from-accent/25 via-zinc-900/70 to-zinc-900/70 shadow-[0_0_30px_rgba(198,255,0,0.12)]">
+              <Card className="flex flex-col gap-1 border-accent/30 bg-gradient-to-br from-accent/25 via-zinc-900/70 to-zinc-900/70 shadow-[0_0_30px_rgba(16,185,129,0.12)]">
                 <div className="text-xs font-bold uppercase tracking-wider text-muted">Streak hiện tại</div>
                 <div className="text-4xl font-black text-accent">{streak}<span className="text-base text-muted"> ngày</span></div>
               </Card>
@@ -126,7 +126,7 @@ export function ProgressApp() {
                     <span className="text-[11px] text-muted">{d.label}</span>
                     <span
                       className={`flex h-10 w-full items-center justify-center rounded-full border text-sm font-bold transition-colors ${
-                        d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(198,255,0,0.35)]" : "border-white/10 text-muted"
+                        d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(16,185,129,0.35)]" : "border-white/10 text-muted"
                       } ${d.isToday ? "ring-2 ring-accent/50" : ""}`}
                       aria-label={`${d.label} ${d.done ? "đã tập" : "chưa tập"}`}
                     >
@@ -148,8 +148,8 @@ export function ProgressApp() {
                 <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} className="h-auto w-full" role="img" aria-label="Biểu đồ tỷ lệ form chuẩn">
                   <defs>
                     <linearGradient id="formFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#c6ff00" stopOpacity="0.4" />
-                      <stop offset="100%" stopColor="#c6ff00" stopOpacity="0" />
+                      <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
+                      <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   <polygon points={areaPoints(chartPoints(series.map((p) => p.pct), CHART_W, CHART_H))} fill="url(#formFill)" />
@@ -157,12 +157,12 @@ export function ProgressApp() {
                   <line x1="8" y1={CHART_H - 8} x2={CHART_W - 8} y2={CHART_H - 8} stroke="currentColor" strokeOpacity="0.15" />
                   <polyline
                     fill="none"
-                    stroke="#c6ff00"
+                    stroke="#10b981"
                     strokeWidth="2.5"
                     points={chartPoints(series.map((p) => p.pct), CHART_W, CHART_H).map((p) => `${p.x},${p.y}`).join(" ")}
                   />
                   {chartPoints(series.map((p) => p.pct), CHART_W, CHART_H).map((p, i) => (
-                    <circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#c6ff00" />
+                    <circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#10b981" />
                   ))}
                 </svg>
               )}

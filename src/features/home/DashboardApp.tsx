@@ -40,12 +40,14 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
         title="Tổng quan"
         description={`${onboarding.name ? `Chào ${onboarding.name}. ` : ""}Mục tiêu: ${GOALS[goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
         action={
-          <Link href="/coach" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
+          <Link href="/coach" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(16,185,129,0.25)]">
             Bắt đầu buổi tập
           </Link>
         }
       />
       <div className="flex flex-col gap-5 p-5 md:p-8">
+        <TodayHero plan={plan} />
+
         <StatRow stats={stats} />
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -118,6 +120,23 @@ function ActivityCard({ stats }: { stats: DashboardStats }) {
           </div>
         ))}
       </div>
+    </Card>
+  );
+}
+
+// Hero: buổi tập hôm nay nằm ngay đầu trang, nút bắt đầu nổi bật
+function TodayHero({ plan }: { plan: DailyPlan }) {
+  return (
+    <Card className="flex flex-col gap-4 border-accent/20 bg-gradient-to-br from-accent/[0.12] to-slate-800/45 md:flex-row md:items-center md:justify-between">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Buổi tập hôm nay</span>
+        <div className="text-2xl font-black leading-[1.2]">{plan.focusLabel}</div>
+        <div className="text-sm text-muted tabular-nums">≈ {plan.totalMinutes} phút · {plan.items.length} bài</div>
+        {plan.reason && <p className="max-w-xl text-sm leading-relaxed text-muted">{plan.reason}</p>}
+      </div>
+      <Link href="/coach" className="shrink-0 rounded-full bg-accent px-6 py-3.5 text-center text-base font-black text-accent-ink shadow-[0_0_30px_rgba(16,185,129,0.3)]">
+        Bắt đầu tập
+      </Link>
     </Card>
   );
 }
