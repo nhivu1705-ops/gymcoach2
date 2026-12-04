@@ -3,7 +3,7 @@ import type { Landmarks } from "@/lib/pose/landmarks";
 import type { Joint } from "@/lib/pose/landmarks";
 import { skeletonDots, skeletonSegments } from "@/lib/pose/skeleton";
 
-export const COLOR_OK = "#10b981";
+export const COLOR_OK = "#c6ff00";
 export const COLOR_FAULT = "#ff5c5c";
 
 export function drawSkeleton(canvas: HTMLCanvasElement, lm: Landmarks | null, highlight: readonly Joint[]) {

@@ -16,7 +16,7 @@ const FIELD =
 function Logo() {
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft shadow-[0_0_30px_rgba(16,185,129,0.35)]">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft shadow-[0_0_30px_rgba(198,255,0,0.35)]">
         <svg viewBox="0 0 24 24" className="h-7 w-7 text-accent-ink" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden>
           <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
         </svg>
@@ -160,7 +160,7 @@ export function AuthApp() {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => switchMode(m)}
-                className={`rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${mode === m ? "bg-accent text-accent-ink shadow-[0_0_20px_rgba(16,185,129,0.25)]" : "text-muted hover:text-text"}`}
+                className={`rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${mode === m ? "bg-accent text-accent-ink shadow-[0_0_20px_rgba(198,255,0,0.25)]" : "text-muted hover:text-text"}`}
               >
                 {m === "login" ? "Đăng nhập" : "Đăng ký"}
               </button>
@@ -212,7 +212,7 @@ export function AuthApp() {
               </button>
             )}
 
-            <button type="submit" disabled={busy} className="mt-1 w-full rounded-full bg-accent px-5 py-3.5 text-base font-black text-accent-ink shadow-[0_0_24px_rgba(16,185,129,0.25)] transition-transform active:scale-[0.99] disabled:opacity-40">
+            <button type="submit" disabled={busy} className="mt-1 w-full rounded-full bg-accent px-5 py-3.5 text-base font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)] transition-transform active:scale-[0.99] disabled:opacity-40">
               {busy ? "Đang xử lý…" : mode === "signup" ? "Tạo tài khoản" : "Đăng nhập"}
             </button>
             {notice && <p role="status" className="text-center text-sm text-muted">{notice}</p>}

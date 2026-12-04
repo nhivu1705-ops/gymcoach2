@@ -80,7 +80,7 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
   return (
     <Link
       href={`/library/${e.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_32px_rgba(16,185,129,0.08)]"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_32px_rgba(198,255,0,0.08)]"
     >
       <div className="relative flex h-40 items-center justify-center overflow-hidden border-b border-white/[0.06] bg-zinc-950 bg-grid">
         {hasFigure ? (
