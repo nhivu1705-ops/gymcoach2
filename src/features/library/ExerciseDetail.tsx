@@ -40,6 +40,16 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
           <Card className="flex flex-col gap-3">
             <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Video mẫu</div>
             <p className="text-sm text-muted">{DEMO_VIDEOS[exercise.id]!.note}</p>
+            {DEMO_VIDEOS[exercise.id]!.src && (
+              <video
+                src={DEMO_VIDEOS[exercise.id]!.src}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={`Video mẫu bài ${exercise.nameVi}`}
+                className="w-full rounded-xl bg-black"
+              />
+            )}
             <a
               href={DEMO_VIDEOS[exercise.id]!.viewUrl}
               target="_blank"

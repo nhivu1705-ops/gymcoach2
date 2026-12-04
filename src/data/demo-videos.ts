@@ -5,6 +5,8 @@ export interface DemoVideo {
   viewUrl: string;
   /** Ghi chú hiển thị cạnh nút, để người dùng biết đây là video mô phỏng */
   note: string;
+  /** Đường dẫn file mp4 trong public/ (ví dụ "/videos/squat-demo.mp4"). Có thì phát ngay trên web, không có thì chỉ hiện link Canva. */
+  src?: string;
 }
 
 export const DEMO_VIDEOS: Partial<Record<string, DemoVideo>> = {
