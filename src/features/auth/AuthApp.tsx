@@ -207,8 +207,8 @@ export function AuthApp() {
 
             {error && <Banner ok={false}>{error}</Banner>}
             {unverified && (
-              <button type="button" disabled={busy} onClick={() => resend(email)} className="text-left text-sm font-semibold text-accent hover:underline">
-                Email này chưa xác nhận. Gửi lại thư xác nhận
+              <button type="button" disabled={busy} onClick={() => resend(email)} className="w-full rounded-full border border-accent/60 bg-accent/10 px-5 py-3 text-sm font-bold text-accent transition-colors hover:bg-accent/20 disabled:opacity-40">
+                Gửi lại thư xác nhận
               </button>
             )}
 
