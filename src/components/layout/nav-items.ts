@@ -17,6 +17,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/nutrition", label: "Thực Đơn", short: "Thực đơn", icon: "nutrition", mobile: true },
   { href: "/progress", label: "Tiến Độ", short: "Tiến độ", icon: "progress", mobile: true },
   { href: "/chat", label: "Chat với PT", short: "Chat", icon: "chat", mobile: false },
+  { href: "/community", label: "Hỏi đáp", short: "Hỏi đáp", icon: "users", mobile: false },
 ];
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */
