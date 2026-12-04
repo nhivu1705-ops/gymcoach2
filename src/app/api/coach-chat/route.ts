@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildSystemPrompt, parseChatRequest } from "@/lib/coach-chat/context";
 import { normalizeVi } from "@/lib/coach-chat/auto-reply";
-import { createTextClient } from "@/lib/coach-chat/gemini-text";
+import { createTextClient, geminiErrorMessage } from "@/lib/coach-chat/gemini-text";
 import { kv, kvReady } from "@/lib/server/kv";
 
 // Khoá API chỉ đọc trên máy chủ. Trình duyệt chỉ gửi tin nhắn và ngữ cảnh đã tóm tắt.
@@ -52,8 +52,11 @@ export async function POST(req: Request) {
     }
     await track("chats", lastUser);
     return NextResponse.json({ reply });
-  } catch {
+  } catch (err) {
     await track("errors");
-    return NextResponse.json({ error: "Không kết nối được tới AI. Kiểm tra mạng rồi thử lại." }, { status: 502 });
+    const info = geminiErrorMessage(err);
+    // Ghi mã lỗi vào Runtime Logs để kiểm tra; không ghi khoá API
+    console.error("gemini-failed", info.status ?? "network", (err as Error)?.message?.slice(0, 160));
+    return NextResponse.json({ error: info.message }, { status: 502 });
   }
 }

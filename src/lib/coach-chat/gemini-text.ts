@@ -21,3 +21,16 @@ export function createTextClient(apiKey: string): TextClient {
     },
   };
 }
+
+/** Đổi lỗi gọi Gemini thành lời nhắc tiếng Việt. Không bao giờ in khoá API. */
+export function geminiErrorMessage(err: unknown): { message: string; status: number | null } {
+  const e = err as { status?: number; message?: string } | null;
+  const status = typeof e?.status === "number" ? e.status : null;
+  const text = (e?.message ?? "").toLowerCase();
+  if (status === 400 && text.includes("api key")) return { message: "Khoá GEMINI_API_KEY không hợp lệ. Tạo khoá mới ở Google AI Studio rồi cập nhật trên Vercel.", status };
+  if (status === 401 || status === 403) return { message: "Google từ chối khoá GEMINI_API_KEY (sai, hết hạn, hoặc chưa bật Gemini API cho khoá này).", status };
+  if (status === 404) return { message: `Model ${CHAT_MODEL} không còn khả dụng. Cần đổi tên model trong code.`, status };
+  if (status === 429) return { message: "Đã hết lượt dùng Gemini miễn phí trong ngày hoặc đang quá tải. Thử lại sau.", status };
+  if (status !== null && status >= 500) return { message: "Máy chủ Gemini đang lỗi tạm thời. Thử lại sau ít phút.", status };
+  return { message: "Vercel không gọi được tới Gemini (mạng hoặc vùng bị chặn). Xem Runtime Logs để biết chi tiết.", status };
+}
