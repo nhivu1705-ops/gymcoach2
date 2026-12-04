@@ -26,6 +26,7 @@ import { RestStep } from "./RestStep";
 import { SourcePicker } from "./SourcePicker";
 import { usePoseLandmarker } from "./useMediaPipe";
 import { useStoredValue } from "@/hooks/useStoredValue";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 
 const VOICE_KEY = "gymcoach.voice.v1";
 const SFX_KEY = "gymcoach.sfx.v1";
@@ -38,7 +39,7 @@ const EMPTY_ZONES: InjuryZone[] = [];
 // Chờ tải tinh chỉnh ngưỡng xong rồi mới dựng buổi tập, để mọi lượt đếm dùng đúng cấu hình
 export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: string }) {
   const ready = useExerciseTuning();
-  if (!ready) return <div className="p-8 text-sm text-muted">Đang chuẩn bị buổi tập…</div>;
+  if (!ready) return <LoadingPanel label="Đang chuẩn bị buổi tập…" />;
   return <CoachAppInner {...props} />;
 }
 

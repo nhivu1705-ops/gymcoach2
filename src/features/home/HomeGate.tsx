@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardApp } from "./DashboardApp";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { LandingPage } from "./LandingPage";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { useMe } from "@/features/auth/useMe";
@@ -36,10 +37,10 @@ export function HomeGate() {
     if (me.state === "user" && synced && onboarding === null) router.replace("/onboarding");
   }, [me.state, synced, onboarding, router]);
 
-  if (me.state === "loading") return <div className="p-8 text-sm text-muted">Đang mở…</div>;
+  if (me.state === "loading") return <LoadingPanel label="Đang mở…" />;
   if (me.state === "guest") return <LandingPage />;
   if (me.state === "admin") return null;
-  if (!synced) return <div className="p-8 text-sm text-muted">Đang đồng bộ dữ liệu…</div>;
+  if (!synced) return <LoadingPanel label="Đang đồng bộ dữ liệu…" />;
   if (onboarding === null) return null;
   return <DashboardApp onboarding={onboarding} />;
 }
