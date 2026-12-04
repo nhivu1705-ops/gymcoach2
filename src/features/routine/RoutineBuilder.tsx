@@ -120,7 +120,7 @@ export function RoutineBuilder({ library }: { library: Exercise[] }) {
             ))}
           </ul>
         )}
-        <button type="button" onClick={save} className="rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-ink">
+        <button type="button" onClick={save} className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink">
           Lưu buổi tập
         </button>
       </Card>
@@ -135,7 +135,7 @@ export function RoutineBuilder({ library }: { library: Exercise[] }) {
                   <div className="text-xs text-muted">{r.items.map((i) => EXERCISES[i.exercise].name).join(" → ")}</div>
                 </div>
                 <span className="flex shrink-0 gap-2">
-                  <Link href={`/coach?routine=${r.id}`} className="rounded-xl bg-accent px-3 py-2 text-sm font-black text-accent-ink">
+                  <Link href={`/coach?routine=${r.id}`} className="rounded-full bg-accent px-3 py-2 text-sm font-black text-accent-ink">
                     Tập buổi này
                   </Link>
                   <button type="button" onClick={() => setRoutines(routines.filter((x) => x.id !== r.id))} className="rounded-xl border border-border px-3 py-2 text-sm text-muted">

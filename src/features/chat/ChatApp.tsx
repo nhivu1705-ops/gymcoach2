@@ -133,7 +133,7 @@ export function ChatApp() {
             maxLength={800}
             className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
           />
-          <button type="submit" disabled={busy || input.trim() === ""} className="rounded-xl bg-accent px-5 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
+          <button type="submit" disabled={busy || input.trim() === ""} className="rounded-full bg-accent px-5 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
             Gửi
           </button>
         </form>

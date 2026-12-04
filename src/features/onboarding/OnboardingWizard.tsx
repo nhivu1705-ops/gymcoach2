@@ -199,7 +199,7 @@ export function OnboardingWizard() {
         type="button"
         onClick={next}
         disabled={!canContinue}
-        className="rounded-xl bg-accent px-5 py-4 text-base font-black text-accent-ink disabled:opacity-40"
+        className="rounded-full bg-accent px-5 py-4 text-base font-black text-accent-ink disabled:opacity-40"
       >
         {step === TOTAL_STEPS - 1 ? "Hoàn tất" : "Tiếp tục"}
       </button>

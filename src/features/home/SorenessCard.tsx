@@ -74,7 +74,7 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={save} className="rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink">
+        <button type="button" onClick={save} className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink">
           Lưu hôm nay
         </button>
         {justSaved && <span className="text-xs text-ok">Đã lưu</span>}

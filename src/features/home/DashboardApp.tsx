@@ -48,7 +48,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
         title="Tổng quan"
         description={`${onboarding.name ? `Chào ${onboarding.name}. ` : ""}Mục tiêu: ${GOALS[onboarding.goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
         action={
-          <Link href="/coach" className="rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(212,255,58,0.25)]">
+          <Link href="/coach" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
             Bắt đầu buổi tập
           </Link>
         }

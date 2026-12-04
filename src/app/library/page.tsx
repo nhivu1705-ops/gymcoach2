@@ -17,7 +17,7 @@ export default function LibraryPage() {
             <span className="rounded-full border border-white/10 bg-card px-3 py-1.5 text-xs font-semibold text-muted">
               {aiCount} bài hỗ trợ AI
             </span>
-            <Link href="#tu-tao-buoi-tap" className="rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(212,255,58,0.25)]">
+            <Link href="#tu-tao-buoi-tap" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
               + Tự tạo buổi tập
             </Link>
           </div>

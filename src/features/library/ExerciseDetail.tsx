@@ -55,7 +55,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         </Card>
 
         {exercise.aiSupported ? (
-          <Link href={`/coach?exercise=${exercise.id}`} className="rounded-2xl bg-accent px-5 py-4 text-center text-base font-black text-accent-ink shadow-[0_0_24px_rgba(212,255,58,0.25)]">
+          <Link href={`/coach?exercise=${exercise.id}`} className="rounded-2xl bg-accent px-5 py-4 text-center text-base font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
             Tập ngay với AI
           </Link>
         ) : (

@@ -38,7 +38,7 @@ export function WaterTracker({ weightKg, todayKey }: { weightKg: number; todayKe
         <button type="button" onClick={() => change(-WATER_STEP_ML)} disabled={!todayKey || drank === 0} className="rounded-xl border border-border bg-surface-2 py-3 text-sm font-bold disabled:opacity-40">
           −{WATER_STEP_ML} ml
         </button>
-        <button type="button" onClick={() => change(WATER_STEP_ML)} disabled={!todayKey} className="rounded-xl bg-accent py-3 text-sm font-black text-accent-ink disabled:opacity-40">
+        <button type="button" onClick={() => change(WATER_STEP_ML)} disabled={!todayKey} className="rounded-full bg-accent py-3 text-sm font-black text-accent-ink disabled:opacity-40">
           +{WATER_STEP_ML} ml
         </button>
       </div>

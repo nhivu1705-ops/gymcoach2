@@ -57,7 +57,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onAdd, onSkip }:
             <button type="button" onClick={() => onAdd(15)} className="flex-1 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm font-semibold">
               +15s
             </button>
-            <button type="button" onClick={onSkip} className="flex-1 rounded-xl bg-accent px-3 py-2.5 text-sm font-black text-accent-ink">
+            <button type="button" onClick={onSkip} className="flex-1 rounded-full bg-accent px-3 py-2.5 text-sm font-black text-accent-ink">
               Bỏ qua
             </button>
           </div>

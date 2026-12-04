@@ -92,7 +92,7 @@ function Login({ onOk }: { onOk: () => void }) {
                 className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-text outline-none focus:border-accent"
               />
             </label>
-            <button type="submit" disabled={password.length === 0} className="rounded-xl bg-accent px-4 py-3 font-black text-accent-ink disabled:opacity-40">
+            <button type="submit" disabled={password.length === 0} className="rounded-full bg-accent px-4 py-3 font-black text-accent-ink disabled:opacity-40">
               Vào
             </button>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
@@ -178,7 +178,7 @@ function RulesEditor() {
         >
           + Thêm quy tắc
         </button>
-        <button type="button" onClick={save} className="rounded-xl bg-accent px-5 py-2.5 text-sm font-black text-accent-ink">
+        <button type="button" onClick={save} className="rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink">
           Lưu thay đổi
         </button>
       </div>

@@ -76,7 +76,7 @@ export function TimeBoxPanel({ pool, onStart, defaultMinutes }: { pool: readonly
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => onStart(plan.sets)} className="rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-ink">
+          <button type="button" onClick={() => onStart(plan.sets)} className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink">
             Bắt đầu buổi này
           </button>
         </>

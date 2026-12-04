@@ -19,7 +19,7 @@ export function SourcePicker({ onPick }: Props) {
         <button
           type="button"
           onClick={() => onPick({ kind: "camera", facing: "user" })}
-          className="rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-ink"
+          className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink"
         >
           Mở camera trước
         </button>

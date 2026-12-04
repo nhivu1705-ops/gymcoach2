@@ -129,7 +129,7 @@ function MistakeDetail({ rec, onBack, onRemove, onSaveNote }: { rec: MistakeReco
                 onSaveNote(note);
                 setSaved(true);
               }}
-              className="rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink"
+              className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink"
             >
               Lưu ghi chú
             </button>

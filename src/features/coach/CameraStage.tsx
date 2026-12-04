@@ -346,7 +346,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
                 </ProgressRing>
               ) : (
                 <>
-                  <div className="text-4xl font-black leading-none text-accent drop-shadow-[0_0_10px_rgba(212,255,58,0.45)]">
+                  <div className="text-4xl font-black leading-none text-accent drop-shadow-[0_0_10px_rgba(198,255,0,0.45)]">
                     <span key={hud.validReps} className="inline-block animate-pop">
                       {hud.validReps}
                     </span>
@@ -438,7 +438,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           <button
             type="button"
             onClick={() => onSetDoneRef.current(latestStats.current)}
-            className="w-full rounded-xl bg-accent px-3 py-3 text-sm font-black text-accent-ink"
+            className="w-full rounded-full bg-accent px-3 py-3 text-sm font-black text-accent-ink"
           >
             Kết thúc hiệp
           </button>

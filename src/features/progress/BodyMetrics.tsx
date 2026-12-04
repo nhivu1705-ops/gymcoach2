@@ -70,7 +70,7 @@ export function BodyMetrics({ todayKey }: { todayKey: string }) {
         <Field label="Vòng mông (cm)" value={hip} onChange={setHip} placeholder="tuỳ chọn" />
       </div>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <button type="button" onClick={save} className="rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-ink">
+      <button type="button" onClick={save} className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink">
         Lưu hôm nay
       </button>
 

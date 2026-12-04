@@ -171,7 +171,7 @@ export function FoodScanner({ date, onAdd }: Props) {
         </div>
 
         <div className="flex gap-2">
-          <button type="button" onClick={confirm} className="flex-1 rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-ink">
+          <button type="button" onClick={confirm} className="flex-1 rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink">
             Thêm vào nhật ký hôm nay
           </button>
           <button type="button" onClick={reset} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-muted">
@@ -188,7 +188,7 @@ export function FoodScanner({ date, onAdd }: Props) {
         <div className="font-bold">Chụp ảnh món ăn</div>
         <p className="mt-1 text-sm text-muted">AI ước lượng calo và macros. Bạn có thể chỉnh lại trước khi lưu.</p>
       </div>
-      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(212,255,58,0.25)]">
+      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-4 py-3.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
         Chụp / Tải ảnh món ăn
         <input
           type="file"

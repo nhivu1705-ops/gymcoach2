@@ -230,7 +230,7 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
                     <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Buổi của bạn</div>
                     <div className="font-bold">{routine.name}</div>
                     <div className="text-sm text-muted">{routine.items.map((i) => EXERCISES[i.exercise].name).join(" → ")}</div>
-                    <button type="button" disabled={model.status !== "ready"} onClick={() => beginWith(() => startRoutine(routine))} className="rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
+                    <button type="button" disabled={model.status !== "ready"} onClick={() => beginWith(() => startRoutine(routine))} className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
                       Tập buổi này
                     </button>
                   </>

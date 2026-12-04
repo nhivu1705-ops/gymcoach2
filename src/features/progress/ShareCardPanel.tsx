@@ -47,7 +47,7 @@ export function ShareCardPanel({ sessions, now }: { sessions: readonly SessionRe
         {data ? (
           <>
             <p className="text-sm text-muted">Thẻ 9:16 của buổi gần nhất: rep chuẩn, form, chuỗi ngày và nhóm cơ đã tập.</p>
-            <button type="button" onClick={download} className="self-start rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink">
+            <button type="button" onClick={download} className="self-start rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink">
               Tải thẻ về máy
             </button>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}

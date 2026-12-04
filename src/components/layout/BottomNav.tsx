@@ -27,7 +27,7 @@ export function BottomNav() {
                   active ? "bg-accent/15 text-accent" : "text-muted hover:text-text"
                 }`}
               >
-                <NavIcon name={item.icon} className={`h-6 w-6 ${active ? "drop-shadow-[0_0_6px_rgba(212,255,58,0.6)]" : ""}`} />
+                <NavIcon name={item.icon} className={`h-6 w-6 ${active ? "drop-shadow-[0_0_6px_rgba(198,255,0,0.6)]" : ""}`} />
                 {item.short}
               </Link>
             </li>

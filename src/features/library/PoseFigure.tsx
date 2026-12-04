@@ -12,7 +12,7 @@ const BONES: ReadonlyArray<readonly [Joint, Joint]> = [
 ];
 const JOINTS: Joint[] = ["head", "neck", "elbow", "hand", "hip", "knee", "foot"];
 const DUR = "2.4s";
-const LIME = "#d4ff3a";
+const LIME = "#c6ff00";
 
 function anim(attr: string, a: number, b: number) {
   return <animate attributeName={attr} values={`${a};${b};${a}`} keyTimes="0;0.5;1" dur={DUR} repeatCount="indefinite" calcMode="linear" />;

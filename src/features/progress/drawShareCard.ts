@@ -9,7 +9,7 @@ const C = {
   card: "#141418",
   text: "#fafafa",
   muted: "#a1a1aa",
-  accent: "#d4ff3a",
+  accent: "#c6ff00",
   accentInk: "#09090b",
   line: "rgba(255,255,255,0.08)",
 };
@@ -43,8 +43,8 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData) {
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, H * 0.5);
-  glow.addColorStop(0, "rgba(212,255,58,0.18)");
-  glow.addColorStop(1, "rgba(212,255,58,0)");
+  glow.addColorStop(0, "rgba(198,255,0,0.18)");
+  glow.addColorStop(1, "rgba(198,255,0,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
@@ -122,7 +122,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData) {
       cy += 110;
     }
     rr(ctx, cx, cy, w, 84, 42);
-    ctx.fillStyle = "rgba(212,255,58,0.12)";
+    ctx.fillStyle = "rgba(198,255,0,0.12)";
     ctx.fill();
     ctx.strokeStyle = C.accent;
     ctx.lineWidth = 3;

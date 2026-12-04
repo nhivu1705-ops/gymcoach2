@@ -48,7 +48,7 @@ export function GroceryCard({ kcal }: { kcal: number | null }) {
           type="button"
           onClick={make}
           disabled={kcal === null}
-          className="ml-auto rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40"
+          className="ml-auto rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40"
         >
           Tạo danh sách
         </button>

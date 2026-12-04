@@ -33,7 +33,7 @@ export function LandingPage() {
             GymCoach đếm rep bằng camera, nhắc khi form sai và điều chỉnh buổi tập theo thể trạng của bạn. Không cần phòng gym.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/onboarding" className="rounded-xl bg-accent px-6 py-3.5 text-base font-black text-accent-ink shadow-[0_0_30px_rgba(212,255,58,0.3)]">
+            <Link href="/onboarding" className="rounded-full bg-accent px-6 py-3.5 text-base font-black text-accent-ink shadow-[0_0_30px_rgba(198,255,0,0.3)]">
               Bắt đầu miễn phí
             </Link>
             <Link href="/library" className="rounded-xl border border-white/15 px-6 py-3.5 text-base font-bold text-text transition-colors hover:border-white/30">
