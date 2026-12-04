@@ -6,7 +6,7 @@ import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import { avgSeconds, photoSuccessPct, type DayStat } from "@/lib/admin/stats";
 import { StatTile } from "./AdminUI";
 
-export type AdminTab = "overview" | "users" | "rules" | "questions" | "usage" | "settings" | "exercises" | "community";
+export type AdminTab = "overview" | "users" | "rules" | "questions" | "usage" | "settings" | "exercises" | "community" | "ptchat";
 interface TopItem { text: string; count: number }
 
 interface UserRow {

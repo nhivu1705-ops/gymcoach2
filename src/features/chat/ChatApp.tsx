@@ -19,6 +19,7 @@ import { loadSoreness, SORENESS_LABEL } from "@/lib/recovery/soreness";
 import { REGIONS } from "@/lib/progress/heatmap";
 import { CHAT_HISTORY_KEY, isChatMessageList } from "@/lib/coach-chat/history";
 import { useStoredValue } from "@/hooks/useStoredValue";
+import { PtChatPanel } from "./PtChatPanel";
 
 const GOAL_KEY = "gymcoach.goal.v1";
 const CLIENT_TIMEOUT_MS = 30_000;
@@ -72,6 +73,8 @@ const LINKS = [
 ];
 
 export function ChatApp() {
+  // "ai": hỏi trợ lý AI như trước. "pt": nhắn PT người thật, PT trả lời trong trang admin.
+  const [mode, setMode] = useState<"ai" | "pt">("ai");
   const [rules, setRules] = useState<readonly AutoRule[]>(CHAT_RULES);
   const [history] = useStoredValue<SessionRecord[]>("gymcoach.history.v1", (v): v is SessionRecord[] => Array.isArray(v), []);
   // Hội thoại lưu trên máy; chưa có thì bắt đầu bằng lời chào
@@ -171,6 +174,21 @@ export function ChatApp() {
         }
       />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 md:p-8">
+        <div role="tablist" aria-label="Kiểu trò chuyện" className="grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-surface p-1">
+          {([["ai", "Hỏi AI"], ["pt", "Nhắn PT thật"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={mode === key}
+              onClick={() => setMode(key)}
+              className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${mode === key ? "bg-accent text-accent-ink" : "text-muted hover:text-text"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {mode === "pt" ? <PtChatPanel /> : (<>
         <div ref={listRef} className="flex max-h-[55vh] min-h-72 flex-col gap-3 overflow-y-auto rounded-3xl border border-white/[0.08] bg-card p-4" aria-live="polite">
           {messages.map((m, i) => (
             <div key={i} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
@@ -228,6 +246,7 @@ export function ChatApp() {
         <p className="text-xs text-muted">
           Câu hỏi và tóm tắt buổi tập, lỗi form, mục tiêu được gửi tới máy chủ để AI trả lời, không lưu trên máy chủ. Hội thoại chỉ lưu trên thiết bị này. Nếu đau hoặc chóng mặt, dừng tập và gặp bác sĩ.
         </p>
+        </>)}
       </div>
     </>
   );

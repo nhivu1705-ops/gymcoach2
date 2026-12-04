@@ -10,6 +10,7 @@ import { OverviewPanel } from "./OverviewPanel";
 import { SettingsPanel } from "./SettingsPanel";
 import { ExerciseTuningPanel } from "./ExerciseTuningPanel";
 import { CommunityPanel } from "./CommunityPanel";
+import { PtInboxPanel } from "./PtInboxPanel";
 import { QuestionsPanel, RulesEditor, UsagePanel, UsersPanel, type AdminTab } from "./AdminApp";
 
 const SECTIONS: { tab: AdminTab; href: string; label: string; title: string; description: string }[] = [
@@ -18,6 +19,7 @@ const SECTIONS: { tab: AdminTab; href: string; label: string; title: string; des
   { tab: "usage", href: "/admin/usage", label: "Dùng AI", title: "Dùng AI và chi phí", description: "Lượt chat, lượt chụp ảnh, lỗi và thời gian phản hồi." },
   { tab: "rules", href: "/admin/rules", label: "Quy tắc", title: "Quy tắc trả lời tự động", description: "Các câu trả lời không cần gọi AI." },
   { tab: "questions", href: "/admin/questions", label: "Câu hỏi", title: "Câu hỏi hay gặp", description: "Câu hỏi đã bỏ dấu, không có tên hay mã người dùng." },
+  { tab: "ptchat", href: "/admin/pt-chat", label: "Chat PT", title: "Chat với PT", description: "Người dùng nhắn PT thật. Trả lời tại đây, người dùng sẽ thấy trong ứng dụng." },
   { tab: "community", href: "/admin/community", label: "Cộng đồng", title: "Kiểm duyệt cộng đồng", description: "Bài bị báo cáo hoặc đang ẩn. Xử lý tại đây, không cần vào database." },
   { tab: "exercises", href: "/admin/exercises", label: "Bài tập AI", title: "Bài tập AI và ngưỡng góc", description: "Chỉnh ngưỡng đếm rep, ngưỡng lỗi và bật/tắt từng bài. Lưu xong dùng cho buổi tập kế tiếp." },
   { tab: "settings", href: "/admin/settings", label: "Cài đặt", title: "Bật/tắt tính năng", description: "Công tắc và giới hạn có hiệu lực ngay, không cần deploy lại." },
@@ -91,6 +93,7 @@ export function AdminScreen({ tab }: { tab: AdminTab }) {
         {tab === "settings" && <SettingsPanel />}
         {tab === "exercises" && <ExerciseTuningPanel />}
         {tab === "community" && <CommunityPanel />}
+        {tab === "ptchat" && <PtInboxPanel />}
       </div>
     </>
   );
