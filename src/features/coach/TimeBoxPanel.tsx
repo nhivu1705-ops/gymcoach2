@@ -10,8 +10,9 @@ import type { SetPlan } from "@/lib/session/plan";
 const ENERGIES: readonly Energy[] = ["tired", "normal", "strong"];
 
 // Chọn số phút rảnh và mức năng lượng, app lắp buổi tập vừa khít thời gian đó.
-export function TimeBoxPanel({ pool, onStart }: { pool: readonly ExerciseId[]; onStart: (sets: SetPlan[]) => void }) {
-  const [minutes, setMinutes] = useState(15);
+// Số phút mặc định lấy từ bảng hỏi ban đầu, người dùng vẫn kéo được tuỳ ý.
+export function TimeBoxPanel({ pool, onStart, defaultMinutes }: { pool: readonly ExerciseId[]; onStart: (sets: SetPlan[]) => void; defaultMinutes?: number }) {
+  const [minutes, setMinutes] = useState(Math.min(TIMEBOX_MAX, Math.max(TIMEBOX_MIN, defaultMinutes ?? 15)));
   const [energy, setEnergy] = useState<Energy>("normal");
   const plan = useMemo(() => planTimeBox(minutes, energy, pool), [minutes, energy, pool]);
 

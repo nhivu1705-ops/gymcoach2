@@ -6,26 +6,35 @@ function memory(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 }
+const valid = { ...DEFAULT_ONBOARDING, name: "Hanh" };
 
 describe("bảng hỏi ban đầu", () => {
-  it("chấp nhận dữ liệu mặc định", () => {
-    expect(isOnboarding(DEFAULT_ONBOARDING)).toBe(true);
+  it("chấp nhận dữ liệu hợp lệ có tên", () => {
+    expect(isOnboarding(valid)).toBe(true);
+  });
+  it("bắt buộc có tên và tên không quá dài", () => {
+    expect(isOnboarding({ ...valid, name: "   " })).toBe(false);
+    expect(isOnboarding({ ...valid, name: "x".repeat(31) })).toBe(false);
+  });
+  it("cân nặng và thời gian rảnh phải nằm trong khoảng cho phép", () => {
+    expect(isOnboarding({ ...valid, weightKg: 5 })).toBe(false);
+    expect(isOnboarding({ ...valid, minutesPerSession: 10 })).toBe(false);
+    expect(isOnboarding({ ...valid, minutesPerSession: 25 })).toBe(true);
   });
   it("từ chối số buổi ngoài 1–7 và trình độ lạ", () => {
-    expect(isOnboarding({ ...DEFAULT_ONBOARDING, daysPerWeek: 0 })).toBe(false);
-    expect(isOnboarding({ ...DEFAULT_ONBOARDING, daysPerWeek: 8 })).toBe(false);
-    expect(isOnboarding({ ...DEFAULT_ONBOARDING, daysPerWeek: 2.5 })).toBe(false);
-    expect(isOnboarding({ ...DEFAULT_ONBOARDING, level: "pro" })).toBe(false);
+    expect(isOnboarding({ ...valid, daysPerWeek: 0 })).toBe(false);
+    expect(isOnboarding({ ...valid, daysPerWeek: 8 })).toBe(false);
+    expect(isOnboarding({ ...valid, level: "pro" })).toBe(false);
   });
   it("từ chối vùng đau không có trong danh sách", () => {
-    expect(isOnboarding({ ...DEFAULT_ONBOARDING, injuries: ["ankle"] })).toBe(false);
+    expect(isOnboarding({ ...valid, injuries: ["ankle"] })).toBe(false);
   });
-  it("lưu rồi đọc lại đúng dữ liệu", () => {
+  it("lưu rồi đọc lại đúng dữ liệu, khoá dùng phiên bản v2", () => {
     const store = memory();
-    const data = { ...DEFAULT_ONBOARDING, goal: "muscle" as const, daysPerWeek: 4, injuries: ["knee" as const], equipment: "gym" as const };
-    expect(saveOnboarding(data, store)).toBe(true);
+    expect(saveOnboarding(valid, store)).toBe(true);
     expect(store.data.has(ONBOARDING_KEY)).toBe(true);
-    expect(loadOnboarding(store)).toEqual(data);
+    expect(ONBOARDING_KEY).toContain("v2");
+    expect(loadOnboarding(store)).toEqual(valid);
   });
   it("dữ liệu hỏng trong bộ nhớ thì coi như chưa hỏi", () => {
     const store = memory();

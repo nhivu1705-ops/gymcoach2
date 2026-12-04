@@ -8,6 +8,8 @@ import {
   DEFAULT_ONBOARDING,
   EQUIPMENT_LABEL,
   LEVEL_LABEL,
+  MINUTES_OPTIONS,
+  NAME_MAX,
   saveOnboarding,
   type Equipment,
   type FitnessLevel,
@@ -19,7 +21,7 @@ import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { writeJSON } from "@/lib/storage";
 
 const GOAL_KEY = "gymcoach.goal.v1";
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 8;
 
 const GOAL_HINT: Record<Goal, string> = {
   muscle: "Tập nặng hơn, nghỉ dài để hồi sức",
@@ -27,12 +29,14 @@ const GOAL_HINT: Record<Goal, string> = {
   base: "Làm quen kỹ thuật, nhịp vừa phải",
 };
 
-// Bảng hỏi 5 bước. Kết quả lưu vào hồ sơ, đặt mục tiêu cho trang Tập và vùng cần chú ý.
+// Bảng hỏi 8 bước, lần đầu mở app. Kết quả lưu vào hồ sơ và đặt mục tiêu cho trang Tập.
 export function OnboardingWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<Onboarding>(DEFAULT_ONBOARDING);
   const [error, setError] = useState<string | null>(null);
+
+  const canContinue = step !== 0 || data.name.trim().length > 0;
 
   const finish = () => {
     if (!saveOnboarding(data)) {
@@ -65,6 +69,22 @@ export function OnboardingWizard() {
 
       <Card className="flex flex-col gap-6">
         {step === 0 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-black">Bạn tên gì?</h2>
+            <label className="flex flex-col gap-2 text-sm">
+              <span className="text-muted">App sẽ chào bạn bằng tên này.</span>
+              <input
+                value={data.name}
+                maxLength={NAME_MAX}
+                onChange={(e) => setData({ ...data, name: e.target.value })}
+                placeholder="Ví dụ: Hanh"
+                autoComplete="given-name"
+                className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-base text-text outline-none focus:border-accent"
+              />
+            </label>
+          </div>
+        )}
+        {step === 1 && (
           <Choice<Goal>
             title="Mục tiêu của bạn là gì?"
             value={data.goal}
@@ -72,7 +92,37 @@ export function OnboardingWizard() {
             onChange={(goal) => setData({ ...data, goal })}
           />
         )}
-        {step === 1 && (
+        {step === 2 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-black">Cân nặng hiện tại của bạn?</h2>
+            <div className="flex items-center justify-center gap-6">
+              <button
+                type="button"
+                aria-label="Giảm cân nặng 0.5 kg"
+                disabled={data.weightKg <= 20}
+                onClick={() => setData({ ...data, weightKg: Math.max(20, Math.round((data.weightKg - 0.5) * 10) / 10) })}
+                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+              >
+                −
+              </button>
+              <span className="min-w-28 text-center text-5xl font-black text-accent">
+                {data.weightKg}
+                <span className="ml-1 text-lg text-muted">kg</span>
+              </span>
+              <button
+                type="button"
+                aria-label="Tăng cân nặng 0.5 kg"
+                disabled={data.weightKg >= 300}
+                onClick={() => setData({ ...data, weightKg: Math.min(300, Math.round((data.weightKg + 0.5) * 10) / 10) })}
+                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+              >
+                +
+              </button>
+            </div>
+            <p className="text-center text-sm text-muted">Dùng để tính lượng nước và mục tiêu calo.</p>
+          </div>
+        )}
+        {step === 3 && (
           <Choice<FitnessLevel>
             title="Bạn đã tập được bao lâu?"
             value={data.level}
@@ -80,7 +130,7 @@ export function OnboardingWizard() {
             onChange={(level) => setData({ ...data, level })}
           />
         )}
-        {step === 2 && (
+        {step === 4 && (
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-black">Một tuần bạn muốn tập mấy buổi?</h2>
             <div className="flex items-center justify-center gap-6">
@@ -107,7 +157,15 @@ export function OnboardingWizard() {
             <p className="text-center text-sm text-muted">buổi mỗi tuần. Người mới nên bắt đầu từ 3 buổi.</p>
           </div>
         )}
-        {step === 3 && (
+        {step === 5 && (
+          <Choice<string>
+            title="Mỗi buổi bạn rảnh khoảng bao lâu?"
+            value={String(data.minutesPerSession)}
+            options={MINUTES_OPTIONS.map((m) => ({ value: String(m), label: `${m} phút` }))}
+            onChange={(v) => setData({ ...data, minutesPerSession: Number(v) })}
+          />
+        )}
+        {step === 6 && (
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-black">Có vùng nào đang đau hoặc cần chú ý không?</h2>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -125,7 +183,7 @@ export function OnboardingWizard() {
             </ToggleChip>
           </div>
         )}
-        {step === 4 && (
+        {step === 7 && (
           <Choice<Equipment>
             title="Bạn tập ở đâu?"
             value={data.equipment}
@@ -137,7 +195,12 @@ export function OnboardingWizard() {
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
-      <button type="button" onClick={next} className="rounded-xl bg-accent px-5 py-4 text-base font-black text-accent-ink">
+      <button
+        type="button"
+        onClick={next}
+        disabled={!canContinue}
+        className="rounded-xl bg-accent px-5 py-4 text-base font-black text-accent-ink disabled:opacity-40"
+      >
         {step === TOTAL_STEPS - 1 ? "Hoàn tất" : "Tiếp tục"}
       </button>
       <p className="text-center text-xs text-muted">Bạn có thể làm lại bảng hỏi này bất cứ lúc nào từ trang Tổng quan.</p>

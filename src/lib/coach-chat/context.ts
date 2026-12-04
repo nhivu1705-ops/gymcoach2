@@ -13,6 +13,8 @@ export const MAX_TEXT = 800;
 export interface ChatMessage {
   role: "user" | "assistant";
   text: string;
+  /** Câu trả lời lấy từ quy tắc tự động, không qua AI. Chỉ dùng để hiển thị. */
+  auto?: boolean;
 }
 
 export interface SessionSummary {

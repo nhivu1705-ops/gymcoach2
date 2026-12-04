@@ -46,7 +46,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
       <PageHeader
         eyebrow={`Hôm nay · ${focus.label}`}
         title="Tổng quan"
-        description={`Mục tiêu: ${GOALS[onboarding.goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
+        description={`${onboarding.name ? `Chào ${onboarding.name}. ` : ""}Mục tiêu: ${GOALS[onboarding.goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
         action={
           <Link href="/coach" className="rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(212,255,58,0.25)]">
             Bắt đầu buổi tập

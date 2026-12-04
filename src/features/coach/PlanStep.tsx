@@ -37,12 +37,13 @@ interface Props {
   adjustments: readonly Adjustment[];
   /** Bắt đầu buổi đã lắp theo thời gian rảnh. */
   onTimeBoxStart: (sets: SetPlan[]) => void;
+  defaultMinutes?: number;
 }
 
 const QUICK_EXERCISES = Object.keys(EXERCISES) as ExerciseId[];
 
 // Bước 1: lộ trình tuần. Chọn mục tiêu, xem buổi tập hôm nay, rồi bắt đầu.
-export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises, targets, focusLabel, injuries, onToggleInjury, adjustments, onTimeBoxStart }: Props) {
+export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises, targets, focusLabel, injuries, onToggleInjury, adjustments, onTimeBoxStart, defaultMinutes }: Props) {
   const [quickEx, setQuickEx] = useState<ExerciseId>("squat");
   const [quickSets, setQuickSets] = useState(2);
   const [quickTarget, setQuickTarget] = useState(10);
@@ -139,7 +140,7 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises
       </section>
 
       <section>
-        <TimeBoxPanel pool={exercises} onStart={onTimeBoxStart} />
+        <TimeBoxPanel pool={exercises} onStart={onTimeBoxStart} defaultMinutes={defaultMinutes} />
       </section>
 
       <section>

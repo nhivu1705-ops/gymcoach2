@@ -7,6 +7,8 @@ import { loadInjuries } from "@/lib/session/injury";
 import { focusForDate } from "@/lib/session/week";
 import { loadOnboarding } from "@/lib/onboarding/onboarding";
 import { summarizeRecent, type ChatMessage } from "@/lib/coach-chat/context";
+import { matchAutoReply } from "@/lib/coach-chat/auto-reply";
+import { CHAT_RULES } from "@/data/chat-rules";
 import { GOALS, type Goal } from "@/lib/session/plan";
 import { readJSON } from "@/lib/storage";
 
@@ -45,6 +47,13 @@ export function ChatApp() {
   const send = async (raw: string) => {
     const text = raw.trim();
     if (!text || busy) return;
+    // Câu hỏi thường gặp được trả lời ngay, không gọi AI
+    const auto = matchAutoReply(text, CHAT_RULES);
+    if (auto) {
+      setMessages([...messages, { role: "user", text }, { role: "assistant", text: auto.answer, auto: true }]);
+      setInput("");
+      return;
+    }
     const next: ChatMessage[] = [...messages, { role: "user", text }];
     // Gửi kèm tối đa 12 tin gần nhất, bỏ các tin của AI ở đầu vì hội thoại phải bắt đầu bằng tin của bạn
     const history = next.slice(-12);
@@ -81,6 +90,7 @@ export function ChatApp() {
           {messages.map((m, i) => (
             <div key={i} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
               {m.text}
+              {m.auto && <div className="mt-1 text-[10px] font-bold uppercase tracking-wider text-muted">Trả lời tự động</div>}
             </div>
           ))}
           {busy && <div className="w-fit rounded-2xl bg-surface-2 px-4 py-2.5 text-sm text-muted">Đang trả lời…</div>}

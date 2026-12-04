@@ -28,7 +28,7 @@ export const BACKUP_KEYS = {
   injuries: "gymcoach.injuries.v1",
   body: "gymcoach.body.v1",
   water: "gymcoach.water.v1",
-  onboarding: "gymcoach.onboarding.v1",
+  onboarding: "gymcoach.onboarding.v2",
   soreness: "gymcoach.soreness.v1",
 } as const;
 export type BackupName = keyof typeof BACKUP_KEYS;

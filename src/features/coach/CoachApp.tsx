@@ -239,7 +239,7 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
                 )}
               </Card>
             )}
-            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={[...adjusted.adjustments, ...byEquip.adjustments]} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} />
+            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={[...adjusted.adjustments, ...byEquip.adjustments]} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
           </div>
         </>
       )}
