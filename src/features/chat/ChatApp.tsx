@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { loadHistory, localDateKey } from "@/lib/progress/history";
 import { loadInjuries } from "@/lib/session/injury";
@@ -9,6 +9,7 @@ import { loadOnboarding } from "@/lib/onboarding/onboarding";
 import { summarizeRecent, type ChatMessage } from "@/lib/coach-chat/context";
 import { matchAutoReply } from "@/lib/coach-chat/auto-reply";
 import { CHAT_RULES } from "@/data/chat-rules";
+import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import { GOALS, type Goal } from "@/lib/session/plan";
 import { readJSON } from "@/lib/storage";
 
@@ -39,6 +40,16 @@ function collectContext() {
 
 export function ChatApp() {
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+  // Quy tắc từ máy chủ nếu admin đã lưu, không thì dùng bộ mặc định trong code
+  const [rules, setRules] = useState<readonly AutoRule[]>(CHAT_RULES);
+  useEffect(() => {
+    fetch("/api/rules")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { rules?: AutoRule[] } | null) => {
+        if (d?.rules) setRules(d.rules);
+      })
+      .catch(() => {});
+  }, []);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +59,7 @@ export function ChatApp() {
     const text = raw.trim();
     if (!text || busy) return;
     // Câu hỏi thường gặp được trả lời ngay, không gọi AI
-    const auto = matchAutoReply(text, CHAT_RULES);
+    const auto = matchAutoReply(text, rules);
     if (auto) {
       setMessages([...messages, { role: "user", text }, { role: "assistant", text: auto.answer, auto: true }]);
       setInput("");
