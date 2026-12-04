@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { hashPassword, createAccount, getAccount, isAdminEmail } from "@/lib/server/accounts";
 import { hasSessionSecret } from "@/lib/server/session";
 import { sendVerifyMail } from "@/lib/server/send-verify";
+import { KvUnavailable } from "@/lib/server/kv";
 import { normalizeEmail, validEmail, validPassword } from "@/lib/auth/auth";
 
 export async function POST(req: Request) {
@@ -31,8 +32,14 @@ export async function POST(req: Request) {
     } catch {
       /* tài khoản đã tạo; người dùng có thể gửi lại thư sau */
     }
-  } catch {
-    return NextResponse.json({ error: "Không tạo được tài khoản. Kiểm tra kho dữ liệu rồi thử lại." }, { status: 502 });
+  } catch (e) {
+    if (e instanceof KvUnavailable) {
+      return NextResponse.json({ error: "Chưa kết nối kho dữ liệu (Upstash) cho bản Production trên Vercel. Kiểm tra Storage rồi Redeploy." }, { status: 503 });
+    }
+    if (e instanceof Error && e.message === "exists") {
+      return NextResponse.json({ error: "Email này đã có tài khoản. Hãy đăng nhập." }, { status: 409 });
+    }
+    return NextResponse.json({ error: "Kho dữ liệu lỗi khi tạo tài khoản. Thử lại sau ít phút." }, { status: 502 });
   }
   // Chưa xác nhận email thì chưa có phiên đăng nhập
   return NextResponse.json({ email, name, needsVerify: true, mailSent });
