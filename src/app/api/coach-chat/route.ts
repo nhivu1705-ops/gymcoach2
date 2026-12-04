@@ -3,6 +3,7 @@ import { buildSystemPrompt, parseChatRequest } from "@/lib/coach-chat/context";
 import { normalizeVi } from "@/lib/coach-chat/auto-reply";
 import { createTextClient, geminiErrorMessage } from "@/lib/coach-chat/gemini-text";
 import { kv, kvReady } from "@/lib/server/kv";
+import { loadFlags } from "@/lib/server/flags";
 
 // Khoá API chỉ đọc trên máy chủ. Trình duyệt chỉ gửi tin nhắn và ngữ cảnh đã tóm tắt.
 
@@ -22,6 +23,10 @@ async function track(kind: "chats" | "errors", question?: string) {
 }
 
 export async function POST(req: Request) {
+  // Admin có thể tắt chat khi cần tiết kiệm hạn mức, không cần deploy lại
+  if (!(await loadFlags()).chatEnabled) {
+    return NextResponse.json({ error: "Chat với PT đang tạm tắt. Thử lại sau." }, { status: 503 });
+  }
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     await track("errors");

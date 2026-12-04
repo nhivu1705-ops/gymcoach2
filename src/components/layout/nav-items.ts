@@ -21,8 +21,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */
 export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
+  { href: "/admin", label: "Tổng quan", short: "Tổng quan", icon: "home", mobile: true },
   { href: "/admin/users", label: "Người dùng", short: "Người dùng", icon: "users", mobile: true },
+  { href: "/admin/usage", label: "Dùng AI", short: "Dùng AI", icon: "progress", mobile: true },
   { href: "/admin/rules", label: "Quy tắc trả lời", short: "Quy tắc", icon: "rules", mobile: true },
-  { href: "/admin/questions", label: "Câu hỏi hay gặp", short: "Câu hỏi", icon: "chat", mobile: true },
-  { href: "/admin/usage", label: "Nhu cầu và lỗi", short: "Nhu cầu", icon: "progress", mobile: true },
+  { href: "/admin/questions", label: "Câu hỏi hay gặp", short: "Câu hỏi", icon: "chat", mobile: false },
+  { href: "/admin/settings", label: "Cài đặt", short: "Cài đặt", icon: "rules", mobile: false },
 ];

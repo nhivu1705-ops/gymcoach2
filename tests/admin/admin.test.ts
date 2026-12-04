@@ -31,7 +31,7 @@ describe("thống kê", () => {
   it("chuỗi ngày đủ độ dài, ngày thiếu số liệu bằng 0", () => {
     const days = lastDays({ "2026-12-04": { chats: 3, errors: 1 } }, "2026-12-04", 3);
     expect(days.map((d) => d.date)).toEqual(["2026-12-02", "2026-12-03", "2026-12-04"]);
-    expect(days[2]).toEqual({ date: "2026-12-04", chats: 3, errors: 1 });
+    expect(days[2]).toEqual({ date: "2026-12-04", chats: 3, errors: 1, photos: 0, photoErrors: 0, photoMs: 0 });
     expect(days[0].chats).toBe(0);
   });
 });

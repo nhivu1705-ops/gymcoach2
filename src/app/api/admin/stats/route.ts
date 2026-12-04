@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { countActive } from "@/lib/admin/flags";
 import { lastDays, topQuestions } from "@/lib/admin/stats";
 import { isAdminRequest } from "@/lib/server/admin-auth";
+import { loadFlags, dayKey } from "@/lib/server/flags";
 import { kv, kvReady } from "@/lib/server/kv";
+import { listEmails } from "@/lib/server/accounts";
 
 const DAY_MS = 86400000;
 
@@ -12,23 +15,37 @@ function fieldsOf(raw: unknown): Record<string, string> {
   return out;
 }
 
+async function activeMembers(key: string): Promise<string[]> {
+  const raw = await kv(["SMEMBERS", key]);
+  return Array.isArray(raw) ? raw.map(String) : [];
+}
+
 export async function GET(req: Request) {
   if (!isAdminRequest(req)) return NextResponse.json({ error: "Cần đăng nhập." }, { status: 401 });
-  if (!kvReady()) return NextResponse.json({ kvReady: false, top: [], days: [] });
+  const flags = await loadFlags();
+  if (!kvReady()) return NextResponse.json({ kvReady: false, top: [], days: [], flags, users: 0, dau: 0, wau: 0 });
   try {
     const now = Date.now();
-    const todayKey = new Date(now).toISOString().slice(0, 10);
+    const todayKey = dayKey(new Date(now));
     const questions = fieldsOf(await kv(["HGETALL", "gc:q"]));
-    const byDate: Record<string, { chats?: number; errors?: number }> = {};
+    const byDate: Record<string, Record<string, number>> = {};
     for (let i = 0; i < 14; i++) {
-      const key = new Date(now - i * DAY_MS).toISOString().slice(0, 10);
+      const key = dayKey(new Date(now - i * DAY_MS));
       const row = fieldsOf(await kv(["HGETALL", `gc:day:${key}`]));
-      byDate[key] = { chats: Number(row.chats ?? 0), errors: Number(row.errors ?? 0) };
+      byDate[key] = Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)]));
     }
+    // Người dùng hoạt động: DAU là hôm nay, WAU là 7 ngày gần nhất, mỗi người đếm một lần
+    const weekKeys = Array.from({ length: 7 }, (_, i) => dayKey(new Date(now - i * DAY_MS)));
+    const weekLists = await Promise.all(weekKeys.map((k) => activeMembers(`gc:active:${k}`)));
+    const users = (await listEmails()).length;
     return NextResponse.json({
       kvReady: true,
       top: topQuestions(Object.fromEntries(Object.entries(questions).map(([k, v]) => [k, Number(v)]))),
       days: lastDays(byDate, todayKey, 14),
+      flags,
+      users,
+      dau: countActive([weekLists[0]]),
+      wau: countActive(weekLists),
     });
   } catch {
     return NextResponse.json({ error: "Không đọc được thống kê." }, { status: 502 });

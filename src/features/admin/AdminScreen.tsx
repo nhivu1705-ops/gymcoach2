@@ -1,24 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { useMe } from "@/features/auth/useMe";
 import { SESSION_CHANGED } from "@/features/auth/SyncBridge";
+import { OverviewPanel } from "./OverviewPanel";
+import { SettingsPanel } from "./SettingsPanel";
 import { QuestionsPanel, RulesEditor, UsagePanel, UsersPanel, type AdminTab } from "./AdminApp";
 
-const TITLES: Record<AdminTab, string> = {
-  users: "Người dùng",
-  rules: "Quy tắc trả lời tự động",
-  questions: "Câu hỏi hay gặp",
-  usage: "Nhu cầu và lỗi",
-};
+const SECTIONS: { tab: AdminTab; href: string; label: string; title: string; description: string }[] = [
+  { tab: "overview", href: "/admin", label: "Tổng quan", title: "Tổng quan", description: "Số liệu hôm nay và những việc cần chú ý." },
+  { tab: "users", href: "/admin/users", label: "Người dùng", title: "Người dùng", description: "Danh sách tài khoản. Chỉ xem tóm tắt, không xem mật khẩu." },
+  { tab: "usage", href: "/admin/usage", label: "Dùng AI", title: "Dùng AI và chi phí", description: "Lượt chat, lượt chụp ảnh, lỗi và thời gian phản hồi." },
+  { tab: "rules", href: "/admin/rules", label: "Quy tắc", title: "Quy tắc trả lời tự động", description: "Các câu trả lời không cần gọi AI." },
+  { tab: "questions", href: "/admin/questions", label: "Câu hỏi", title: "Câu hỏi hay gặp", description: "Câu hỏi đã bỏ dấu, không có tên hay mã người dùng." },
+  { tab: "settings", href: "/admin/settings", label: "Cài đặt", title: "Bật/tắt tính năng", description: "Công tắc và giới hạn có hiệu lực ngay, không cần deploy lại." },
+];
 
 // Khung khu quản trị: chỉ hiện cho tài khoản admin. Người thường thấy thông báo và nút đăng nhập.
 export function AdminScreen({ tab }: { tab: AdminTab }) {
   const me = useMe();
   const router = useRouter();
+  const pathname = usePathname();
 
   if (me.state === "loading") return <PageHeader eyebrow="Admin" title="Đang kiểm tra…" />;
   if (me.state !== "admin") {
@@ -42,12 +47,14 @@ export function AdminScreen({ tab }: { tab: AdminTab }) {
     router.refresh();
   };
 
+  const current = SECTIONS.find((s) => s.tab === tab) ?? SECTIONS[0];
+
   return (
     <>
       <PageHeader
         eyebrow={`Quản trị · ${me.email}`}
-        title={TITLES[tab]}
-        description="Chỉ quản trị viên thấy khu này. Dữ liệu người dùng chỉ hiện tóm tắt, không hiện mật khẩu."
+        title={current.title}
+        description={current.description}
         action={
           <button type="button" onClick={logout} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
             Đăng xuất
@@ -55,10 +62,29 @@ export function AdminScreen({ tab }: { tab: AdminTab }) {
         }
       />
       <div className="flex flex-col gap-5 p-5 md:p-8">
+        <nav aria-label="Mục quản trị" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
+          {SECTIONS.map((s) => {
+            const active = s.tab === tab || (s.href !== "/admin" && pathname === s.href);
+            return (
+              <Link
+                key={s.tab}
+                href={s.href}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
+                  active ? "border-accent bg-accent text-accent-ink" : "border-white/10 text-muted hover:border-accent/50 hover:text-text"
+                }`}
+              >
+                {s.label}
+              </Link>
+            );
+          })}
+        </nav>
+        {tab === "overview" && <OverviewPanel />}
         {tab === "users" && <UsersPanel />}
         {tab === "rules" && <RulesEditor />}
         {tab === "questions" && <QuestionsPanel />}
         {tab === "usage" && <UsagePanel />}
+        {tab === "settings" && <SettingsPanel />}
       </div>
     </>
   );

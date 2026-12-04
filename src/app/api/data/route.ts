@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { validateBackup } from "@/lib/backup/backup";
 import { getUserData, putUserData } from "@/lib/server/accounts";
 import { sessionEmail } from "@/lib/server/session";
+import { trackActive } from "@/lib/server/track";
 
 // Dữ liệu tập của chính người đăng nhập: đọc và ghi. Admin không có dữ liệu cá nhân ở đây.
 export async function GET(req: Request) {
@@ -29,6 +30,7 @@ export async function PUT(req: Request) {
   try {
     const ok = await putUserData(email, JSON.stringify(checked.data));
     if (!ok) return NextResponse.json({ error: "Dữ liệu quá lớn để lưu." }, { status: 413 });
+    await trackActive(email);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Không lưu được dữ liệu." }, { status: 502 });

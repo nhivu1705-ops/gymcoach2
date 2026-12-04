@@ -1,13 +1,7 @@
-"use client";
+import { AdminScreen } from "@/features/admin/AdminScreen";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+export const metadata = { title: "Admin", robots: { index: false, follow: false } };
 
-// /admin mở mục đầu tiên của khu quản trị
-export default function AdminIndex() {
-  const router = useRouter();
-  useEffect(() => {
-    router.replace("/admin/users");
-  }, [router]);
-  return <div className="p-8 text-sm text-muted">Đang mở khu quản trị…</div>;
+export default function AdminPage() {
+  return <AdminScreen tab="overview" />;
 }

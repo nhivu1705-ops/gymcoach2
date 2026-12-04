@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import type { AutoRule } from "@/lib/coach-chat/auto-reply";
-import type { DayStat } from "@/lib/admin/stats";
+import { avgSeconds, photoSuccessPct, type DayStat } from "@/lib/admin/stats";
+import { StatTile } from "./AdminUI";
 
-export type AdminTab = "users" | "rules" | "questions" | "usage";
+export type AdminTab = "overview" | "users" | "rules" | "questions" | "usage" | "settings";
 interface TopItem { text: string; count: number }
 
 interface UserRow {
@@ -212,23 +213,51 @@ export function UsagePanel() {
   }, []);
   if (days === null) return <Card>Đang tải…</Card>;
   const max = Math.max(1, ...days.map((d) => d.chats + d.errors));
+  const maxPhoto = Math.max(1, ...days.map((d) => d.photos));
+  const totalPhotos = days.reduce((n, d) => n + d.photos, 0);
+  const totalPhotoErr = days.reduce((n, d) => n + d.photoErrors, 0);
+  const totalMs = days.reduce((n, d) => n + d.photoMs, 0);
+  const pct = photoSuccessPct(totalPhotos, totalPhotoErr);
+  const sec = avgSeconds(totalPhotos, totalMs);
   return (
-    <Card className="flex flex-col gap-4">
-      <h2 className="font-black">Lượt chat và lỗi 14 ngày</h2>
+    <div className="flex flex-col gap-5">
       {err && <p className="text-sm text-danger">{err}</p>}
-      <div className="flex h-44 items-end gap-1.5" role="img" aria-label="Lượt chat và lỗi theo ngày">
-        {days.map((d) => (
-          <div key={d.date} className="flex flex-1 flex-col items-center gap-1" title={`${d.date}: ${d.chats} lượt, ${d.errors} lỗi`}>
-            <div className="flex w-full flex-col justify-end" style={{ height: 150 }}>
-              <div className="w-full rounded-t bg-danger" style={{ height: Math.round((d.errors / max) * 150) }} />
-              <div className="w-full bg-accent" style={{ height: Math.round((d.chats / max) * 150) }} />
-            </div>
-            <span className="text-[10px] text-muted">{d.date.slice(8)}</span>
-          </div>
-        ))}
+      <div className="grid grid-cols-3 gap-3">
+        <StatTile label="Ảnh 14 ngày" value={totalPhotos} />
+        <StatTile label="Thành công" value={pct === null ? "—" : `${pct}%`} tone={pct !== null && pct < 80 ? "warn" : "accent"} />
+        <StatTile label="Trung bình" value={sec === null ? "—" : `${sec}s`} hint="Thời gian phản hồi" />
       </div>
-      <p className="text-xs text-muted">Lime là lượt chat thành công, đỏ là lỗi (thiếu key, mất mạng, AI lỗi).</p>
-    </Card>
+      <Card className="flex flex-col gap-4">
+        <h2 className="font-black">Chat với PT, 14 ngày</h2>
+        <div className="flex h-44 items-end gap-1.5" role="img" aria-label="Lượt chat và lỗi theo ngày">
+          {days.map((d) => (
+            <div key={d.date} className="flex flex-1 flex-col items-center gap-1" title={`${d.date}: ${d.chats} lượt, ${d.errors} lỗi`}>
+              <div className="flex w-full flex-col justify-end" style={{ height: 150 }}>
+                <div className="w-full rounded-t bg-danger" style={{ height: Math.round((d.errors / max) * 150) }} />
+                <div className="w-full bg-accent" style={{ height: Math.round((d.chats / max) * 150) }} />
+              </div>
+              <span className="text-[10px] text-muted">{d.date.slice(8)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted">Lime là lượt chat thành công, đỏ là lỗi (thiếu key, mất mạng, AI lỗi).</p>
+      </Card>
+      <Card className="flex flex-col gap-4">
+        <h2 className="font-black">Chụp ảnh tính calo, 14 ngày</h2>
+        <div className="flex h-44 items-end gap-1.5" role="img" aria-label="Số lượt chụp ảnh theo ngày">
+          {days.map((d) => (
+            <div key={d.date} className="flex flex-1 flex-col items-center gap-1" title={`${d.date}: ${d.photos} ảnh, ${d.photoErrors} lỗi`}>
+              <div className="flex w-full flex-col justify-end" style={{ height: 150 }}>
+                <div className="w-full rounded-t bg-danger" style={{ height: Math.round((d.photoErrors / maxPhoto) * 150) }} />
+                <div className="w-full bg-accent" style={{ height: Math.round(((d.photos - d.photoErrors) / maxPhoto) * 150) }} />
+              </div>
+              <span className="text-[10px] text-muted">{d.date.slice(8)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted">Lime là ảnh phân tích thành công, đỏ là lỗi (503, timeout, hết hạn mức). Giới hạn và công tắc chỉnh ở mục Cài đặt.</p>
+      </Card>
+    </div>
   );
 }
 
