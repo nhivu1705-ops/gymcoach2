@@ -17,6 +17,9 @@ export const REGIONS: readonly { id: RegionId; label: string }[] = [
 export const EXERCISE_REGIONS: Record<ExerciseId, readonly RegionId[]> = {
   squat: ["legs", "hips"],
   "chair-squat": ["legs", "hips"],
+  "step-up": ["legs", "hips"],
+  crunch: ["core"],
+  "pike-pushup": ["chest", "arms"],
   "tricep-dip": ["arms"],
   "sumo-squat": ["legs", "hips"],
   lunge: ["legs", "hips"],

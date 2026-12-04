@@ -33,3 +33,13 @@ describe("Chống tay sau ghế (tricep-dip)", () => {
     expect(LIBRARY.find((e) => e.id === "tricep-dip")?.aiSupported).toBe(true);
   });
 });
+
+describe("Đợt bài AI thứ hai", () => {
+  it("gập bụng, bước lên bục, chống đẩy gập hông đều hợp lệ và được bật AI trong thư viện", () => {
+    for (const id of ["crunch", "step-up", "pike-pushup"] as const) {
+      expect(validateExercise(EXERCISES[id]), id).toEqual([]);
+      expect(LIBRARY.find((e) => e.id === id)?.aiSupported, id).toBe(true);
+      expect(FIGURES[id], id).toBeDefined();
+    }
+  });
+});

@@ -18,6 +18,9 @@ import { LYING_LEG_RAISE } from "./lying-leg-raise";
 import { HIGH_KNEES } from "./high-knees";
 import { CHAIR_SQUAT } from "./chair-squat";
 import { TRICEP_DIP } from "./tricep-dip";
+import { CRUNCH } from "./crunch";
+import { STEP_UP } from "./step-up";
+import { PIKE_PUSHUP } from "./pike-pushup";
 
 
 export type { ExerciseConfig, FaultRule, Severity } from "./types";
@@ -47,6 +50,9 @@ export const BASE_EXERCISES = {
   "high-knees": HIGH_KNEES,
   "chair-squat": CHAIR_SQUAT,
   "tricep-dip": TRICEP_DIP,
+  crunch: CRUNCH,
+  "step-up": STEP_UP,
+  "pike-pushup": PIKE_PUSHUP,
 } satisfies Record<string, ExerciseConfig>;
 
 export type ExerciseId = keyof typeof BASE_EXERCISES;

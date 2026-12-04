@@ -61,6 +61,12 @@ export const EXTRA_EXERCISES: Exercise[] = [
     steps: ["Đứng trước ghế, chân rộng bằng vai, mũi chân hơi mở.", "Đẩy hông ra sau và ngồi xuống đến khi chạm nhẹ ghế.", "Đứng lên bằng gót chân, giữ lưng thẳng."],
     mistakes: ["Lưng đổ về trước khi ngồi.", "Gối chụm vào trong khi đứng lên."] },
 
+  { ...base, id: "step-up", nameVi: "Bước lên bục", nameEn: "Step-up", group: "legs", primary: ["Đùi trước", "Mông"], secondary: ["Đùi sau", "Thăng bằng"], difficulty: "basic", equipment: ["Bục hoặc ghế chắc chắn"],
+    aiSupported: true, cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ bục và cả người từ vai đến cổ chân.",
+    summary: "Bước lên bục rồi đứng thẳng, tăng sức chân và thăng bằng.",
+    steps: ["Đặt một chân đầy đủ lên bục, cả bàn chân đứng chắc.", "Đẩy bằng gót chân đứng lên bục, kéo chân còn lại lên.", "Bước xuống chậm bằng chân sau, đổi chân."],
+    mistakes: ["Đẩy bằng chân dưới thay vì chân trên bục.", "Bục quá cao làm lưng đổ về trước."] },
+
   // Bài gym có dụng cụ
   { ...base, id: "bench-press", nameVi: "Đẩy ngực tạ đòn", nameEn: "Barbell Bench Press", group: "chest_back", primary: ["Ngực"], secondary: ["Cơ tam đầu", "Vai trước"], difficulty: "intermediate", equipment: ["Tạ đòn", "Ghế băng"],
     summary: "Bài nền tảng để tăng sức và cơ ngực.",

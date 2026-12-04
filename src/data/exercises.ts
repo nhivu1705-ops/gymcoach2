@@ -60,7 +60,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "crunch", nameVi: "Gập bụng", nameEn: "Crunch", group: "core", primary: ["Bụng thẳng"], secondary: ["Bụng xiên"],
-    difficulty: "basic", equipment: [], aiSupported: false,
+    difficulty: "basic", equipment: [], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang khi nằm, thấy rõ vai, hông và đầu gối.",
     summary: "Bài cơ bản cho cơ bụng trên.",
     steps: ["Nằm ngửa, gập gối, hai tay đặt nhẹ sau đầu.", "Co bụng nâng vai rời sàn khoảng 5–10 cm.", "Hạ người chậm về vị trí ban đầu."],
@@ -116,7 +116,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "pike-pushup", nameVi: "Chống đẩy chổng mông", nameEn: "Pike push-up", group: "chest_back", primary: ["Vai"], secondary: ["Cơ tam đầu"],
-    difficulty: "intermediate", equipment: [], aiSupported: false,
+    difficulty: "intermediate", equipment: [], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ cả người từ vai đến cổ chân.",
     summary: "Biến thể chống đẩy tập trung vào vai.",
     steps: ["Vào tư thế chống đẩy, đi bộ hai chân về phía tay để hông cao, tạo hình chữ V ngược.", "Gập khuỷu, hạ đầu về phía sàn.", "Đẩy lên về vị trí ban đầu."],
