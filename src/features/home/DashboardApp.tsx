@@ -11,6 +11,7 @@ import { adjustForInjuries, INJURY_KEY, isZoneList } from "@/lib/session/injury"
 import { adjustForEquipment } from "@/lib/session/equipment";
 import { muscleHeatStats } from "@/lib/progress/heatmap";
 import { SorenessCard } from "./SorenessCard";
+import { deloadAdvice } from "@/lib/session/deload";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { EXERCISES } from "@/lib/pose/exercises";
 import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
@@ -69,7 +70,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-2">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Gợi ý hôm nay</div>
-              <p className="text-sm text-text">{dashboardTip(stats, injuries.length)}</p>
+              <p className="text-sm text-text">{deloadAdvice(history).recommend ? deloadAdvice(history).reason : dashboardTip(stats, injuries.length)}</p>
               <Link href="/onboarding" className="w-fit text-sm font-semibold text-accent hover:underline">
                 Đổi mục tiêu và lịch tập →
               </Link>

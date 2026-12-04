@@ -28,6 +28,8 @@ import { ChallengesPanel } from "./ChallengesPanel";
 import { ShareCardPanel } from "./ShareCardPanel";
 import { MistakesPanel } from "./MistakesPanel";
 import { RecordsCard } from "./RecordsCard";
+import { GoalsCard } from "./GoalsCard";
+import { CardioCard } from "./CardioCard";
 import { CalendarCard } from "./CalendarCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import { AccountCard } from "@/features/auth/AccountCard";
@@ -76,6 +78,8 @@ export function ProgressApp() {
         <BackupPanel />
         <MistakesPanel />
         <RecordsCard sessions={history} />
+        <GoalsCard sessions={history} />
+        <CardioCard />
         <CalendarCard sessions={history} todayKey={todayKey} />
         <MuscleHeatmap sessions={history} todayKey={todayKey} />
         <BodyMetrics todayKey={todayKey} />
