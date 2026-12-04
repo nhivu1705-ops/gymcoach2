@@ -1,4 +1,4 @@
-export type MuscleGroup = "arms" | "hips" | "legs" | "chest_back" | "core" | "fullbody";
+export type MuscleGroup = "arms" | "hips" | "legs" | "chest_back" | "core" | "fullbody" | "yoga";
 export type Difficulty = "basic" | "intermediate" | "advanced";
 
 export interface Exercise {

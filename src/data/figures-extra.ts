@@ -1,0 +1,30 @@
+import type { FigureParams } from "@/lib/library/figure";
+
+// Minh họa cho các bài mở rộng (yoga, giãn cơ, gym có dụng cụ). Chỉ là tư thế gần đúng để người dùng hình dung,
+// không phải số đo thật. Cùng quy ước góc với figures.ts: 0 là thẳng đứng, đo theo chiều kim đồng hồ.
+export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParams }> = {
+  "cat-cow": { up: { torso: 85, thigh: 180, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 60, thigh: 180, shank: 270, upperArm: 180, forearm: 180 } },
+  "child-pose": { up: { torso: 0, thigh: 180, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 70, thigh: 180, shank: 270, upperArm: 240, forearm: 270 } },
+  "downward-dog": { up: { torso: 120, thigh: 185, shank: 200, upperArm: 165, forearm: 165 }, down: { torso: 140, thigh: 190, shank: 205, upperArm: 170, forearm: 170 } },
+  cobra: { up: { torso: 90, thigh: 270, shank: 270, upperArm: 200, forearm: 200 }, down: { torso: 70, thigh: 270, shank: 270, upperArm: 200, forearm: 200 } },
+  "warrior-two": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: 0, thigh: 95, shank: 180, upperArm: 90, forearm: 90 } },
+  "tree-pose": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 5 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 } },
+  "pigeon-pose": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 45, thigh: 120, shank: 250, upperArm: 180, forearm: 180 } },
+  "seated-forward-fold": { up: { torso: 0, thigh: 90, shank: 90, upperArm: 180, forearm: 180 }, down: { torso: 70, thigh: 90, shank: 90, upperArm: 180, forearm: 180 } },
+  "bird-dog": { up: { torso: 90, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 90, forearm: 90 } },
+  "chair-pose": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 5 }, down: { torso: 25, thigh: 120, shank: 180, upperArm: 5, forearm: 5 } },
+  "triangle-pose": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: 60, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "hip-flexor-stretch": { up: { torso: 0, thigh: 90, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: -10, thigh: 110, shank: 180, upperArm: 180, forearm: 180 } },
+  "bench-press": { up: { torso: 90, thigh: 270, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: 90, thigh: 270, shank: 180, upperArm: 120, forearm: 200 } },
+  "lat-pulldown": { up: { torso: 0, thigh: 90, shank: 180, upperArm: 340, forearm: 340 }, down: { torso: -10, thigh: 90, shank: 180, upperArm: 150, forearm: 150 } },
+  "seated-cable-row": { up: { torso: 0, thigh: 90, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: -10, thigh: 90, shank: 180, upperArm: 180, forearm: 180 } },
+  "hip-thrust": { up: { torso: -120, thigh: 60, shank: 180, upperArm: 270, forearm: 270 }, down: { torso: -80, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
+  "leg-press": { up: { torso: -60, thigh: 80, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: -60, thigh: 120, shank: 250, upperArm: 180, forearm: 180 } },
+  "kettlebell-swing": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: 45, thigh: 140, shank: 200, upperArm: 180, forearm: 180 } },
+  "farmers-carry": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 4, thigh: 175, shank: 185, upperArm: 175, forearm: 185 } },
+  "face-pull": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 135, forearm: 60 } },
+  "hammer-curl": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 90 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "tricep-dip": { up: { torso: -20, thigh: 90, shank: 90, upperArm: 200, forearm: 200 }, down: { torso: -20, thigh: 90, shank: 90, upperArm: 160, forearm: 160 } },
+  "cable-crunch": { up: { torso: -40, thigh: 60, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: -85, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
+  "ab-wheel": { up: { torso: 80, thigh: 180, shank: 270, upperArm: 90, forearm: 90 }, down: { torso: 110, thigh: 180, shank: 270, upperArm: 100, forearm: 100 } },
+};

@@ -48,7 +48,7 @@ describe("tìm kiếm và lọc", () => {
   it("lọc theo nhóm và kết hợp với tìm kiếm", () => {
     const legs = filterExercises(EXERCISES, { query: "", group: "legs" });
     expect(legs.every((e) => e.group === "legs")).toBe(true);
-    expect(filterExercises(EXERCISES, { query: "gập bụng", group: "core" }).map((e) => e.id)).toEqual(["crunch"]);
+    expect(filterExercises(EXERCISES, { query: "gập bụng", group: "core" }).map((e) => e.id)).toEqual(["crunch", "cable-crunch"]);
     expect(filterExercises(EXERCISES, { query: "squat", group: "chest_back" })).toEqual([]);
   });
 });

@@ -1,8 +1,9 @@
 import type { FigureParams } from "@/lib/library/figure";
+import { EXTRA_FIGURES } from "./figures-extra";
 
 // Hai pha minh họa cho từng bài: "up" là pha đầu, "down" là pha hạ xuống / gập.
 // Đây là minh họa tư thế gần đúng, không phải số đo thực tế.
-export const FIGURES: Record<string, { up: FigureParams; down: FigureParams }> = {
+const BASE_FIGURES: Record<string, { up: FigureParams; down: FigureParams }> = {
   squat: { up: { torso: 0, thigh: 180, shank: 180, upperArm: 100, forearm: 90 }, down: { torso: 30, thigh: 125, shank: 205, upperArm: 100, forearm: 90 } },
   pushup: { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 145, forearm: 200 } },
   lunge: { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 165, shank: 205, upperArm: 180, forearm: 180 } },
@@ -28,3 +29,6 @@ export const FIGURES: Record<string, { up: FigureParams; down: FigureParams }> =
   "dumbbell-floor-press": { up: { torso: -90, thigh: 90, shank: 90, upperArm: 0, forearm: 0 }, down: { torso: -90, thigh: 90, shank: 90, upperArm: 90, forearm: 90 } },
   "pike-pushup": { up: { torso: -120, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: -150, thigh: 270, shank: 270, upperArm: 180, forearm: 200 } },
 };
+
+/** Minh họa đầy đủ: bài AI và bài mở rộng. */
+export const FIGURES: Record<string, { up: FigureParams; down: FigureParams }> = { ...BASE_FIGURES, ...EXTRA_FIGURES };

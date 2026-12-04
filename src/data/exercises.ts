@@ -1,7 +1,8 @@
 import type { Exercise } from "@/types/exercise";
+import { EXTRA_EXERCISES } from "./exercises-extra";
 
 // Dữ liệu thư viện. Các bài aiSupported: true phải có cấu hình trong lib/pose/exercises.
-export const EXERCISES: Exercise[] = [
+const BASE_LIBRARY: Exercise[] = [
   {
     id: "squat", nameVi: "Squat", nameEn: "Squat", group: "legs", primary: ["Đùi trước", "Mông"], secondary: ["Đùi sau", "Thân dưới"],
     difficulty: "basic", equipment: [], aiSupported: true,
@@ -195,6 +196,9 @@ export const EXERCISES: Exercise[] = [
   },
 ];
 
+/** Thư viện đầy đủ: bài AI và bài mở rộng (yoga, giãn cơ, gym có dụng cụ). */
+export const EXERCISES: Exercise[] = [...BASE_LIBRARY, ...EXTRA_EXERCISES];
+
 export const GROUP_FILTERS = [
   { value: "all", label: "Tất cả" },
   { value: "arms", label: "Tay & Vai" },
@@ -203,6 +207,7 @@ export const GROUP_FILTERS = [
   { value: "chest_back", label: "Ngực & Lưng" },
   { value: "core", label: "Bụng" },
   { value: "fullbody", label: "Toàn thân" },
+  { value: "yoga", label: "Yoga & giãn cơ" },
 ] as const;
 
 export const DIFFICULTY_LABEL = { basic: "Cơ bản", intermediate: "Trung bình", advanced: "Nâng cao" } as const;
