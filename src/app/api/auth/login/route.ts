@@ -32,6 +32,9 @@ export async function POST(req: Request) {
     } else {
       const acc = await getAccount(email);
       if (!acc || !(await checkPassword(password, acc.salt, acc.hash))) return NextResponse.json({ error: BAD }, { status: 401 });
+      if (acc.verified === false) {
+        return NextResponse.json({ error: "Email chưa được xác nhận. Kiểm tra hộp thư (kể cả mục spam) hoặc gửi lại thư xác nhận.", code: "unverified", email }, { status: 403 });
+      }
       name = acc.name;
     }
   } catch {

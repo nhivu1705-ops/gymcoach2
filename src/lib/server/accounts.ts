@@ -12,6 +12,11 @@ export interface AccountRecord {
   salt: string;
   hash: string;
   createdAt: string;
+  /** Chưa có trường này là tài khoản cũ, coi như đã xác nhận. */
+  verified?: boolean;
+  /** Băm của mã xác nhận đang chờ, và hạn của mã đó. */
+  verifyHash?: string;
+  verifyExpires?: string;
 }
 
 export async function hashPassword(pw: string): Promise<{ salt: string; hash: string }> {
@@ -41,6 +46,10 @@ export async function createAccount(rec: AccountRecord): Promise<void> {
   const ok = await kv(["SET", `gc:user:${rec.email}`, JSON.stringify(rec), "NX"]);
   if (ok !== "OK") throw new Error("exists");
   await kv(["SADD", "gc:users", rec.email]);
+}
+
+export async function saveAccount(rec: AccountRecord): Promise<void> {
+  await kv(["SET", `gc:user:${normalizeEmail(rec.email)}`, JSON.stringify(rec)]);
 }
 
 export async function listEmails(): Promise<string[]> {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hashPassword, createAccount, getAccount, isAdminEmail } from "@/lib/server/accounts";
-import { issueSession, hasSessionSecret, SESSION_COOKIE } from "@/lib/server/session";
+import { hasSessionSecret } from "@/lib/server/session";
+import { sendVerifyMail } from "@/lib/server/send-verify";
 import { normalizeEmail, validEmail, validPassword } from "@/lib/auth/auth";
 
 export async function POST(req: Request) {
@@ -18,15 +19,21 @@ export async function POST(req: Request) {
   const pwError = validPassword(password);
   if (pwError) return NextResponse.json({ error: pwError }, { status: 400 });
   if (isAdminEmail(email)) return NextResponse.json({ error: "Email này không dùng để đăng ký." }, { status: 403 });
+  let mailSent = false;
   try {
     if (await getAccount(email)) return NextResponse.json({ error: "Email này đã có tài khoản. Hãy đăng nhập." }, { status: 409 });
     const { salt, hash } = await hashPassword(password);
-    await createAccount({ email, name, salt, hash, createdAt: new Date().toISOString() });
+    const rec = { email, name, salt, hash, createdAt: new Date().toISOString(), verified: false };
+    await createAccount(rec);
+    try {
+      await sendVerifyMail(rec, new URL(req.url).origin);
+      mailSent = true;
+    } catch {
+      /* tài khoản đã tạo; người dùng có thể gửi lại thư sau */
+    }
   } catch {
     return NextResponse.json({ error: "Không tạo được tài khoản. Kiểm tra kho dữ liệu rồi thử lại." }, { status: 502 });
   }
-  const token = issueSession(email);
-  const res = NextResponse.json({ email, name, role: "user" });
-  res.cookies.set(SESSION_COOKIE, token ?? "", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
-  return res;
+  // Chưa xác nhận email thì chưa có phiên đăng nhập
+  return NextResponse.json({ email, name, needsVerify: true, mailSent });
 }
