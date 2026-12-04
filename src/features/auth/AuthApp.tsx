@@ -49,7 +49,7 @@ export function AuthApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unverified, setUnverified] = useState(false);
-  const [sentTo, setSentTo] = useState<{ email: string; mailSent: boolean } | null>(null);
+  const [sentTo, setSentTo] = useState<{ email: string; mailSent: boolean; mailError?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const switchMode = (m: "login" | "signup") => {
@@ -70,14 +70,14 @@ export function AuthApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(mode === "signup" ? { name, email, password } : { email, password }),
       });
-      const data = (await res.json()) as { error?: string; code?: string; role?: "user" | "admin"; needsVerify?: boolean; mailSent?: boolean; email?: string };
+      const data = (await res.json()) as { error?: string; code?: string; role?: "user" | "admin"; needsVerify?: boolean; mailSent?: boolean; mailError?: string; email?: string };
       if (!res.ok) {
         setError(data.error ?? "Không thực hiện được. Thử lại sau.");
         setUnverified(data.code === "unverified");
         return;
       }
       if (data.needsVerify) {
-        setSentTo({ email: data.email ?? email, mailSent: data.mailSent ?? false });
+        setSentTo({ email: data.email ?? email, mailSent: data.mailSent ?? false, mailError: data.mailError });
         return;
       }
       window.dispatchEvent(new Event(SESSION_CHANGED));
@@ -127,9 +127,12 @@ export function AuthApp() {
                 Đã gửi thư xác nhận tới <b className="text-text">{sentTo.email}</b>. Bấm nút trong thư để xác nhận, app sẽ tự đăng nhập cho bạn. Link có hiệu lực 24 giờ, nếu không thấy thư hãy kiểm tra mục spam.
               </p>
             ) : (
-              <p className="text-sm text-warn">
-                Tài khoản đã tạo nhưng chưa gửi được thư tới <b className="text-text">{sentTo.email}</b>. Bấm gửi lại.
-              </p>
+              <div className="flex flex-col gap-2 text-sm">
+                <p className="text-warn">
+                  Tài khoản đã tạo nhưng chưa gửi được thư tới <b className="text-text">{sentTo.email}</b>.
+                </p>
+                {sentTo.mailError && <p className="rounded-xl bg-warn/10 px-3 py-2 text-xs text-warn">{sentTo.mailError}</p>}
+              </div>
             )}
           </div>
           <button type="button" disabled={busy} onClick={() => resend(sentTo.email)} className="w-full rounded-full bg-accent px-5 py-3.5 font-black text-accent-ink disabled:opacity-40">

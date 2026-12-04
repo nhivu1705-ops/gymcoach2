@@ -12,8 +12,8 @@ export async function POST(req: Request) {
   try {
     const acc = await getAccount(email);
     if (acc && acc.verified === false) await sendVerifyMail(acc, new URL(req.url).origin);
-  } catch {
-    /* lỗi gửi thư không lộ ra ngoài */
+  } catch (err) {
+    console.error("verify-mail-resend-failed", (err as { code?: string })?.code ?? (err as Error)?.message);
   }
   return reply;
 }

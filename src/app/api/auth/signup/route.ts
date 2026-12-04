@@ -3,6 +3,7 @@ import { hashPassword, createAccount, getAccount, isAdminEmail } from "@/lib/ser
 import { hasSessionSecret } from "@/lib/server/session";
 import { sendVerifyMail } from "@/lib/server/send-verify";
 import { KvUnavailable } from "@/lib/server/kv";
+import { mailErrorMessage } from "@/lib/server/mail-error";
 import { normalizeEmail, validEmail, validPassword } from "@/lib/auth/auth";
 
 export async function POST(req: Request) {
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   if (pwError) return NextResponse.json({ error: pwError }, { status: 400 });
   if (isAdminEmail(email)) return NextResponse.json({ error: "Email này không dùng để đăng ký." }, { status: 403 });
   let mailSent = false;
+  let mailError: string | undefined;
   try {
     if (await getAccount(email)) return NextResponse.json({ error: "Email này đã có tài khoản. Hãy đăng nhập." }, { status: 409 });
     const { salt, hash } = await hashPassword(password);
@@ -29,8 +31,10 @@ export async function POST(req: Request) {
     try {
       await sendVerifyMail(rec, new URL(req.url).origin);
       mailSent = true;
-    } catch {
-      /* tài khoản đã tạo; người dùng có thể gửi lại thư sau */
+    } catch (err) {
+      // Tài khoản đã tạo; ghi lỗi vào Runtime Logs để kiểm tra, và báo lý do cho người dùng
+      console.error("verify-mail-failed", (err as { code?: string })?.code ?? (err as Error)?.message);
+      mailError = mailErrorMessage(err);
     }
   } catch (e) {
     if (e instanceof KvUnavailable) {
@@ -42,5 +46,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Kho dữ liệu lỗi khi tạo tài khoản. Thử lại sau ít phút." }, { status: 502 });
   }
   // Chưa xác nhận email thì chưa có phiên đăng nhập
-  return NextResponse.json({ email, name, needsVerify: true, mailSent });
+  return NextResponse.json({ email, name, needsVerify: true, mailSent, mailError });
 }
