@@ -4,6 +4,7 @@ import { normalizeVi } from "@/lib/coach-chat/auto-reply";
 import { createTextClient, geminiErrorMessage } from "@/lib/coach-chat/gemini-text";
 import { kv, kvReady } from "@/lib/server/kv";
 import { loadFlags } from "@/lib/server/flags";
+import { buildKnowledgeBlock } from "@/lib/coach-chat/pt-knowledge";
 
 // Khoá API chỉ đọc trên máy chủ. Trình duyệt chỉ gửi tin nhắn và ngữ cảnh đã tóm tắt.
 
@@ -48,7 +49,8 @@ export async function POST(req: Request) {
   const lastUser = parsed.messages[parsed.messages.length - 1]?.text;
   try {
     const reply = await createTextClient(apiKey).reply({
-      system: buildSystemPrompt(parsed.context),
+      // Ngữ cảnh người dùng trước, kiến thức PT và danh mục bài sau. Ghép ở đây để không kéo dữ liệu bài tập xuống trình duyệt.
+      system: `${buildSystemPrompt(parsed.context)}\n\n${buildKnowledgeBlock()}`,
       messages: parsed.messages,
     });
     if (!reply.trim()) {

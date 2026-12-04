@@ -41,7 +41,7 @@ export function createTextClient(apiKey: string): TextClient {
           const res = await ai.models.generateContent({
             model,
             contents,
-            config: { systemInstruction: system, temperature: 0.6, maxOutputTokens: 700 },
+            config: { systemInstruction: system, temperature: 0.6, maxOutputTokens: 900 },
           });
           return res.text ?? "";
         } catch (err) {
