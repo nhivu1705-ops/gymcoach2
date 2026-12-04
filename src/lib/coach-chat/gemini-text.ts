@@ -3,14 +3,14 @@ import { GoogleGenAI } from "@google/genai";
 import type { ChatMessage } from "./context";
 
 /** Model mặc định. Đổi trên Vercel bằng GEMINI_MODEL nếu Google đổi tên model. */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
 export const CHAT_MODEL = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 
 /** Hết thời gian chờ để người dùng không phải nhìn "Đang trả lời…" vô hạn. Đơn vị mili giây. */
 export const GEMINI_TIMEOUT_MS = 25_000;
 
 /** Model dự phòng, thử khi model chính lỗi tạm thời. Tên alias do SDK liệt kê là hợp lệ. */
-export const FALLBACK_MODELS = ["gemini-flash-lite-latest"] as const;
+export const FALLBACK_MODELS = ["gemini-3-flash-preview"] as const;
 
 /** Thứ tự thử model: model chính trước, rồi các model dự phòng, không trùng. */
 export function modelCandidates(primary: string = CHAT_MODEL): string[] {

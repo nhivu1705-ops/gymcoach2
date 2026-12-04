@@ -6,7 +6,7 @@ export interface ModelClient {
   generate(input: { model: string; prompt: string; schema: unknown; imageBase64: string; mimeType: string }): Promise<string>;
 }
 
-export const MODEL_ID = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+export const MODEL_ID = process.env.GEMINI_MODEL?.trim() || "gemini-flash-lite-latest";
 export const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"] as const;
 // Ảnh đã nén ở trình duyệt khoảng vài trăm KB; giới hạn này chặn yêu cầu quá lớn
 const MAX_BASE64_CHARS = 2_500_000;

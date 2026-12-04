@@ -3,7 +3,7 @@ import { FALLBACK_MODELS, modelCandidates, shouldTryNextModel } from "@/lib/coac
 
 describe("modelCandidates", () => {
   it("model chính đứng đầu, không trùng với dự phòng", () => {
-    expect(modelCandidates("gemini-3.8-flash")).toEqual(["gemini-3.8-flash", FALLBACK_MODELS[0]]);
+    expect(modelCandidates("gemini-flash-lite-latest")).toEqual(["gemini-flash-lite-latest", FALLBACK_MODELS[0]]);
     expect(modelCandidates(FALLBACK_MODELS[0])).toEqual([FALLBACK_MODELS[0]]);
   });
 });
