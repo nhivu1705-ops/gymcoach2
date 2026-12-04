@@ -12,12 +12,12 @@ export interface DemoVideo {
   src?: string;
 }
 
-const NOTE_AI = "Video mô phỏng do AI tạo với người mẫu hư cấu, chỉ để tham khảo động tác.";
+const NOTE_AI = "Người mẫu hư cấu do AI tạo, chỉ để xem động tác. Không thay thế hướng dẫn trực tiếp.";
 
 const CONFIG: Partial<Record<string, DemoVideo>> = {
   squat: {
     viewUrl: "https://www.canva.com/V/VAHcv_ytaEY",
-    note: "Video mô phỏng do AI tạo với người mẫu hư cấu, 10 giây, chỉ để tham khảo động tác.",
+    note: "Người mẫu hư cấu do AI tạo, chỉ để xem động tác. Không thay thế hướng dẫn trực tiếp.",
   },
 };
 

@@ -23,6 +23,7 @@ function prescriptionOf(exercise: Exercise) {
 export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
   const rx = prescriptionOf(exercise);
   const hasFigure = exercise.id in FIGURES;
+  const demo = demoVideoFor(exercise.id);
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-5 lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col gap-5">
@@ -36,13 +37,15 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
           )}
         </Card>
 
-        {demoVideoFor(exercise.id) && (
+        {demo && (
           <Card className="flex flex-col gap-3">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Video mẫu</div>
-            <p className="text-sm text-muted">{demoVideoFor(exercise.id)!.note}</p>
-            {demoVideoFor(exercise.id)!.src && (
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-black">Video mẫu</h2>
+              <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-muted">AI mô phỏng</span>
+            </div>
+            {demo.src && (
               <video
-                src={demoVideoFor(exercise.id)!.src}
+                src={demo.src}
                 controls
                 playsInline
                 preload="metadata"
@@ -50,14 +53,15 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
                 className="w-full rounded-xl bg-black"
               />
             )}
-            {demoVideoFor(exercise.id)!.viewUrl && (
+            <p className="text-xs leading-relaxed text-muted">{demo.note}</p>
+            {demo.viewUrl && (
               <a
-                href={demoVideoFor(exercise.id)!.viewUrl}
+                href={demo.viewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-xl border border-accent px-4 py-2.5 text-center text-sm font-bold text-accent transition-colors hover:bg-accent/10"
+                className="rounded-xl bg-white/5 px-4 py-2.5 text-center text-sm font-bold text-text transition-colors hover:bg-white/10"
               >
-                Xem video mẫu trên Canva
+                Mở trên Canva
               </a>
             )}
           </Card>
