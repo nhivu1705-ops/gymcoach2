@@ -1,0 +1,190 @@
+import { describe, expect, it } from "vitest";
+import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
+import { CLUSTER_MEMBERS, planDaily, type Cluster, type PlanInput } from "@/lib/planner/adaptivePlanner";
+import { DEFAULT_DAILY_CONTEXT, type DailyContext } from "@/lib/planner/daily-context";
+import { needsGear } from "@/lib/session/equipment";
+import { isUnsafeFor } from "@/lib/session/injury";
+import type { SessionRecord, SessionSet } from "@/lib/progress/history";
+
+const HOUR = 3600_000;
+// 4/12/2026 09:00 giờ địa phương, cố định để test không phụ thuộc ngày chạy
+const NOW = new Date(2026, 11, 4, 9, 0);
+
+function set(exercise: ExerciseId, feeling: SessionSet["feeling"] = null): SessionSet {
+  return { exercise, setNumber: 1, targetReps: 8, validReps: 8, totalAttempts: 8, feeling, faultCounts: {} };
+}
+
+function session(hoursAgo: number, exercises: readonly ExerciseId[], feeling: SessionSet["feeling"] = null, at: Date = NOW): SessionRecord {
+  const start = new Date(at.getTime() - hoursAgo * HOUR);
+  return {
+    id: `${hoursAgo}-${exercises.join("")}`,
+    startedAt: start.toISOString(),
+    endedAt: new Date(start.getTime() + 20 * 60_000).toISOString(),
+    goal: "base",
+    sets: exercises.map((e) => set(e, feeling)),
+  };
+}
+
+function input(overrides: Partial<PlanInput> = {}, ctx: Partial<DailyContext> = {}): PlanInput {
+  return {
+    history: [],
+    now: NOW,
+    goal: "base",
+    injuries: [],
+    context: { ...DEFAULT_DAILY_CONTEXT, ...ctx },
+    isEnabled: () => true,
+    ...overrides,
+  };
+}
+
+const clusterOfId = (id: ExerciseId): Cluster | undefined =>
+  (Object.keys(CLUSTER_MEMBERS) as Cluster[]).find((c) => CLUSTER_MEMBERS[c].includes(id));
+
+describe("nhóm cơ và điểm phục hồi", () => {
+  it("mỗi bài AI thuộc đúng một cụm", () => {
+    const flat = (Object.keys(CLUSTER_MEMBERS) as Cluster[]).flatMap((c) => [...CLUSTER_MEMBERS[c]]);
+    expect([...flat].sort()).toEqual(Object.keys(EXERCISES).sort());
+    expect(new Set(flat).size).toBe(flat.length);
+  });
+
+  it("chưa có lịch sử thì chọn cụm đầu tiên theo thứ tự cố định", () => {
+    const plan = planDaily(input());
+    expect(plan.primary).toBe("lower");
+    expect(plan.focusLabel).toBe("Chân & Mông");
+    expect(plan.reason).toContain("Chân & Mông");
+  });
+
+  it("cụm vừa tập trong 24 giờ không được chọn", () => {
+    const plan = planDaily(input({ history: [session(3, ["squat", "lunge"])] }));
+    expect(plan.primary).not.toBe("lower");
+    expect(plan.items.every((it) => clusterOfId(it.exercise) !== "lower")).toBe(true);
+  });
+
+  it("bỏ qua lịch sử cũ hơn cửa sổ 7 ngày khi tính tải", () => {
+    const old = session(24 * 20, ["squat", "squat", "lunge"]);
+    const plan = planDaily(input({ history: [old] }));
+    expect(plan.primary).toBe("lower");
+  });
+});
+
+describe("ngày nặng và thể trạng", () => {
+  it("hôm qua tập nặng thì hôm nay giảm số hiệp và ghi lý do", () => {
+    const yesterday = new Date(2026, 11, 3, 18, 0);
+    const heavy = session(15, ["squat", "lunge", "glute-bridge", "wall-sit", "romanian-deadlift", "donkey-kick", "side-leg-raise", "sumo-squat", "step-up"], "hard", yesterday);
+    const plan = planDaily(input({ history: [heavy] }));
+    expect(plan.items.every((it) => it.setsEach <= 2)).toBe(true);
+    expect(plan.reason).toContain("giảm nhẹ số hiệp");
+  });
+
+  it("hơi mệt thì rep thấp hơn và hiệp ít hơn so với bình thường", () => {
+    const normal = planDaily(input({}, { energy: "normal", focusOverride: "lower" }));
+    const tired = planDaily(input({}, { energy: "low", focusOverride: "lower" }));
+    expect(tired.items.every((it) => it.setsEach <= 2)).toBe(true);
+    const sameIds = normal.items.find((it) => tired.items.some((t) => t.exercise === it.exercise));
+    const tiredSame = tired.items.find((t) => t.exercise === sameIds?.exercise);
+    expect(tiredSame!.targetReps).toBeLessThan(sameIds!.targetReps);
+  });
+
+  it("sung sức thì rep cao hơn bình thường", () => {
+    const normal = planDaily(input({}, { energy: "normal", focusOverride: "lower" }));
+    const strong = planDaily(input({}, { energy: "high", focusOverride: "lower" }));
+    const first = normal.items[0];
+    const match = strong.items.find((t) => t.exercise === first.exercise);
+    expect(match!.targetReps).toBeGreaterThanOrEqual(first.targetReps);
+  });
+});
+
+describe("dụng cụ, vùng đau và bài bị tắt", () => {
+  it("không dụng cụ thì không đưa bài cần tạ vào buổi", () => {
+    const plan = planDaily(input({}, { equipment: "none", focusOverride: "full" }));
+    expect(plan.items.length).toBeGreaterThan(0);
+    for (const it of plan.items) expect(needsGear(it.exercise, "floor")).toBe(false);
+    expect(plan.notes.some((n) => n.includes("cần dụng cụ"))).toBe(true);
+  });
+
+  it("có dụng cụ thì các bài tạ vẫn có thể xuất hiện", () => {
+    const plan = planDaily(input({}, { equipment: "dumbbell", focusOverride: "upper" }));
+    expect(plan.pool).toEqual(expect.arrayContaining(["bicep-curl", "overhead-press"]));
+  });
+
+  it("vùng đau đầu gối thì không có bài nào đụng đầu gối", () => {
+    const plan = planDaily(input({ injuries: ["knee"] }, { focusOverride: "full" }));
+    expect(plan.items.length).toBeGreaterThan(0);
+    for (const it of plan.items) expect(isUnsafeFor(it.exercise, ["knee"])).toBe(false);
+    expect(plan.notes.some((n) => n.includes("đầu gối"))).toBe(true);
+  });
+
+  it("bài bị admin tắt không bao giờ được chọn", () => {
+    const plan = planDaily(input({ isEnabled: (id) => id !== "squat" && id !== "lunge" }, { focusOverride: "lower" }));
+    expect(plan.items.some((it) => it.exercise === "squat" || it.exercise === "lunge")).toBe(false);
+  });
+
+  it("không còn bài nào thì buổi trống và có ghi chú", () => {
+    const plan = planDaily(input({ isEnabled: () => false }));
+    expect(plan.items).toEqual([]);
+    expect(plan.sets).toEqual([]);
+    expect(plan.notes.join(" ")).toContain("Không còn bài nào");
+  });
+});
+
+describe("thời lượng", () => {
+  it.each([10, 20, 30] as const)("buổi %i phút không vượt ngân sách và không quá lỏng", (minutes) => {
+    const plan = planDaily(input({}, { durationMinutes: minutes, focusOverride: "full" }));
+    const budget = minutes * 60;
+    expect(plan.totalSec).toBeLessThanOrEqual(budget);
+    expect(plan.totalSec).toBeGreaterThanOrEqual(budget * 0.8);
+    expect(plan.totalMinutes).toBe(Math.ceil(plan.totalSec / 60));
+  });
+
+  it("số giây trong kế hoạch khớp với danh sách hiệp", () => {
+    const plan = planDaily(input({}, { focusOverride: "lower", durationMinutes: 20 }));
+    expect(plan.sets.length).toBe(plan.items.reduce((s, it) => s + it.setsEach, 0));
+    expect(plan.sets[plan.sets.length - 1]?.isLast).toBe(true);
+  });
+});
+
+describe("trọng tâm và xoay vòng", () => {
+  it("chọn trọng tâm thủ công thì mọi bài thuộc cụm đó", () => {
+    const plan = planDaily(input({}, { focusOverride: "upper" }));
+    expect(plan.items.length).toBeGreaterThan(0);
+    for (const it of plan.items) expect(clusterOfId(it.exercise)).toBe("upper");
+    expect(plan.focusLabel).toBe("Tay & Vai");
+  });
+
+  it("toàn thân xen kẽ đủ bốn cụm khi buổi đủ dài", () => {
+    const plan = planDaily(input({}, { focusOverride: "full", durationMinutes: 30 }));
+    const covered = new Set(plan.items.map((it) => clusterOfId(it.exercise)));
+    expect(covered.size).toBe(4);
+  });
+
+  it("bài được chọn từ thư viện đứng đầu buổi", () => {
+    const plan = planDaily(input({ pinned: "plank" }, { focusOverride: "lower" }));
+    expect(plan.items[0].exercise).toBe("plank");
+  });
+
+  it("đổi variant thì ra tổ hợp bài khác trong cùng nhóm", () => {
+    const a = planDaily(input({ variant: 0 }, { focusOverride: "lower", durationMinutes: 10 }));
+    const b = planDaily(input({ variant: 1 }, { focusOverride: "lower", durationMinutes: 10 }));
+    expect(a.items[0].exercise).not.toBe(b.items[0].exercise);
+  });
+});
+
+describe("dự kiến những ngày tới", () => {
+  it("có đúng 3 ngày và nhãn cố định", () => {
+    const plan = planDaily(input());
+    expect(plan.upcoming.map((u) => u.label)).toEqual(["Ngày mai", "Ngày kia", "Ngày sau nữa"]);
+  });
+
+  it("hai ngày liền nhau không xếp cùng một cụm", () => {
+    const plan = planDaily(input({ history: [session(1, ["squat", "lunge"])] }));
+    const [d1, d2] = plan.upcoming;
+    if (d1.cluster && d2.cluster) expect(d1.cluster).not.toBe(d2.cluster);
+  });
+
+  it("cả bốn cụm vừa tập thì ngày mai ghi nghỉ chủ động", () => {
+    const everything = session(2, ["squat", "pushup", "plank", "high-knees"]);
+    const plan = planDaily(input({ history: [everything] }));
+    expect(plan.upcoming[0].cluster).toBeNull();
+    expect(plan.upcoming[0].title).toBe("Nghỉ chủ động");
+  });
+});

@@ -1,23 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { useTodayKey } from "@/hooks/useTodayKey";
 import { EXERCISES as LIBRARY_EXERCISES } from "@/data/exercises";
 import { cooldownFor, WARMUP_MOVES } from "@/lib/session/warmup";
 import type { MuscleGroup } from "@/types/exercise";
 import { MovementStep } from "./MovementStep";
-import { adjustForInjuries, INJURY_KEY, isZoneList, toggleZone } from "@/lib/session/injury";
-import { adjustForEquipment } from "@/lib/session/equipment";
+import { INJURY_KEY, isZoneList, toggleZone } from "@/lib/session/injury";
 import { isOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { playSfx, unlockSfx } from "./sfx";
 import { unlockSpeech } from "./speech";
-import { focusForDate } from "@/lib/session/week";
+import { planDaily } from "@/lib/planner/adaptivePlanner";
+import { DAILY_CONTEXT_KEY, DEFAULT_DAILY_CONTEXT, isDailyContext, withContext, type DailyContext } from "@/lib/planner/daily-context";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { EXERCISES, isExerciseEnabled, type ExerciseId } from "@/lib/pose/exercises";
+import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { useExerciseTuning } from "./useExerciseTuning";
 import { Card } from "@/components/ui/Card";
-import { TODAY_EXERCISES } from "@/lib/session/plan";
 import { buildCustomSets, GOALS, type Goal, type SetPlan } from "@/lib/session/plan";
 import { createWorkout, workoutReducer, type Feeling } from "@/lib/session/workout";
 import { saveFeeling } from "@/lib/storage";
@@ -142,23 +140,30 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
   const record = state.records.find((r) => r.setIndex === state.cursor) ?? null;
   const nextSet = state.sets[state.cursor + 1] ?? null;
 
-  // Bài được chọn từ thư viện lên đầu buổi, các bài còn lại giữ thứ tự mặc định
-  const todayKey = useTodayKey();
-  const focus = todayKey ? focusForDate(todayKey) : null;
-  // Thay các bài đụng vùng đau bằng bài an toàn trước khi ghép với bài được chọn từ thư viện
-  const basePlan: readonly ExerciseId[] = focus ? focus.exercises : TODAY_EXERCISES;
-  const adjusted = adjustForInjuries(basePlan, injuries);
-  const byEquip = adjustForEquipment(adjusted.exercises, onboarding?.equipment ?? "gym");
-  // Bài bị admin tắt không đưa vào buổi tập
-  const todayList: readonly ExerciseId[] = byEquip.exercises.filter((id) => isExerciseEnabled(id));
-  const exercises = initialExercise
-    ? [initialExercise, ...todayList.filter((e) => e !== initialExercise)]
-    : [...todayList];
+  // Buổi gợi ý theo ngày: tính lại khi sang ngày mới, khi lịch sử, mục tiêu, vùng đau hoặc lựa chọn nhanh đổi
+  const [dailyCtx, setDailyCtx] = useStoredValue<DailyContext>(DAILY_CONTEXT_KEY, isDailyContext, DEFAULT_DAILY_CONTEXT);
+  // Tăng số này để xoay sang tổ hợp bài khác cùng nhóm cơ (nút "Đổi gợi ý")
+  const [variant, setVariant] = useState(0);
+  const plan = useMemo(
+    () =>
+      planDaily({
+        history,
+        now: new Date(),
+        goal,
+        injuries,
+        context: dailyCtx,
+        progression: targets,
+        pinned: initialExercise,
+        variant,
+      }),
+    [history, goal, injuries, dailyCtx, targets, initialExercise, variant],
+  );
+  const updateContext = (patch: Partial<DailyContext>) => setDailyCtx(withContext(dailyCtx, patch));
 
   const start = () => {
     setChoice(null);
     startedAt.current = new Date().toISOString();
-    dispatch({ type: "START", goal, exercises, overrides: targets });
+    dispatch({ type: "START", goal, customSets: plan.sets });
   };
   const toggleSfx = () => setSfxOn(!sfxOn);
 
@@ -248,7 +253,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
                 )}
               </Card>
             )}
-            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={[...adjusted.adjustments, ...byEquip.adjustments]} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
+            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} plan={plan} context={dailyCtx} onContext={updateContext} onShuffle={() => setVariant((v) => v + 1)} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
           </div>
         </>
       )}
