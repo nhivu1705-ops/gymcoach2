@@ -9,6 +9,7 @@ import { isBodyList } from "../body/body";
 import { isWaterDay } from "../nutrition/water";
 import { isOnboarding } from "../onboarding/onboarding";
 import { isSorenessList } from "../recovery/soreness";
+import { isMistakeList } from "../mistakes/mistakes";
 import { EXERCISES } from "../pose/exercises";
 import type { StorageLike } from "../storage";
 import { writeJSON } from "../storage";
@@ -30,6 +31,7 @@ export const BACKUP_KEYS = {
   water: "gymcoach.water.v1",
   onboarding: "gymcoach.onboarding.v2",
   soreness: "gymcoach.soreness.v1",
+  mistakes: "gymcoach.mistakes.v1",
 } as const;
 export type BackupName = keyof typeof BACKUP_KEYS;
 
@@ -76,6 +78,7 @@ const VALIDATORS: Record<BackupName, (v: unknown) => boolean> = {
   water: (v) => v === null || isWaterDay(v),
   onboarding: (v) => v === null || isOnboarding(v),
   soreness: (v) => isSorenessList(v),
+  mistakes: (v) => isMistakeList(v),
 };
 
 /** Đọc toàn bộ dữ liệu hiện có và đóng gói thành một file. */

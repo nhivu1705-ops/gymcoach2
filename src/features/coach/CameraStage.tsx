@@ -7,6 +7,8 @@ import { checkCalibration, createCountdown } from "@/lib/pose/calibration";
 import { createRepCounter } from "@/lib/pose/repCounter";
 import { createHoldCounter } from "@/lib/pose/hold";
 import { createPoseSmoother } from "@/lib/pose/smoothing";
+import { createSnapshotPolicy } from "@/lib/pose/snapshot-policy";
+import { recordMistake } from "./mistakeCapture";
 import { describeMetrics, type MetricReading } from "@/lib/pose/debug";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { Landmarks } from "@/lib/pose/landmarks";
@@ -73,6 +75,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
   const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: 3000 }));
   const latestStats = useRef<SetStats>(EMPTY_STATS);
   const sfxRef = useRef(sfxOn);
+  // Chụp ảnh lỗi: tối đa vài ảnh mỗi hiệp, mỗi bài/hiệp reset
+  const snapRef = useRef(createSnapshotPolicy());
+  useEffect(() => {
+    snapRef.current.resetSet();
+  }, [set.exercise, set.setNumber]);
   useEffect(() => {
     voiceRef.current = voiceOn;
     sfxRef.current = sfxOn;
@@ -229,6 +236,9 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         if (h.cue) {
           speak(policy.cue(h.cue, now));
           warnSound(now);
+          if (snapRef.current.shouldCapture(now)) {
+            void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: h.cue });
+          }
         }
         pushHud(
           { ...EMPTY_HUD, hint: h.inPosition ? null : h.hint, validReps: h.validSeconds, totalAttempts: h.totalSeconds, cue: h.cue },
@@ -263,6 +273,9 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       if (r.cue) {
         speak(policy.cue(r.cue, now));
         warnSound(now);
+        if (snapRef.current.shouldCapture(now)) {
+          void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: r.cue });
+        }
       }
 
       pushHud(
