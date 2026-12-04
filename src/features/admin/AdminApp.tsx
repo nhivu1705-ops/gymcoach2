@@ -80,12 +80,15 @@ interface UserRow {
   email: string;
   name: string;
   createdAt: string;
+  verified: boolean;
   summary: { goal: string | null; sessions: number; lastSession: string | null; latestWeightKg: number | null; injuries: string[]; mistakes: number; hasOnboarding: boolean };
 }
 
 function UsersPanel() {
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
     fetch("/api/admin/users", { cache: "no-store" })
       .then((r) => r.json())
@@ -95,17 +98,41 @@ function UsersPanel() {
       });
   }, []);
   if (users === null) return <Card>Đang tải…</Card>;
+  const unverified = users.filter((u) => !u.verified).length;
+  const resendAll = async () => {
+    if (!window.confirm(`Gửi lại thư xác nhận cho ${unverified} tài khoản chưa xác nhận?`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await fetch("/api/admin/resend-verify", { method: "POST" });
+      const d = (await r.json()) as { sent?: number; failed?: number; pending?: number; error?: string };
+      if (!r.ok) setMsg(d.error ?? "Không gửi được.");
+      else setMsg(`Đã gửi ${d.sent} thư${d.failed ? `, lỗi ${d.failed}` : ""}${d.pending ? `. Còn ${d.pending} tài khoản, bấm lại để gửi tiếp` : ""}.`);
+    } catch {
+      setMsg("Không kết nối được tới máy chủ.");
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="font-black">Người dùng ({users.length})</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-black">Người dùng ({users.length})</h2>
+        {unverified > 0 && (
+          <button type="button" disabled={busy} onClick={resendAll} className="rounded-full bg-accent px-4 py-2 text-sm font-black text-accent-ink disabled:opacity-40">
+            Gửi lại thư xác nhận cho {unverified} tài khoản
+          </button>
+        )}
+      </div>
       <p className="text-xs text-muted">Chỉ hiện tóm tắt. Không hiện mật khẩu.</p>
+      {msg && <p role="status" className="text-sm text-muted">{msg}</p>}
       {err && <p className="text-sm text-danger">{err}</p>}
       {users.length === 0 && !err && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
       <ul className="flex flex-col divide-y divide-white/[0.06]">
         {users.map((u) => (
           <li key={u.email} className="flex flex-col gap-1 py-3 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-bold">{u.name || "(chưa đặt tên)"}</span>
+              <span className="font-bold">{u.name || "(chưa đặt tên)"} {!u.verified && <span className="ml-1 rounded-full bg-warn/15 px-2 py-0.5 text-[10px] font-bold text-warn">chưa xác nhận</span>}</span>
               <span className="text-xs text-muted">{u.email}</span>
             </div>
             <div className="text-xs text-muted">

@@ -13,7 +13,7 @@ export async function GET(req: Request) {
         const acc = await getAccount(email);
         const raw = await getUserData(email);
         const data = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-        return { email, name: acc?.name ?? "", createdAt: acc?.createdAt ?? "", summary: summarizeUserData(data) };
+        return { email, name: acc?.name ?? "", createdAt: acc?.createdAt ?? "", verified: acc?.verified !== false, summary: summarizeUserData(data) };
       }),
     );
     return NextResponse.json({ users });
