@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { DEFAULT_FLAGS, PHOTO_LIMIT_MAX, type Flags } from "@/lib/admin/flags";
 import { SectionTitle } from "./AdminUI";
+import type { ModelCheck } from "@/lib/coach-chat/gemini-text";
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -31,6 +32,23 @@ export function SettingsPanel() {
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checks, setChecks] = useState<ModelCheck[] | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const runCheck = async () => {
+    setChecking(true);
+    setChecks(null);
+    try {
+      const res = await fetch("/api/admin/gemini-check", { method: "POST" });
+      const d = (await res.json()) as { results?: ModelCheck[]; error?: string };
+      if (d.results) setChecks(d.results);
+      else setErr(d.error ?? "Không kiểm tra được.");
+    } catch {
+      setErr("Không kết nối được tới máy chủ.");
+    } finally {
+      setChecking(false);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/admin/flags", { cache: "no-store" })
@@ -97,6 +115,26 @@ export function SettingsPanel() {
             className="w-32 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text"
           />
         </label>
+      </Card>
+      <Card className="flex flex-col gap-3">
+        <SectionTitle>Kết nối Gemini (chat)</SectionTitle>
+        <p className="text-xs text-muted">Gọi thử từng model với key trên Vercel để xem model nào đang dùng được. Mỗi lần bấm tốn vài lượt gọi.</p>
+        <button type="button" disabled={checking} onClick={runCheck} className="w-fit rounded-full border border-accent px-4 py-2 text-sm font-bold text-accent disabled:opacity-40">
+          {checking ? "Đang kiểm tra…" : "Kiểm tra kết nối"}
+        </button>
+        {checks && (
+          <ul className="flex flex-col gap-2 text-sm">
+            {checks.map((c) => (
+              <li key={c.model} className="rounded-xl bg-surface-2 p-3">
+                <div className="font-bold">
+                  <span className={c.ok ? "text-ok" : "text-danger"}>{c.ok ? "✓" : "✗"}</span> {c.model}
+                  {c.status !== null && <span className="ml-2 text-xs text-muted">mã {c.status}</span>}
+                </div>
+                <div className="text-xs text-muted">{c.message}</div>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={busy} onClick={save} className="rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40">

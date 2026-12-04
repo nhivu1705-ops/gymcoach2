@@ -69,3 +69,22 @@ export function geminiErrorMessage(err: unknown): { message: string; status: num
   if (status !== null && status >= 500) return { message: "Máy chủ Gemini đang lỗi tạm thời. Thử lại sau ít phút.", status };
   return { message: "Vercel không gọi được tới Gemini (mạng hoặc vùng bị chặn). Xem Runtime Logs để biết chi tiết.", status };
 }
+
+export interface ModelCheck {
+  model: string;
+  ok: boolean;
+  status: number | null;
+  message: string;
+}
+
+/** Gọi thử một model bằng câu rất ngắn để xem key và model có dùng được không. Dùng cho admin, không dùng cho người dùng. */
+export async function checkModel(apiKey: string, model: string): Promise<ModelCheck> {
+  try {
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: GEMINI_TIMEOUT_MS } });
+    await ai.models.generateContent({ model, contents: "Trả lời đúng một từ: ok", config: { maxOutputTokens: 10 } });
+    return { model, ok: true, status: 200, message: "Hoạt động bình thường." };
+  } catch (err) {
+    const info = geminiErrorMessage(err);
+    return { model, ok: false, status: info.status, message: info.message };
+  }
+}
