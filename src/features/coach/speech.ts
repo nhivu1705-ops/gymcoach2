@@ -1,6 +1,20 @@
 "use client";
 
+import { DEFAULT_VOICE_PREF, isVoicePref, VOICE_PREF_KEY, type VoicePref } from "@/lib/voice/prefs";
+
 // Đọc tiếng Việt bằng Web Speech API. Nếu trình duyệt không hỗ trợ thì im lặng, không báo lỗi.
+
+/** Tuỳ chọn giọng người dùng đã chọn. Lỗi đọc bộ nhớ thì dùng mặc định. */
+export function readVoicePref(): VoicePref {
+  try {
+    const raw = globalThis.localStorage?.getItem(VOICE_PREF_KEY);
+    if (!raw) return DEFAULT_VOICE_PREF;
+    const parsed: unknown = JSON.parse(raw);
+    return isVoicePref(parsed) ? parsed : DEFAULT_VOICE_PREF;
+  } catch {
+    return DEFAULT_VOICE_PREF;
+  }
+}
 
 /**
  * Mở khoá giọng nói. iPhone Safari và Chrome Android chỉ cho đọc sau một lần chạm của người dùng,
@@ -29,10 +43,14 @@ export function speakVi(text: string, opts: { interrupt?: boolean } = {}) {
     if (opts.interrupt) synth.cancel();
     // Trình duyệt có thể để hàng đợi ở trạng thái tạm dừng sau khi huỷ, phải tiếp tục thì mới đọc
     if (synth.paused) synth.resume();
+    const pref = readVoicePref();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "vi-VN";
-    u.rate = 1.05;
-    const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith("vi"));
+    u.pitch = pref.pitch;
+    u.rate = pref.rate;
+    const voices = synth.getVoices();
+    const chosen = pref.voiceName ? voices.find((v) => v.name === pref.voiceName) : undefined;
+    const voice = chosen ?? voices.find((v) => v.lang.toLowerCase().startsWith("vi"));
     if (voice) u.voice = voice;
     synth.speak(u);
   } catch {
