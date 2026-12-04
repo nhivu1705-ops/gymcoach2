@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import type { RegionId, RegionStat } from "@/lib/progress/heatmap";
 import { REGIONS } from "@/lib/progress/heatmap";
+import { REGRESSION_LADDER, RED_FLAGS, RETURN_RULE } from "@/lib/pain/regression";
 import { isSorenessList, recoveryAdvice, SORENESS_KEY, SORENESS_LABEL, upsertSoreness, type SorenessEntry, type SorenessLevel } from "@/lib/recovery/soreness";
 
 const EMPTY: SorenessEntry[] = [];
@@ -81,6 +82,29 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
       </div>
 
       <p className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">{advice.message}</p>
+
+      {level >= 1 && regions.length > 0 && (
+        <details className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">
+          <summary className="cursor-pointer font-bold">Cách giảm tải khi đau</summary>
+          <ol className="mt-3 flex flex-col gap-2">
+            {REGRESSION_LADDER.map((s) => (
+              <li key={s.step}>
+                <span className="font-bold">{s.step}. {s.title}:</span> <span className="text-muted">{s.text}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-xs text-muted">{RETURN_RULE}</p>
+          <div className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-2.5 text-xs text-danger">
+            <div className="font-bold">Gặp bác sĩ ngay nếu:</div>
+            <ul className="mt-1 list-disc pl-4">
+              {RED_FLAGS.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-2 text-[11px] text-muted">Đây là gợi ý tập luyện, không thay thế bác sĩ hay chẩn đoán.</p>
+        </details>
+      )}
     </Card>
   );
 }

@@ -30,6 +30,7 @@ import { MistakesPanel } from "./MistakesPanel";
 import { RecordsCard } from "./RecordsCard";
 import { GoalsCard } from "./GoalsCard";
 import { CardioCard } from "./CardioCard";
+import { VolumeCard } from "./VolumeCard";
 import { CalendarCard } from "./CalendarCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import { AccountCard } from "@/features/auth/AccountCard";
@@ -80,6 +81,7 @@ export function ProgressApp() {
         <RecordsCard sessions={history} />
         <GoalsCard sessions={history} />
         <CardioCard />
+        <VolumeCard sessions={history} todayKey={todayKey} />
         <CalendarCard sessions={history} todayKey={todayKey} />
         <MuscleHeatmap sessions={history} todayKey={todayKey} />
         <BodyMetrics todayKey={todayKey} />
