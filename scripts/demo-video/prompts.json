@@ -1,0 +1,29 @@
+{
+  "style": "A fit adult woman in a fitted black long-sleeve top and black shorts, in a dark blue-green gym with a plain dark wall and a grey rubber floor, soft even overhead light, realistic footage, full body visible from head to feet, the camera is static and does not move, no text, no logos, no other people.",
+  "exercises": {
+    "squat": {"view": "side", "movement": "one bodyweight squat: hips go back and down until thighs are parallel to the floor, heels stay down, then stands back up tall"},
+    "pushup": {"view": "side", "movement": "one push-up from a high plank: lowers the chest toward the floor with a straight body, then pushes back up to straight arms"},
+    "lunge": {"view": "side", "movement": "one forward lunge: steps one leg forward and lowers until the back knee nearly touches the floor, then pushes back to standing"},
+    "glute-bridge": {"view": "side", "movement": "lying on her back with knees bent, lifts the hips until the body forms a straight line from shoulders to knees, holds briefly, then lowers"},
+    "wall-sit": {"view": "side", "movement": "sits against a wall in a squat position with thighs parallel to the floor, holds still with the back flat against the wall"},
+    "calf-raise": {"view": "side", "movement": "rises slowly up onto the toes, holds for a second, then lowers the heels back to the floor"},
+    "plank": {"view": "side", "movement": "holds a forearm plank with the body in a straight line from head to heels, perfectly still"},
+    "crunch": {"view": "side", "movement": "lying on her back with knees bent, curls the upper body up off the floor, then lowers back down"},
+    "mountain-climber": {"view": "side", "movement": "in a high plank, drives one knee toward the chest and then switches legs quickly, alternating"},
+    "jumping-jack": {"view": "front", "movement": "jumps with feet apart while raising both arms overhead, then jumps back with feet together and arms at the sides"},
+    "burpee": {"view": "side", "movement": "drops into a squat, kicks the feet back to a plank, jumps the feet back in, and jumps up with arms overhead"},
+    "superman": {"view": "side", "movement": "lying face down, lifts arms and legs slightly off the floor, holds, then lowers"},
+    "dumbbell-row": {"view": "side", "movement": "bent over at the hips with a flat back, pulls a dumbbell up toward the hip with one arm, then lowers it"},
+    "dumbbell-floor-press": {"view": "front", "movement": "lying on the floor holding dumbbells over the chest, presses them up until the arms are straight, then lowers until the upper arms touch the floor"},
+    "pike-pushup": {"view": "side", "movement": "in a downward-dog pike position, lowers the head toward the floor by bending the elbows, then pushes back up"},
+    "bicep-curl": {"view": "front", "movement": "standing with dumbbells at the sides, curls both weights up to the shoulders, then lowers them"},
+    "overhead-press": {"view": "front", "movement": "standing with dumbbells at shoulder height, presses both arms straight overhead, then lowers them"},
+    "lateral-raise": {"view": "front", "movement": "standing with dumbbells at the sides, raises both arms out to the sides to shoulder height, then lowers"},
+    "romanian-deadlift": {"view": "side", "movement": "standing with dumbbells in front of the thighs, hinges at the hips with the legs almost straight and the back flat, lowers, then stands up"},
+    "donkey-kick": {"view": "side", "movement": "on hands and knees, kicks one leg straight back and up to hip height, then returns the knee to the floor"},
+    "side-leg-raise": {"view": "front", "movement": "standing, raises one straight leg out to the side to hip height, then lowers it"},
+    "sumo-squat": {"view": "front", "movement": "stands with feet wide and toes turned out, squats down with knees over toes, then stands up"},
+    "lying-leg-raise": {"view": "side", "movement": "lying on her back with legs straight, raises both legs up to vertical, then lowers them slowly without touching the floor"},
+    "high-knees": {"view": "side", "movement": "runs in place, lifting the knees high to hip height and alternating legs quickly"}
+  }
+}
