@@ -9,6 +9,23 @@ export const CHAT_MODEL = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MOD
 /** Hết thời gian chờ để người dùng không phải nhìn "Đang trả lời…" vô hạn. Đơn vị mili giây. */
 export const GEMINI_TIMEOUT_MS = 25_000;
 
+/** Model dự phòng, thử khi model chính lỗi tạm thời. Tên alias do SDK liệt kê là hợp lệ. */
+export const FALLBACK_MODELS = ["gemini-flash-lite-latest"] as const;
+
+/** Thứ tự thử model: model chính trước, rồi các model dự phòng, không trùng. */
+export function modelCandidates(primary: string = CHAT_MODEL): string[] {
+  return [...new Set([primary, ...FALLBACK_MODELS])];
+}
+
+/** Lỗi nào thì đáng thử model khác: model không có, hết quota, máy chủ lỗi hoặc quá giờ. Lỗi key thì không. */
+export function shouldTryNextModel(err: unknown): boolean {
+  const e = err as { status?: number; message?: string } | null;
+  const status = typeof e?.status === "number" ? e.status : null;
+  const text = (e?.message ?? "").toLowerCase();
+  if (text.includes("timeout") || text.includes("timed out") || text.includes("aborted")) return true;
+  return status === 404 || status === 429 || (status !== null && status >= 500);
+}
+
 export interface TextClient {
   reply(input: { system: string; messages: ChatMessage[] }): Promise<string>;
 }
@@ -17,12 +34,24 @@ export function createTextClient(apiKey: string): TextClient {
   const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: GEMINI_TIMEOUT_MS } });
   return {
     async reply({ system, messages }) {
-      const res = await ai.models.generateContent({
-        model: CHAT_MODEL,
-        contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] })),
-        config: { systemInstruction: system, temperature: 0.6, maxOutputTokens: 700 },
-      });
-      return res.text ?? "";
+      const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] }));
+      let lastErr: unknown = null;
+      for (const model of modelCandidates()) {
+        try {
+          const res = await ai.models.generateContent({
+            model,
+            contents,
+            config: { systemInstruction: system, temperature: 0.6, maxOutputTokens: 700 },
+          });
+          return res.text ?? "";
+        } catch (err) {
+          lastErr = err;
+          // Lỗi key hoặc lỗi không liên quan model thì dừng ngay, thử model khác cũng vô ích
+          if (!shouldTryNextModel(err)) throw err;
+          console.error("gemini-model-failed", model, (err as { status?: number })?.status ?? "network");
+        }
+      }
+      throw lastErr;
     },
   };
 }
