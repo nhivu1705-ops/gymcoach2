@@ -37,6 +37,7 @@ import { CalendarCard } from "./CalendarCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
+import { ReminderCard } from "./ReminderCard";
 
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 const EMPTY: SessionRecord[] = [];
@@ -79,6 +80,7 @@ export function ProgressApp() {
       <div className="flex flex-col gap-5 p-5 md:p-8">
         <AccountCard />
         <BackupPanel />
+        <ReminderCard sessions={history} />
         <MistakesPanel />
         <RecordsCard sessions={history} />
         <GoalsCard sessions={history} />
