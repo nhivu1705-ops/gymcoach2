@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { EXERCISES, isExerciseEnabled } from "@/lib/pose/exercises";
 import { EXERCISES as LIBRARY } from "@/data/exercises";
@@ -187,6 +188,10 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises
           </button>
         </Card>
       </section>
+
+      <Link href="/in-ke-hoach" className="w-fit text-sm font-bold text-accent hover:underline">
+        In kế hoạch tuần (PDF)
+      </Link>
 
       <div className="flex flex-col gap-2">
         <div
