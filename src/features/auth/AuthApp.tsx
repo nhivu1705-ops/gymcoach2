@@ -95,8 +95,8 @@ export function AuthApp() {
     setNotice(null);
     try {
       const r = await fetch("/api/auth/resend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: target }) });
-      const d = (await r.json()) as { message?: string };
-      setNotice(d.message ?? "Đã gửi yêu cầu.");
+      const d = (await r.json()) as { message?: string; mailError?: string };
+      setNotice(d.mailError ? `Chưa gửi được thư: ${d.mailError}` : d.message ?? "Đã gửi yêu cầu.");
     } catch {
       setNotice("Không gửi được yêu cầu. Thử lại sau.");
     } finally {
