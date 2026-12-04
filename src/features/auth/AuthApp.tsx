@@ -179,8 +179,8 @@ export function AuthApp() {
               </label>
             )}
             <label className="flex flex-col gap-2 text-sm font-semibold">
-              Email Gmail
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="ten@gmail.com" required className={FIELD} />
+              Email
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="ten@email.com" required className={FIELD} />
             </label>
             <label className="flex flex-col gap-2 text-sm font-semibold">
               <span className="flex items-center justify-between">
