@@ -3,6 +3,7 @@ import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
 import { SyncBridge } from "@/features/auth/SyncBridge";
+import { LocaleProvider } from "@/features/i18n/LocaleProvider";
 import "./globals.css";
 
 // Plus Jakarta Sans có đủ dấu tiếng Việt và nét dày, hợp tiêu đề kiểu thể thao
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <AppShell>{children}</AppShell>
+        <LocaleProvider>
+          <AppShell>{children}</AppShell>
+        </LocaleProvider>
         <PwaRegister />
         <SyncBridge />
       </body>

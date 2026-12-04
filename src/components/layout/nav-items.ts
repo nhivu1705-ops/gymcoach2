@@ -1,32 +1,35 @@
+import type { MessageKey } from "@/lib/i18n/i18n";
+
 export type NavIconName = "home" | "coach" | "library" | "nutrition" | "progress" | "chat" | "users" | "rules";
 
 export type NavItem = {
   href: string;
-  label: string;
-  /** Chữ ngắn cho bottom nav trên điện thoại. */
-  short: string;
+  /** Khoá chữ đầy đủ, dịch qua useLocale().t */
+  label: MessageKey;
+  /** Khoá chữ ngắn cho bottom nav trên điện thoại. */
+  short: MessageKey;
   icon: NavIconName;
   /** Hiện trên thanh dưới điện thoại. Các mục còn lại chỉ có trên sidebar. */
   mobile: boolean;
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Tổng quan", short: "Tổng quan", icon: "home", mobile: true },
-  { href: "/coach", label: "AI Tập Luyện", short: "Tập", icon: "coach", mobile: true },
-  { href: "/library", label: "Thư Viện", short: "Thư viện", icon: "library", mobile: true },
-  { href: "/nutrition", label: "Thực Đơn", short: "Thực đơn", icon: "nutrition", mobile: true },
-  { href: "/progress", label: "Tiến Độ", short: "Tiến độ", icon: "progress", mobile: true },
-  { href: "/chat", label: "Chat với PT", short: "Chat", icon: "chat", mobile: false },
-  { href: "/community", label: "Hỏi đáp", short: "Hỏi đáp", icon: "users", mobile: false },
+  { href: "/", label: "nav.home", short: "nav.short.home", icon: "home", mobile: true },
+  { href: "/coach", label: "nav.coach", short: "nav.short.coach", icon: "coach", mobile: true },
+  { href: "/library", label: "nav.library", short: "nav.short.library", icon: "library", mobile: true },
+  { href: "/nutrition", label: "nav.nutrition", short: "nav.short.nutrition", icon: "nutrition", mobile: true },
+  { href: "/progress", label: "nav.progress", short: "nav.short.progress", icon: "progress", mobile: true },
+  { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false },
+  { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false },
 ];
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */
 export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
-  { href: "/admin", label: "Tổng quan", short: "Tổng quan", icon: "home", mobile: true },
-  { href: "/admin/users", label: "Người dùng", short: "Người dùng", icon: "users", mobile: true },
-  { href: "/admin/usage", label: "Dùng AI", short: "Dùng AI", icon: "progress", mobile: true },
-  { href: "/admin/rules", label: "Quy tắc trả lời", short: "Quy tắc", icon: "rules", mobile: true },
-  { href: "/admin/questions", label: "Câu hỏi hay gặp", short: "Câu hỏi", icon: "chat", mobile: false },
-  { href: "/admin/exercises", label: "Bài tập AI", short: "Bài tập", icon: "coach", mobile: true },
-  { href: "/admin/settings", label: "Cài đặt", short: "Cài đặt", icon: "rules", mobile: false },
+  { href: "/admin", label: "nav.home", short: "nav.short.home", icon: "home", mobile: true },
+  { href: "/admin/users", label: "admin.nav.users", short: "admin.short.users", icon: "users", mobile: true },
+  { href: "/admin/usage", label: "admin.nav.usage", short: "admin.short.usage", icon: "progress", mobile: true },
+  { href: "/admin/rules", label: "admin.nav.rules", short: "admin.short.rules", icon: "rules", mobile: true },
+  { href: "/admin/questions", label: "admin.nav.questions", short: "admin.nav.questions", icon: "chat", mobile: false },
+  { href: "/admin/exercises", label: "admin.nav.exercises", short: "admin.short.exercises", icon: "coach", mobile: true },
+  { href: "/admin/settings", label: "admin.nav.settings", short: "admin.nav.settings", icon: "rules", mobile: false },
 ];

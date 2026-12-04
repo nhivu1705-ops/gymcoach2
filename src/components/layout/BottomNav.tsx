@@ -5,18 +5,20 @@ import { usePathname } from "next/navigation";
 import { ADMIN_NAV_ITEMS, NAV_ITEMS } from "./nav-items";
 import { useMe } from "@/features/auth/useMe";
 import { NavIcon } from "./NavIcon";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 // Thanh điều hướng nổi kiểu "glass dock" trên điện thoại, ẩn từ md trở lên.
 // Đáy cách mép màn hình và tránh vùng an toàn của iPhone.
 export function BottomNav() {
   const pathname = usePathname();
   const me = useMe();
+  const { t } = useLocale();
   if (pathname === "/auth") return null;
   const items = me.state === "admin" ? ADMIN_NAV_ITEMS : NAV_ITEMS;
   const mobileItems = items.filter((item) => item.mobile);
   return (
     <nav
-      aria-label="Điều hướng chính"
+      aria-label={t("nav.aria.main")}
       className="fixed inset-x-3 z-50 rounded-3xl border border-white/10 bg-zinc-900/70 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl md:hidden"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
     >
@@ -33,7 +35,7 @@ export function BottomNav() {
                 }`}
               >
                 <NavIcon name={item.icon} className={`h-6 w-6 ${active ? "drop-shadow-[0_0_6px_rgba(198,255,0,0.6)]" : ""}`} />
-                {item.short}
+                {t(item.short)}
               </Link>
             </li>
           );

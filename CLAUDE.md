@@ -72,7 +72,7 @@ scripts/                  # sync-mediapipe.mjs: chạy sau npm install
 8. **Giao diện.** Dark mode là mặc định. Màu lấy từ token trong `globals.css`
    (nền tối, nhấn màu lime). Không hard-code màu trong component. Phải dùng được
    trên điện thoại: bottom nav dưới `md`, sidebar từ `md` trở lên.
-9. **Ngôn ngữ.** Chữ hiển thị cho người dùng là tiếng Việt. Tên biến, hàm, comment
+9. **Ngôn ngữ.** Chữ hiển thị cho người dùng có hai ngôn ngữ, Việt (mặc định) và Anh, đặt trong `src/lib/i18n/messages.ts` (khoá `VI` và `EN`, EN được kiểm tra đủ khoá). Trong component dùng `useLocale().t("khoa")`, không viết chữ cứng. Chữ do server hoặc `lib/` sinh ra cần khoá riêng hoặc ghi rõ là còn tiếng Việt. Tên biến, hàm, comment
    là tiếng Anh hoặc tiếng Việt không dấu nhất quán trong một file. Comment giải
    thích lý do, không mô tả lại code.
 10. **Thay đổi nhỏ, kiểm chứng được.** Mỗi thay đổi logic đi kèm test. Trước khi

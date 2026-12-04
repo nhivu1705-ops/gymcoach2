@@ -7,6 +7,7 @@ import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { LandingPage } from "./LandingPage";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { useMe } from "@/features/auth/useMe";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { SYNC_DONE } from "@/features/auth/SyncBridge";
 import { isOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
 
@@ -18,6 +19,7 @@ const SYNC_WAIT_MS = 5000;
 export function HomeGate() {
   const router = useRouter();
   const me = useMe();
+  const { t } = useLocale();
   const [onboarding] = useStoredValue<Onboarding | null>(ONBOARDING_KEY, isOnboardingOrNull, null);
   const [synced, setSynced] = useState(false);
 
@@ -37,10 +39,10 @@ export function HomeGate() {
     if (me.state === "user" && synced && onboarding === null) router.replace("/onboarding");
   }, [me.state, synced, onboarding, router]);
 
-  if (me.state === "loading") return <LoadingPanel label="Đang mở…" />;
+  if (me.state === "loading") return <LoadingPanel label={t("home.opening")} />;
   if (me.state === "guest") return <LandingPage />;
   if (me.state === "admin") return null;
-  if (!synced) return <LoadingPanel label="Đang đồng bộ dữ liệu…" />;
+  if (!synced) return <LoadingPanel label={t("home.syncing")} />;
   if (onboarding === null) return null;
   return <DashboardApp onboarding={onboarding} />;
 }

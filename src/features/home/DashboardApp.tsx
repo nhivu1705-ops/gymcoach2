@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MuscleHeatmap } from "@/features/progress/MuscleHeatmap";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -20,12 +21,13 @@ const EMPTY: SessionRecord[] = [];
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 
 export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
+  const { t } = useLocale();
   // Lịch hôm nay lấy từ cùng nguồn với /coach và Chat, nên ba nơi luôn hiện cùng một buổi
   const { todayKey, plan, goal, injuries } = useTodayPlan();
   const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY);
 
   if (todayKey === null || plan === null) {
-    return <PageHeader eyebrow="Tổng quan" title="Chào bạn" description="Đang tải số liệu…" />;
+    return <PageHeader eyebrow={t("dash.eyebrow")} title={t("dash.hello")} description={t("dash.loading")} />;
   }
 
   const [y, m, d] = todayKey.split("-").map(Number);
@@ -36,12 +38,12 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
   return (
     <>
       <PageHeader
-        eyebrow={`Hôm nay · ${plan.focusLabel}`}
-        title="Tổng quan"
-        description={`${onboarding.name ? `Chào ${onboarding.name}. ` : ""}Mục tiêu: ${GOALS[goal].label}. Mục tiêu tuần là ${onboarding.daysPerWeek} buổi.`}
+        eyebrow={t("dash.eyebrowToday", { focus: plan.focusLabel })}
+        title={t("dash.title")}
+        description={`${onboarding.name ? t("dash.greet", { name: onboarding.name }) : ""}${t("dash.goalLine", { goal: GOALS[goal].label, days: onboarding.daysPerWeek })}`}
         action={
           <Link href="/coach" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
-            Bắt đầu buổi tập
+            {t("dash.startWorkout")}
           </Link>
         }
       />
@@ -60,16 +62,16 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
           </div>
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-2">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Gợi ý hôm nay</div>
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("dash.tip.title")}</div>
               <p className="text-sm text-text">{deloadAdvice(history).recommend ? deloadAdvice(history).reason : dashboardTip(stats, injuries.length)}</p>
               <Link href="/onboarding" className="w-fit text-sm font-semibold text-accent hover:underline">
-                Đổi mục tiêu và lịch tập →
+                {t("dash.tip.change")}
               </Link>
             </Card>
             <Link href="/chat" className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent p-5 transition-colors hover:border-accent/40">
               <div>
-                <div className="font-black">Hỏi PT AI</div>
-                <p className="text-sm text-muted">Mệt quá, đau chỗ nào, hay muốn đổi bài? Hỏi trực tiếp.</p>
+                <div className="font-black">{t("dash.ai.title")}</div>
+                <p className="text-sm text-muted">{t("dash.ai.text")}</p>
               </div>
               <span className="text-accent transition-transform group-hover:translate-x-1" aria-hidden>→</span>
             </Link>
@@ -81,12 +83,18 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
 }
 
 function StatRow({ stats }: { stats: DashboardStats }) {
+  const { t } = useLocale();
   // Mỗi số liệu một gradient riêng, giống dashboard tài chính: số lớn, nhãn nhỏ, một dòng ghi chú
   const items: { label: string; value: string; note: string; tone: "lime" | "violet" | "blue" | "rose" }[] = [
-    { label: "Buổi tuần này", value: `${stats.weekSessions}/${stats.target}`, note: "mục tiêu tuần", tone: "lime" },
-    { label: "Phút tập tuần này", value: `${stats.weekMinutes}`, note: "phút đã tập", tone: "violet" },
-    { label: "Chuỗi ngày", value: `${stats.streak}`, note: "ngày liên tiếp", tone: "blue" },
-    { label: "Hôm nay", value: stats.trainedToday ? "Đã tập" : "Chưa tập", note: stats.trainedToday ? "giữ nhịp tốt" : "chọn một buổi nhẹ", tone: "rose" },
+    { label: t("dash.stat.week"), value: `${stats.weekSessions}/${stats.target}`, note: t("dash.stat.weekNote"), tone: "lime" },
+    { label: t("dash.stat.minutes"), value: `${stats.weekMinutes}`, note: t("dash.stat.minutesNote"), tone: "violet" },
+    { label: t("dash.stat.streak"), value: `${stats.streak}`, note: t("dash.stat.streakNote"), tone: "blue" },
+    {
+      label: t("dash.stat.today"),
+      value: stats.trainedToday ? t("dash.stat.trained") : t("dash.stat.notTrained"),
+      note: stats.trainedToday ? t("dash.stat.trainedNote") : t("dash.stat.notTrainedNote"),
+      tone: "rose",
+    },
   ];
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -102,17 +110,18 @@ function StatRow({ stats }: { stats: DashboardStats }) {
 }
 
 function ActivityCard({ stats }: { stats: DashboardStats }) {
+  const { t } = useLocale();
   const max = Math.max(1, ...stats.activity.map((a) => a.sessions));
   return (
     <Card className="flex flex-col gap-4">
-      <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Hoạt động tuần này</div>
-      <div className="flex h-40 items-end gap-2" role="img" aria-label="Số buổi tập mỗi ngày trong tuần">
+      <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("dash.activity.title")}</div>
+      <div className="flex h-40 items-end gap-2" role="img" aria-label={t("dash.activity.aria")}>
         {stats.activity.map((a) => (
           <div key={a.key} className="flex flex-1 flex-col items-center gap-2">
             <div
               className={`w-full rounded-t-lg ${a.sessions > 0 ? "bg-[image:var(--gradient-lime)] glow-lime" : "bg-surface-2"}`}
               style={{ height: a.sessions > 0 ? Math.max(24, Math.round((a.sessions / max) * 120)) : 8 }}
-              title={`${a.sessions} buổi`}
+              title={t("dash.activity.count", { n: a.sessions })}
             />
             <span className="text-xs text-muted">{a.label}</span>
           </div>
@@ -123,12 +132,13 @@ function ActivityCard({ stats }: { stats: DashboardStats }) {
 }
 
 function TodayCard({ plan }: { plan: DailyPlan }) {
+  const { t } = useLocale();
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Trọng tâm hôm nay</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("dash.today.title")}</div>
         <div className="mt-1 text-xl font-black">{plan.focusLabel}</div>
-        <div className="text-sm text-muted">≈ {plan.totalMinutes} phút · {plan.items.length} bài</div>
+        <div className="text-sm text-muted">{t("dash.today.line", { minutes: plan.totalMinutes, n: plan.items.length })}</div>
         {plan.reason && <p className="mt-2 text-sm text-muted">{plan.reason}</p>}
       </div>
       {plan.notes.length > 0 && (
@@ -140,12 +150,18 @@ function TodayCard({ plan }: { plan: DailyPlan }) {
         {plan.items.map((it) => (
           <li key={it.exercise} className="flex justify-between gap-2">
             <span>{EXERCISES[it.exercise].name}</span>
-            <span className="text-muted">{it.setsEach}×{it.targetReps} {EXERCISES[it.exercise].mode === "hold" ? "giây" : "rep"}</span>
+            <span className="text-muted">
+              {t("dash.today.sets", {
+                sets: it.setsEach,
+                reps: it.targetReps,
+                unit: EXERCISES[it.exercise].mode === "hold" ? t("dash.unit.sec") : t("dash.unit.rep"),
+              })}
+            </span>
           </li>
         ))}
       </ul>
       <Link href="/coach" className="rounded-xl border border-accent px-4 py-2.5 text-center text-sm font-bold text-accent transition-colors hover:bg-accent/10">
-        Vào buổi tập
+        {t("dash.today.go")}
       </Link>
     </Card>
   );
