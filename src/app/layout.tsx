@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
+import { SyncBridge } from "@/features/auth/SyncBridge";
 import "./globals.css";
 
 // Plus Jakarta Sans có đủ dấu tiếng Việt và nét dày, hợp tiêu đề kiểu thể thao
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <AppShell>{children}</AppShell>
         <PwaRegister />
+        <SyncBridge />
       </body>
     </html>
   );

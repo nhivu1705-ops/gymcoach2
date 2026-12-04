@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import {
   DAYS_RANGE,
@@ -37,6 +37,16 @@ export function OnboardingWizard() {
   const [error, setError] = useState<string | null>(null);
 
   const canContinue = step !== 0 || data.name.trim().length > 0;
+
+  // Tên đã đăng ký thì điền sẵn, người dùng vẫn sửa được
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { name?: string } | null) => {
+        if (d?.name) setData((cur) => (cur.name ? cur : { ...cur, name: d.name ?? "" }));
+      })
+      .catch(() => {});
+  }, []);
 
   const finish = () => {
     if (!saveOnboarding(data)) {

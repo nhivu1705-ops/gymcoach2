@@ -1,30 +1,43 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useMe } from "@/features/auth/useMe";
+import { SESSION_CHANGED } from "@/features/auth/SyncBridge";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import type { DayStat } from "@/lib/admin/stats";
 
 interface TopItem { text: string; count: number }
-type Tab = "rules" | "questions" | "usage";
+type Tab = "users" | "rules" | "questions" | "usage";
 
 export function AdminApp() {
-  const [authed, setAuthed] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<Tab>("rules");
+  const me = useMe();
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("users");
 
-  useEffect(() => {
-    fetch("/api/admin/rules", { cache: "no-store" })
-      .then((r) => setAuthed(r.ok))
-      .catch(() => setAuthed(false));
-  }, []);
-
-  if (authed === null) return <PageHeader eyebrow="Admin" title="Đang kiểm tra…" />;
-  if (!authed) return <Login onOk={() => setAuthed(true)} />;
+  if (me.state === "loading") return <PageHeader eyebrow="Admin" title="Đang kiểm tra…" />;
+  if (me.state !== "admin") {
+    return (
+      <>
+        <PageHeader eyebrow="Admin" title="Chỉ dành cho quản trị viên" />
+        <div className="p-5 md:p-8">
+          <Card className="flex flex-col gap-3">
+            <p className="text-sm text-muted">Đăng nhập bằng tài khoản quản trị để vào khu này.</p>
+            <Link href="/auth" className="w-fit rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink">Đăng nhập</Link>
+          </Card>
+        </div>
+      </>
+    );
+  }
 
   const logout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
-    setAuthed(false);
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.dispatchEvent(new Event(SESSION_CHANGED));
+    router.push("/auth");
+    router.refresh();
   };
 
   return (
@@ -32,16 +45,16 @@ export function AdminApp() {
       <PageHeader
         eyebrow="Admin"
         title="Quản trị GymCoach"
-        description="Sửa câu trả lời tự động của chat PT và xem nhu cầu người dùng."
+        description={`Đang đăng nhập: ${me.email}`}
         action={
-          <button type="button" onClick={logout} className="rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
+          <button type="button" onClick={logout} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
             Đăng xuất
           </button>
         }
       />
       <div className="flex flex-col gap-5 p-5 md:p-8">
-        <div role="tablist" aria-label="Mục quản trị" className="flex gap-2">
-          {([["rules", "Quy tắc trả lời"], ["questions", "Câu hỏi hay gặp"], ["usage", "Nhu cầu & lỗi"]] as const).map(([id, label]) => (
+        <div role="tablist" aria-label="Mục quản trị" className="flex flex-wrap gap-2">
+          {([["users", "Người dùng"], ["rules", "Quy tắc trả lời"], ["questions", "Câu hỏi hay gặp"], ["usage", "Nhu cầu & lỗi"]] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"
@@ -54,6 +67,7 @@ export function AdminApp() {
             </button>
           ))}
         </div>
+        {tab === "users" && <UsersPanel />}
         {tab === "rules" && <RulesEditor />}
         {tab === "questions" && <QuestionsPanel />}
         {tab === "usage" && <UsagePanel />}
@@ -62,44 +76,48 @@ export function AdminApp() {
   );
 }
 
-function Login({ onOk }: { onOk: () => void }) {
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    const res = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
-    if (res.ok) onOk();
-    else setError(((await res.json()) as { error?: string }).error ?? "Không đăng nhập được.");
-  };
+interface UserRow {
+  email: string;
+  name: string;
+  createdAt: string;
+  summary: { goal: string | null; sessions: number; lastSession: string | null; latestWeightKg: number | null; injuries: string[]; mistakes: number; hasOnboarding: boolean };
+}
+
+function UsersPanel() {
+  const [users, setUsers] = useState<UserRow[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/admin/users", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { users?: UserRow[]; error?: string }) => {
+        if (d.error) setErr(d.error);
+        setUsers(d.users ?? []);
+      });
+  }, []);
+  if (users === null) return <Card>Đang tải…</Card>;
   return (
-    <>
-      <PageHeader eyebrow="Admin" title="Đăng nhập" />
-      <div className="p-5 md:p-8">
-        <Card className="mx-auto flex max-w-sm flex-col gap-4">
-          <form onSubmit={submit} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-2 text-sm">
-              <span className="text-muted">Mật khẩu admin</span>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-text outline-none focus:border-accent"
-              />
-            </label>
-            <button type="submit" disabled={password.length === 0} className="rounded-full bg-accent px-4 py-3 font-black text-accent-ink disabled:opacity-40">
-              Vào
-            </button>
-            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-          </form>
-        </Card>
-      </div>
-    </>
+    <Card className="flex flex-col gap-3">
+      <h2 className="font-black">Người dùng ({users.length})</h2>
+      <p className="text-xs text-muted">Chỉ hiện tóm tắt. Không hiện mật khẩu.</p>
+      {err && <p className="text-sm text-danger">{err}</p>}
+      {users.length === 0 && !err && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
+      <ul className="flex flex-col divide-y divide-white/[0.06]">
+        {users.map((u) => (
+          <li key={u.email} className="flex flex-col gap-1 py-3 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-bold">{u.name || "(chưa đặt tên)"}</span>
+              <span className="text-xs text-muted">{u.email}</span>
+            </div>
+            <div className="text-xs text-muted">
+              {u.summary.hasOnboarding ? "Đã làm bảng hỏi" : "Chưa làm bảng hỏi"} · {u.summary.sessions} buổi · lỗi đã chụp {u.summary.mistakes}
+              {u.summary.latestWeightKg !== null ? ` · ${u.summary.latestWeightKg} kg` : ""}
+              {u.summary.injuries.length ? ` · vùng đau: ${u.summary.injuries.join(", ")}` : ""}
+            </div>
+            <div className="text-[11px] text-muted">Tạo lúc {u.createdAt ? u.createdAt.slice(0, 10) : "—"}{u.summary.lastSession ? ` · buổi gần nhất ${u.summary.lastSession.slice(0, 10)}` : ""}</div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

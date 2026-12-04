@@ -27,6 +27,7 @@ import { MuscleHeatmap } from "./MuscleHeatmap";
 import { ChallengesPanel } from "./ChallengesPanel";
 import { ShareCardPanel } from "./ShareCardPanel";
 import { MistakesPanel } from "./MistakesPanel";
+import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
 
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
@@ -68,6 +69,7 @@ export function ProgressApp() {
     <>
       <PageHeader eyebrow="Tiến độ" title="Lịch sử & Streak" description="Các buổi đã hoàn thành, chuỗi ngày tập và tỷ lệ form chuẩn." />
       <div className="flex flex-col gap-5 p-5 md:p-8">
+        <AccountCard />
         <BackupPanel />
         <MistakesPanel />
         <MuscleHeatmap sessions={history} todayKey={todayKey} />
