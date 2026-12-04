@@ -1,16 +1,17 @@
 import { buildFigure, CANVAS, type Joint } from "@/lib/library/figure";
 import { FIGURES } from "@/data/figures";
 
-// Các đoạn xương nối giữa hai khớp
-const BONES: ReadonlyArray<readonly [Joint, Joint]> = [
-  ["head", "neck"],
-  ["neck", "hip"],
-  ["neck", "elbow"],
-  ["elbow", "hand"],
-  ["hip", "knee"],
-  ["knee", "foot"],
+// Các đoạn cơ thể nối giữa hai khớp, kèm độ dày (đơn vị khung 200×200) để trông như người thay vì que xương.
+// Độ dày gần đúng: thân lớn nhất, đùi dày hơn cẳng chân, tay mảnh hơn chân.
+const BONES: ReadonlyArray<readonly [Joint, Joint, number]> = [
+  ["neck", "hip", 17],
+  ["neck", "elbow", 8],
+  ["elbow", "hand", 6],
+  ["hip", "knee", 12],
+  ["knee", "foot", 8],
 ];
-const JOINTS: Joint[] = ["head", "neck", "elbow", "hand", "hip", "knee", "foot"];
+const HEAD_RADIUS = 9;
+const BODY = "rgba(255,255,255,0.9)";
 const DUR = "2.4s";
 const LIME = "#c6ff00";
 
@@ -46,29 +47,27 @@ export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId:
           <rect width={CANVAS.width} height={CANVAS.height} fill="url(#pose-grid)" />
           <rect width={CANVAS.width} height={CANVAS.height} fill="url(#pose-glow)" />
           <line x1="10" y1={CANVAS.ground} x2={CANVAS.width - 10} y2={CANVAS.ground} stroke={LIME} strokeOpacity="0.35" strokeWidth="2" />
-          {BONES.map(([a, b]) => (
-            <line key={`${a}-${b}`} x1={up[a].x} y1={up[a].y} x2={up[b].x} y2={up[b].y} stroke="rgba(255,255,255,0.85)" strokeWidth="5" strokeLinecap="round">
+          {BONES.map(([a, b, width]) => (
+            <line key={`${a}-${b}`} x1={up[a].x} y1={up[a].y} x2={up[b].x} y2={up[b].y} stroke={BODY} strokeWidth={width} strokeLinecap="round">
               {anim("x1", up[a].x, down[a].x)}
               {anim("y1", up[a].y, down[a].y)}
               {anim("x2", up[b].x, down[b].x)}
               {anim("y2", up[b].y, down[b].y)}
             </line>
           ))}
-          {JOINTS.map((j) => (
-            <g key={j}>
-              <circle cx={up[j].x} cy={up[j].y} r="7" fill={LIME} opacity="0.9">
-                {anim("cx", up[j].x, down[j].x)}
-                {anim("cy", up[j].y, down[j].y)}
-              </circle>
-              <circle cx={up[j].x} cy={up[j].y} r="2.6" fill="#ffffff">
-                {anim("cx", up[j].x, down[j].x)}
-                {anim("cy", up[j].y, down[j].y)}
-              </circle>
-            </g>
+          <circle cx={up.head.x} cy={up.head.y} r={HEAD_RADIUS} fill={BODY}>
+            {anim("cx", up.head.x, down.head.x)}
+            {anim("cy", up.head.y, down.head.y)}
+          </circle>
+          {(["hand", "foot"] as const).map((j) => (
+            <circle key={j} cx={up[j].x} cy={up[j].y} r="4.5" fill={BODY}>
+              {anim("cx", up[j].x, down[j].x)}
+              {anim("cy", up[j].y, down[j].y)}
+            </circle>
           ))}
         </svg>
       </div>
-      {!compact && <figcaption className="text-xs text-muted">Minh họa: lặp lại hai pha, chỉ mang tính tham khảo tư thế.</figcaption>}
+      {!compact && <figcaption className="text-xs text-muted">Minh họa tự động từ thông số tư thế: hai pha lặp lại, chỉ mang tính tham khảo.</figcaption>}
     </figure>
   );
 }
