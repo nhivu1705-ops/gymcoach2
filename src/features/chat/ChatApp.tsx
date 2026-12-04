@@ -21,6 +21,7 @@ import { CHAT_HISTORY_KEY, isChatMessageList } from "@/lib/coach-chat/history";
 import { useStoredValue } from "@/hooks/useStoredValue";
 
 const GOAL_KEY = "gymcoach.goal.v1";
+const CLIENT_TIMEOUT_MS = 30_000;
 const isGoal = (v: unknown): v is Goal => typeof v === "string" && v in GOALS;
 const CHIPS = [
   "Hôm nay tôi chỉ có 10 phút và hơi mệt",
@@ -115,11 +116,20 @@ export function ChatApp() {
     const sendHistory = base.slice(-12);
     while (sendHistory.length > 1 && sendHistory[0].role === "assistant") sendHistory.shift();
     try {
-      const res = await fetch("/api/coach-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: sendHistory, context: collectContext(history) }),
-      });
+      // Chờ tối đa 30 giây, sau đó báo lỗi và cho bấm "Thử lại" thay vì kẹt ở "Đang trả lời…"
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetch("/api/coach-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: sendHistory, context: collectContext(history) }),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
       const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) {
         setError(data.error ?? "Không nhận được trả lời.");
@@ -127,8 +137,8 @@ export function ChatApp() {
       } else {
         setMessages([...base, { role: "assistant", text: data.reply! }]);
       }
-    } catch {
-      setError("Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.");
+    } catch (err) {
+      setError(err instanceof DOMException && err.name === "AbortError" ? "AI trả lời quá lâu. Bấm Thử lại." : "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.");
       setRetryText(text);
     } finally {
       setBusy(false);

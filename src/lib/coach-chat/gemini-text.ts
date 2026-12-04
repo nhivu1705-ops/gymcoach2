@@ -6,12 +6,15 @@ import type { ChatMessage } from "./context";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 export const CHAT_MODEL = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 
+/** Hết thời gian chờ để người dùng không phải nhìn "Đang trả lời…" vô hạn. Đơn vị mili giây. */
+export const GEMINI_TIMEOUT_MS = 25_000;
+
 export interface TextClient {
   reply(input: { system: string; messages: ChatMessage[] }): Promise<string>;
 }
 
 export function createTextClient(apiKey: string): TextClient {
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: GEMINI_TIMEOUT_MS } });
   return {
     async reply({ system, messages }) {
       const res = await ai.models.generateContent({
@@ -31,6 +34,7 @@ export function geminiErrorMessage(err: unknown): { message: string; status: num
   const text = (e?.message ?? "").toLowerCase();
   if (status === 400 && text.includes("api key")) return { message: "Khoá GEMINI_API_KEY không hợp lệ. Tạo khoá mới ở Google AI Studio rồi cập nhật trên Vercel.", status };
   if (status === 401 || status === 403) return { message: "Google từ chối khoá GEMINI_API_KEY (sai, hết hạn, hoặc chưa bật Gemini API cho khoá này).", status };
+  if (text.includes("timeout") || text.includes("timed out") || text.includes("aborted")) return { message: "AI trả lời quá lâu. Thử lại sau ít phút.", status };
   if (status === 404) return { message: `Model ${CHAT_MODEL} không còn khả dụng. Đặt GEMINI_MODEL trên Vercel thành tên model mới rồi Redeploy.`, status };
   if (status === 429) return { message: "Đã hết lượt dùng Gemini miễn phí trong ngày hoặc đang quá tải. Thử lại sau.", status };
   if (status !== null && status >= 500) return { message: "Máy chủ Gemini đang lỗi tạm thời. Thử lại sau ít phút.", status };
