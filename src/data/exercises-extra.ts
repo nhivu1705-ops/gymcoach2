@@ -55,6 +55,12 @@ export const EXTRA_EXERCISES: Exercise[] = [
     steps: ["Quỳ một gối, gối kia đặt trước thành tư thế bước dài.", "Đẩy hông nhẹ về trước, giữ lưng thẳng.", "Giữ 30 giây mỗi bên."],
     mistakes: ["Ưỡn lưng quá mức.", "Gối quỳ đặt trực tiếp lên sàn cứng, gây đau."] },
 
+  { ...base, id: "chair-squat", nameVi: "Squat ghế", nameEn: "Chair Squat", group: "legs", primary: ["Đùi trước", "Mông"], secondary: ["Đùi sau", "Thân dưới"], difficulty: "basic",
+    aiSupported: true, cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ cả người từ vai đến cổ chân và ghế phía sau.",
+    summary: "Squat ngồi xuống đến khi chạm ghế, giúp học độ sâu và giữ lưng thẳng.",
+    steps: ["Đứng trước ghế, chân rộng bằng vai, mũi chân hơi mở.", "Đẩy hông ra sau và ngồi xuống đến khi chạm nhẹ ghế.", "Đứng lên bằng gót chân, giữ lưng thẳng."],
+    mistakes: ["Lưng đổ về trước khi ngồi.", "Gối chụm vào trong khi đứng lên."] },
+
   // Bài gym có dụng cụ
   { ...base, id: "bench-press", nameVi: "Đẩy ngực tạ đòn", nameEn: "Barbell Bench Press", group: "chest_back", primary: ["Ngực"], secondary: ["Cơ tam đầu", "Vai trước"], difficulty: "intermediate", equipment: ["Tạ đòn", "Ghế băng"],
     summary: "Bài nền tảng để tăng sức và cơ ngực.",
@@ -93,6 +99,7 @@ export const EXTRA_EXERCISES: Exercise[] = [
     steps: ["Đứng thẳng, hai tay cầm tạ đơn, lòng bàn tay hướng vào người.", "Cuốn tạ lên ngang vai, khuỷu sát người.", "Hạ tạ xuống chậm, giữ tay thẳng ở đáy."],
     mistakes: ["Đung người để nâng tạ.", "Khuỷu di chuyển ra trước."] },
   { ...base, id: "tricep-dip", nameVi: "Chống tay sau ghế", nameEn: "Bench Dip", group: "arms", primary: ["Cơ tam đầu"], secondary: ["Vai trước", "Ngực"], difficulty: "basic",
+    aiSupported: true, cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ tay, vai và ghế.",
     summary: "Tăng sức cơ tam đầu chỉ với ghế và trọng lượng cơ thể.",
     steps: ["Ngồi mép ghế, hai tay chống cạnh ghế, mông rời ghế.", "Trượt người xuống, khuỷu gập khoảng 90°.", "Đẩy người lên bằng tay về vị trí ban đầu."],
     mistakes: ["Khuỷu xoè ra hai bên.", "Vai nhún lên sát tai."] },

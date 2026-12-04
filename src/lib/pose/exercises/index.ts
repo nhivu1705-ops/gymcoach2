@@ -16,6 +16,8 @@ import { SUMO_SQUAT } from "./sumo-squat";
 import { WALL_SIT } from "./wall-sit";
 import { LYING_LEG_RAISE } from "./lying-leg-raise";
 import { HIGH_KNEES } from "./high-knees";
+import { CHAIR_SQUAT } from "./chair-squat";
+import { TRICEP_DIP } from "./tricep-dip";
 
 
 export type { ExerciseConfig, FaultRule, Severity } from "./types";
@@ -43,6 +45,8 @@ export const BASE_EXERCISES = {
   "wall-sit": WALL_SIT,
   "lying-leg-raise": LYING_LEG_RAISE,
   "high-knees": HIGH_KNEES,
+  "chair-squat": CHAIR_SQUAT,
+  "tricep-dip": TRICEP_DIP,
 } satisfies Record<string, ExerciseConfig>;
 
 export type ExerciseId = keyof typeof BASE_EXERCISES;

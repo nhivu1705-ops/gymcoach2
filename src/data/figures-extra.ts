@@ -3,6 +3,7 @@ import type { FigureParams } from "@/lib/library/figure";
 // Minh họa cho các bài mở rộng (yoga, giãn cơ, gym có dụng cụ). Chỉ là tư thế gần đúng để người dùng hình dung,
 // không phải số đo thật. Cùng quy ước góc với figures.ts: 0 là thẳng đứng, đo theo chiều kim đồng hồ.
 export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParams }> = {
+  "chair-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 100, forearm: 90 }, down: { torso: 30, thigh: 110, shank: 205, upperArm: 100, forearm: 90 } },
   "cat-cow": { up: { torso: 85, thigh: 180, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 60, thigh: 180, shank: 270, upperArm: 180, forearm: 180 } },
   "child-pose": { up: { torso: 0, thigh: 180, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 70, thigh: 180, shank: 270, upperArm: 240, forearm: 270 } },
   "downward-dog": { up: { torso: 120, thigh: 185, shank: 200, upperArm: 165, forearm: 165 }, down: { torso: 140, thigh: 190, shank: 205, upperArm: 170, forearm: 170 } },

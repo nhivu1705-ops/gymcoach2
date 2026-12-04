@@ -20,7 +20,7 @@ describe("dữ liệu thư viện", () => {
       [
         "bicep-curl", "donkey-kick", "glute-bridge", "high-knees", "jumping-jack", "lateral-raise", "lunge",
         "lying-leg-raise", "overhead-press", "plank", "pushup", "romanian-deadlift", "side-leg-raise", "squat",
-        "sumo-squat", "wall-sit",
+        "sumo-squat", "wall-sit", "chair-squat", "tricep-dip",
       ].sort(),
     );
     for (const id of ai) expect(id in AI_EXERCISES).toBe(true);

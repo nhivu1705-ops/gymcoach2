@@ -16,6 +16,8 @@ export const REGIONS: readonly { id: RegionId; label: string }[] = [
 /** Vùng cơ mà mỗi bài AI tác động chính. Bài nào cũng có ít nhất một vùng. */
 export const EXERCISE_REGIONS: Record<ExerciseId, readonly RegionId[]> = {
   squat: ["legs", "hips"],
+  "chair-squat": ["legs", "hips"],
+  "tricep-dip": ["arms"],
   "sumo-squat": ["legs", "hips"],
   lunge: ["legs", "hips"],
   "wall-sit": ["legs"],
