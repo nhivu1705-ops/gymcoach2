@@ -29,4 +29,11 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "tricep-dip": { up: { torso: -20, thigh: 90, shank: 90, upperArm: 200, forearm: 200 }, down: { torso: -20, thigh: 90, shank: 90, upperArm: 160, forearm: 160 } },
   "cable-crunch": { up: { torso: -40, thigh: 60, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: -85, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
   "ab-wheel": { up: { torso: 80, thigh: 180, shank: 270, upperArm: 90, forearm: 90 }, down: { torso: 110, thigh: 180, shank: 270, upperArm: 100, forearm: 100 } },
+  "cable-crossover": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 150, forearm: 165 } },
+  "pull-up": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 345, forearm: 345 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 200, forearm: 150 } },
+  "barbell-row": { up: { torso: 60, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 60, thigh: 180, shank: 180, upperArm: 240, forearm: 270 } },
+  deadlift: { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 150, shank: 200, upperArm: 180, forearm: 180 } },
+  "triceps-pushdown": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 50 } },
+  "overhead-triceps-extension": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 5 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 200 } },
+  dips: { up: { torso: 0, thigh: 180, shank: 180, upperArm: 200, forearm: 200 }, down: { torso: 10, thigh: 180, shank: 180, upperArm: 160, forearm: 160 } },
 };
