@@ -7,6 +7,11 @@
   --color-surface-2: #27272a;
   /* Nền thẻ: sáng hơn nền trang một chút để tách lớp rõ hơn */
   --color-card: #141418;
+  /* Gradient cho thẻ số liệu nổi bật (kiểu dashboard tài chính) */
+  --gradient-lime: linear-gradient(135deg, #d4ff3a 0%, #7cf05a 100%);
+  --gradient-violet: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
+  --gradient-blue: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+  --gradient-rose: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
   --color-border: rgba(255, 255, 255, 0.1);
   --color-text: #fafafa;
   --color-muted: #a1a1aa;
@@ -60,6 +65,11 @@ body {
 
 .animate-flash {
   animation: flash 0.6s ease-out forwards;
+}
+
+/* Bóng phát sáng nhẹ cho thẻ và nút nổi bật */
+.glow-lime {
+  box-shadow: 0 0 36px -8px rgba(212, 255, 58, 0.45);
 }
 
 /* Lưới kỹ thuật mờ dùng làm nền khung minh họa */

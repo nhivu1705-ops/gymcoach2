@@ -89,18 +89,20 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
 }
 
 function StatRow({ stats }: { stats: DashboardStats }) {
-  const items = [
-    { label: "Buổi tuần này", value: `${stats.weekSessions}/${stats.target}` },
-    { label: "Phút tập tuần này", value: `${stats.weekMinutes}` },
-    { label: "Chuỗi ngày", value: `${stats.streak} ngày` },
-    { label: "Hôm nay", value: stats.trainedToday ? "Đã tập" : "Chưa tập" },
+  // Mỗi số liệu một gradient riêng, giống dashboard tài chính: số lớn, nhãn nhỏ, một dòng ghi chú
+  const items: { label: string; value: string; note: string; tone: "lime" | "violet" | "blue" | "rose" }[] = [
+    { label: "Buổi tuần này", value: `${stats.weekSessions}/${stats.target}`, note: "mục tiêu tuần", tone: "lime" },
+    { label: "Phút tập tuần này", value: `${stats.weekMinutes}`, note: "phút đã tập", tone: "violet" },
+    { label: "Chuỗi ngày", value: `${stats.streak}`, note: "ngày liên tiếp", tone: "blue" },
+    { label: "Hôm nay", value: stats.trainedToday ? "Đã tập" : "Chưa tập", note: stats.trainedToday ? "giữ nhịp tốt" : "chọn một buổi nhẹ", tone: "rose" },
   ];
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map((it) => (
-        <Card key={it.label} className="flex flex-col gap-1 p-4">
-          <span className="text-xs text-muted">{it.label}</span>
-          <span className="text-2xl font-black tracking-tight">{it.value}</span>
+        <Card key={it.label} tone={it.tone} className="flex flex-col gap-1 p-4 glow-lime">
+          <span className="text-xs font-semibold opacity-80">{it.label}</span>
+          <span className="text-3xl font-black tracking-tight">{it.value}</span>
+          <span className="text-[11px] opacity-75">{it.note}</span>
         </Card>
       ))}
     </div>
@@ -116,7 +118,7 @@ function ActivityCard({ stats }: { stats: DashboardStats }) {
         {stats.activity.map((a) => (
           <div key={a.key} className="flex flex-1 flex-col items-center gap-2">
             <div
-              className={`w-full rounded-t-lg ${a.sessions > 0 ? "bg-accent" : "bg-surface-2"}`}
+              className={`w-full rounded-t-lg ${a.sessions > 0 ? "bg-[image:var(--gradient-lime)] glow-lime" : "bg-surface-2"}`}
               style={{ height: a.sessions > 0 ? Math.max(24, Math.round((a.sessions / max) * 120)) : 8 }}
               title={`${a.sessions} buổi`}
             />
