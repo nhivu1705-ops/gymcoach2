@@ -1,17 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { loadHistory, localDateKey } from "@/lib/progress/history";
+import { localDateKey, type SessionRecord } from "@/lib/progress/history";
 import { loadInjuries } from "@/lib/session/injury";
 import { focusForDate } from "@/lib/session/week";
-import { loadOnboarding } from "@/lib/onboarding/onboarding";
-import { summarizeRecent, type ChatMessage } from "@/lib/coach-chat/context";
-import { matchAutoReply } from "@/lib/coach-chat/auto-reply";
+import { isOnboarding, loadOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
+import { summarizeRecent, type ChatMessage, type CoachContext } from "@/lib/coach-chat/context";
+import { matchAutoReply, type AutoRule } from "@/lib/coach-chat/auto-reply";
 import { CHAT_RULES } from "@/data/chat-rules";
-import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import { GOALS, type Goal } from "@/lib/session/plan";
 import { readJSON } from "@/lib/storage";
+import { correctionTips } from "@/lib/coach/corrections";
+import { deloadAdvice } from "@/lib/session/deload";
+import { goalProgress, loadGoals } from "@/lib/progress/goals";
+import { loadSoreness, SORENESS_LABEL } from "@/lib/recovery/soreness";
+import { REGIONS } from "@/lib/progress/heatmap";
+import { CHAT_HISTORY_KEY, isChatMessageList } from "@/lib/coach-chat/history";
+import { useStoredValue } from "@/hooks/useStoredValue";
 
 const GOAL_KEY = "gymcoach.goal.v1";
 const isGoal = (v: unknown): v is Goal => typeof v === "string" && v in GOALS;
@@ -21,12 +28,22 @@ const CHIPS = [
   "Hôm qua ăn dư 400 kcal, bù thế nào?",
   "Thay bài tập khi đau đầu gối",
 ];
-const GREETING: ChatMessage = { role: "assistant", text: "Chào bạn! Hôm nay bạn muốn tập gì? Tôi có thể đọc lịch sử tập và vùng cần chú ý của bạn để gợi ý." };
 
-// Ngữ cảnh lấy từ trình duyệt rồi tóm tắt, chỉ gửi những gì cần để trả lời.
-function collectContext() {
+function greeting(name: string): ChatMessage {
+  return {
+    role: "assistant",
+    text: `Chào ${name || "bạn"}! Hôm nay bạn muốn tập gì? Mình đọc được lịch sử, lỗi form hay gặp và mục tiêu của bạn để gợi ý.`,
+  };
+}
+
+// Ngữ cảnh lấy từ dữ liệu trên máy, tóm tắt trước khi gửi đi
+function collectContext(history: readonly SessionRecord[]): CoachContext {
   const onboarding = loadOnboarding();
   const today = localDateKey(new Date());
+  const goals = goalProgress(loadGoals(), history);
+  const todaySoreness = loadSoreness().find((e) => e.date === today) ?? null;
+  const regionLabel = (id: string) => REGIONS.find((r) => r.id === id)?.label ?? id;
+  const deload = deloadAdvice(history);
   return {
     goal: readJSON<Goal>(GOAL_KEY, isGoal, "base"),
     level: onboarding?.level ?? null,
@@ -34,14 +51,37 @@ function collectContext() {
     equipment: onboarding?.equipment ?? null,
     injuries: loadInjuries(),
     todayFocus: focusForDate(today).label,
-    recent: summarizeRecent(loadHistory()),
+    recent: summarizeRecent(history),
+    faults: correctionTips(history, 3).map((t) => `${t.exerciseName}: ${t.label}`),
+    deload: deload.recommend ? deload.reason : null,
+    goals: goals.map((g) => ({ exercise: g.exercise, target: g.target, done: g.done })),
+    soreness: todaySoreness && todaySoreness.level > 0
+      ? `${SORENESS_LABEL[todaySoreness.level]}${todaySoreness.regions.length ? `: ${todaySoreness.regions.map(regionLabel).join(", ")}` : ""}`
+      : null,
   };
 }
 
+const LINKS = [
+  { href: "/coach", label: "Vào buổi tập" },
+  { href: "/progress", label: "Xem tiến độ và lỗi" },
+  { href: "/onboarding", label: "Đổi mục tiêu" },
+];
+
 export function ChatApp() {
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
-  // Quy tắc từ máy chủ nếu admin đã lưu, không thì dùng bộ mặc định trong code
   const [rules, setRules] = useState<readonly AutoRule[]>(CHAT_RULES);
+  const [history] = useStoredValue<SessionRecord[]>("gymcoach.history.v1", (v): v is SessionRecord[] => Array.isArray(v), []);
+  // Hội thoại lưu trên máy; chưa có thì bắt đầu bằng lời chào
+  const [stored, setStored] = useStoredValue<ChatMessage[] | null>(CHAT_HISTORY_KEY, (v): v is ChatMessage[] | null => v === null || isChatMessageList(v), null);
+  // Tên đọc qua hook để máy chủ và trình duyệt dựng cùng một nội dung
+  const [onboarding] = useStoredValue<Onboarding | null>(ONBOARDING_KEY, (v): v is Onboarding | null => v === null || isOnboarding(v), null);
+  const messages: ChatMessage[] = stored && stored.length ? stored : [greeting(onboarding?.name ?? "")];
+  const setMessages = (next: ChatMessage[]) => setStored(next.slice(-40));
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryText, setRetryText] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     fetch("/api/rules")
       .then((r) => (r.ok ? r.json() : null))
@@ -50,54 +90,75 @@ export function ChatApp() {
       })
       .catch(() => {});
   }, []);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+
+  const scrollDown = () => setTimeout(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }), 50);
 
   const send = async (raw: string) => {
     const text = raw.trim();
     if (!text || busy) return;
+    setError(null);
+    setRetryText(null);
+    setInput("");
+    const base: ChatMessage[] = [...messages, { role: "user", text }];
+
     // Câu hỏi thường gặp được trả lời ngay, không gọi AI
     const auto = matchAutoReply(text, rules);
     if (auto) {
-      setMessages([...messages, { role: "user", text }, { role: "assistant", text: auto.answer, auto: true }]);
-      setInput("");
-      return;
+      setMessages([...base, { role: "assistant", text: auto.answer, auto: true }]);
+      return scrollDown();
     }
-    const next: ChatMessage[] = [...messages, { role: "user", text }];
-    // Gửi kèm tối đa 12 tin gần nhất, bỏ các tin của AI ở đầu vì hội thoại phải bắt đầu bằng tin của bạn
-    const history = next.slice(-12);
-    while (history.length > 1 && history[0].role === "assistant") history.shift();
-    setMessages(next);
-    setInput("");
+
+    setMessages(base);
     setBusy(true);
-    setError(null);
+    scrollDown();
+    // Gửi kèm tối đa 12 tin gần nhất, bỏ các tin của AI ở đầu vì hội thoại phải bắt đầu bằng tin của bạn
+    const sendHistory = base.slice(-12);
+    while (sendHistory.length > 1 && sendHistory[0].role === "assistant") sendHistory.shift();
     try {
       const res = await fetch("/api/coach-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history, context: collectContext() }),
+        body: JSON.stringify({ messages: sendHistory, context: collectContext(history) }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) {
         setError(data.error ?? "Không nhận được trả lời.");
+        setRetryText(text);
       } else {
-        setMessages((m) => [...m, { role: "assistant", text: data.reply! }]);
+        setMessages([...base, { role: "assistant", text: data.reply! }]);
       }
     } catch {
       setError("Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.");
+      setRetryText(text);
     } finally {
       setBusy(false);
-      setTimeout(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }), 50);
+      scrollDown();
     }
   };
 
+  const clear = () => {
+    const fresh = [greeting(onboarding?.name ?? "")];
+    setMessages(fresh);
+    setError(null);
+    setRetryText(null);
+  };
+
+  const last = messages[messages.length - 1];
+
   return (
     <>
-      <PageHeader eyebrow="Hỏi PT AI" title="Chat với PT" description="Hỏi về lịch tập, cách điều chỉnh khi mệt hoặc đau, và dinh dưỡng cơ bản." />
+      <PageHeader
+        eyebrow="Hỏi PT AI"
+        title="Chat với PT"
+        description="Hỏi về lịch tập, cách sửa khi mệt hoặc đau, và dinh dưỡng cơ bản."
+        action={
+          <button type="button" onClick={clear} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
+            Xoá hội thoại
+          </button>
+        }
+      />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 md:p-8">
-        <div ref={listRef} className="flex max-h-[55vh] min-h-72 flex-col gap-3 overflow-y-auto rounded-2xl border border-white/[0.08] bg-card p-4" aria-live="polite">
+        <div ref={listRef} className="flex max-h-[55vh] min-h-72 flex-col gap-3 overflow-y-auto rounded-3xl border border-white/[0.08] bg-card p-4" aria-live="polite">
           {messages.map((m, i) => (
             <div key={i} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
               {m.text}
@@ -107,7 +168,26 @@ export function ChatApp() {
           {busy && <div className="w-fit rounded-2xl bg-surface-2 px-4 py-2.5 text-sm text-muted">Đang trả lời…</div>}
         </div>
 
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {last?.role === "assistant" && !busy && (
+          <div className="flex flex-wrap gap-2">
+            {LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="rounded-full border border-accent/50 px-3.5 py-1.5 text-xs font-bold text-accent hover:bg-accent/10">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {error && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+            <span>{error}</span>
+            {retryText && (
+              <button type="button" onClick={() => send(retryText)} className="rounded-full bg-danger px-3 py-1.5 text-xs font-black text-white">
+                Thử lại
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
           {CHIPS.map((c) => (
@@ -117,13 +197,7 @@ export function ChatApp() {
           ))}
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(input);
-          }}
-          className="flex gap-2"
-        >
+        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2">
           <label className="sr-only" htmlFor="chat-input">Nhập câu hỏi</label>
           <input
             id="chat-input"
@@ -131,7 +205,7 @@ export function ChatApp() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Nhập câu hỏi..."
             maxLength={800}
-            className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
+            className="min-w-0 flex-1 rounded-full border border-border bg-surface px-5 py-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
           />
           <button type="submit" disabled={busy || input.trim() === ""} className="rounded-full bg-accent px-5 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
             Gửi
@@ -139,7 +213,7 @@ export function ChatApp() {
         </form>
 
         <p className="text-xs text-muted">
-          Câu hỏi và tóm tắt buổi tập gần đây được gửi tới máy chủ để AI trả lời. Không lưu trên máy chủ. Nếu đau hoặc chóng mặt, dừng tập và gặp bác sĩ.
+          Câu hỏi và tóm tắt buổi tập, lỗi form, mục tiêu được gửi tới máy chủ để AI trả lời, không lưu trên máy chủ. Hội thoại chỉ lưu trên thiết bị này. Nếu đau hoặc chóng mặt, dừng tập và gặp bác sĩ.
         </p>
       </div>
     </>

@@ -62,3 +62,28 @@ describe("tóm tắt buổi gần đây", () => {
     expect(out[0].exercises).toEqual(["Squat"]);
   });
 });
+
+describe("ngữ cảnh lỗi form, mục tiêu và tình trạng cơ", () => {
+  it("nhận lỗi, mục tiêu và tình trạng cơ, và đưa vào lời nhắc", () => {
+    const r = parseChatRequest({
+      messages: [{ role: "user", text: "Hôm nay tập gì?" }],
+      context: { goal: "base", faults: ["Squat: Chụm gối"], deload: null, goals: [{ exercise: "squat", target: 100, done: 40 }], soreness: "Đau rõ: Chân" },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.context.faults).toEqual(["Squat: Chụm gối"]);
+    expect(r.context.goals[0].done).toBe(40);
+    const prompt = buildSystemPrompt(r.context);
+    expect(prompt).toContain("Chụm gối");
+    expect(prompt).toContain("squat: 40/100");
+    expect(prompt).toContain("Đau rõ: Chân");
+  });
+  it("lỗi form và mục tiêu sai kiểu thì bỏ qua", () => {
+    const r = parseChatRequest({ messages: [{ role: "user", text: "x" }], context: { faults: [1, "ok"], goals: [{ exercise: 5 }] } });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.context.faults).toEqual(["ok"]);
+      expect(r.context.goals).toEqual([]);
+    }
+  });
+});

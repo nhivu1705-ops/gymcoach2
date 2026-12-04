@@ -13,6 +13,7 @@ import { isMistakeList } from "../mistakes/mistakes";
 import { isCardioList } from "../cardio/store";
 import { isGoalsValue } from "../progress/goals";
 import { isVoicePref } from "../voice/prefs";
+import { isChatMessageList } from "../coach-chat/history";
 import { EXERCISES } from "../pose/exercises";
 import type { StorageLike } from "../storage";
 import { writeJSON } from "../storage";
@@ -38,6 +39,7 @@ export const BACKUP_KEYS = {
   exerciseGoals: "gymcoach.exercisegoals.v1",
   cardio: "gymcoach.cardio.v1",
   voicePref: "gymcoach.voicepref.v1",
+  chat: "gymcoach.chat.v1",
 } as const;
 export type BackupName = keyof typeof BACKUP_KEYS;
 
@@ -88,6 +90,7 @@ const VALIDATORS: Record<BackupName, (v: unknown) => boolean> = {
   exerciseGoals: (v) => isGoalsValue(v),
   cardio: (v) => isCardioList(v),
   voicePref: (v) => isVoicePref(v),
+  chat: (v) => v === null || isChatMessageList(v),
 };
 
 /** Đọc toàn bộ dữ liệu hiện có và đóng gói thành một file. */

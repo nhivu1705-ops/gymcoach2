@@ -24,6 +24,12 @@ export interface SessionSummary {
   formPct: number;
 }
 
+export interface GoalLine {
+  exercise: string;
+  target: number;
+  done: number;
+}
+
 export interface CoachContext {
   goal: Goal;
   level: FitnessLevel | null;
@@ -32,6 +38,13 @@ export interface CoachContext {
   injuries: InjuryZone[];
   todayFocus: string;
   recent: SessionSummary[];
+  /** Lỗi form hay gặp nhất, dạng nhãn tiếng Việt. */
+  faults: string[];
+  /** Gợi ý nghỉ nhẹ nếu có. */
+  deload: string | null;
+  goals: GoalLine[];
+  /** Tình trạng cơ hôm nay, ví dụ "Đau rõ: Chân". */
+  soreness: string | null;
 }
 
 const LEVELS: readonly FitnessLevel[] = ["beginner", "intermediate", "advanced"];
@@ -91,10 +104,25 @@ export function parseChatRequest(body: unknown): { ok: true; messages: ChatMessa
         return [{ date, exercises, validTotal: o.validTotal, formPct: o.formPct }];
       })
     : [];
+  const strList = (v: unknown, max: number, len: number) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length <= len).slice(0, max) : [];
+  const goals: GoalLine[] = Array.isArray(c.goals)
+    ? c.goals.slice(0, 10).flatMap((g): GoalLine[] => {
+        if (typeof g !== "object" || g === null) return [];
+        const o = g as Record<string, unknown>;
+        if (typeof o.exercise !== "string" || o.exercise.length > 40) return [];
+        if (typeof o.target !== "number" || typeof o.done !== "number") return [];
+        return [{ exercise: o.exercise, target: o.target, done: o.done }];
+      })
+    : [];
   return {
     ok: true,
     messages,
     context: {
+      faults: strList(c.faults, 5, 120),
+      deload: typeof c.deload === "string" && c.deload.length <= 200 ? c.deload : null,
+      goals,
+      soreness: typeof c.soreness === "string" && c.soreness.length <= 200 ? c.soreness : null,
       goal,
       level: LEVELS.includes(c.level as FitnessLevel) ? (c.level as FitnessLevel) : null,
       daysPerWeek: typeof c.daysPerWeek === "number" && c.daysPerWeek >= 1 && c.daysPerWeek <= 7 ? c.daysPerWeek : null,
@@ -123,6 +151,13 @@ export function buildSystemPrompt(ctx: CoachContext): string {
   if (ctx.equipment) lines.push(`- Dụng cụ: ${EQUIPMENT_LABEL[ctx.equipment]}`);
   if (ctx.injuries.length) lines.push(`- Vùng cần chú ý: ${ctx.injuries.map((z) => INJURY_SHORT[z]).join(", ")}`);
   if (ctx.todayFocus) lines.push(`- Trọng tâm hôm nay: ${ctx.todayFocus}`);
+  if (ctx.faults.length) lines.push(`- Lỗi form hay gặp: ${ctx.faults.join("; ")}`);
+  if (ctx.deload) lines.push(`- Gợi ý nghỉ nhẹ từ app: ${ctx.deload}`);
+  if (ctx.soreness) lines.push(`- Cảm giác cơ hôm nay: ${ctx.soreness}`);
+  if (ctx.goals.length) {
+    lines.push("- Mục tiêu theo bài:");
+    for (const g of ctx.goals) lines.push(`  • ${g.exercise}: ${g.done}/${g.target} rep chuẩn`);
+  }
   if (ctx.recent.length) {
     lines.push("- Ba buổi gần nhất:");
     for (const r of ctx.recent) {
