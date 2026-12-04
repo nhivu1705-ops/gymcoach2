@@ -74,7 +74,7 @@ describe("gọi phân tích (mock model)", () => {
     const r = await analyzeFoodImage(client, { imageBase64: "AAAA", mimeType: "image/jpeg" });
     expect(r.ok).toBe(true);
     expect(client.calls).toBe(1);
-    expect(MODEL_ID).toBe("gemini-flash-lite-latest");
+    expect(MODEL_ID).toBe("gemini-3.5-flash-lite");
   });
   it("model trả chuỗi không phải JSON: lỗi 502", async () => {
     const r = await analyzeFoodImage(mockClient("không phải json"), { imageBase64: "AAAA", mimeType: "image/png" });
