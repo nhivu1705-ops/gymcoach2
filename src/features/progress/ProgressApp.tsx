@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProgressRing } from "@/components/ui/ProgressRing";
@@ -27,6 +27,9 @@ import { MuscleHeatmap } from "./MuscleHeatmap";
 import { ChallengesPanel } from "./ChallengesPanel";
 import { ShareCardPanel } from "./ShareCardPanel";
 import { MistakesPanel } from "./MistakesPanel";
+import { RecordsCard } from "./RecordsCard";
+import { CalendarCard } from "./CalendarCard";
+import { sessionAsText } from "@/lib/progress/copy-text";
 import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
 
@@ -72,6 +75,8 @@ export function ProgressApp() {
         <AccountCard />
         <BackupPanel />
         <MistakesPanel />
+        <RecordsCard sessions={history} />
+        <CalendarCard sessions={history} todayKey={todayKey} />
         <MuscleHeatmap sessions={history} todayKey={todayKey} />
         <BodyMetrics todayKey={todayKey} />
         {history.length === 0 ? (
@@ -191,6 +196,7 @@ export function ProgressApp() {
                             {sum.validTotal}/{sum.attemptTotal}
                           </div>
                         </summary>
+                        <CopyButton text={sessionAsText(s)} />
                         <ul className="mt-3 flex flex-col divide-y divide-border text-sm">
                           {s.sets.map((set, i) => (
                             <li key={i} className="flex items-center justify-between gap-3 py-2">
@@ -216,5 +222,27 @@ export function ProgressApp() {
         )}
       </div>
     </>
+  );
+}
+
+// Sao chép tóm tắt buổi tập vào bộ nhớ tạm để dán đi nơi khác
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        } catch {
+          setDone(false);
+        }
+      }}
+      className="mt-3 rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-muted hover:text-text"
+    >
+      {done ? "Đã sao chép" : "Sao chép tóm tắt"}
+    </button>
   );
 }

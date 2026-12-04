@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { LibraryBrowser } from "@/features/library/LibraryBrowser";
 import { RoutineBuilder } from "@/features/routine/RoutineBuilder";
 import { EXERCISES } from "@/data/exercises";
+import { PlateCalculator } from "@/features/library/PlateCalculator";
 
 export default function LibraryPage() {
   const aiCount = EXERCISES.filter((e) => e.aiSupported).length;
@@ -23,7 +24,8 @@ export default function LibraryPage() {
           </div>
         }
       />
-      <div className="p-5 md:p-8">
+      <div className="flex flex-col gap-5 p-5 md:p-8">
+        <PlateCalculator />
         <LibraryBrowser exercises={EXERCISES} />
         <div id="tu-tao-buoi-tap" className="mt-8 scroll-mt-6">
           <RoutineBuilder library={EXERCISES} />
