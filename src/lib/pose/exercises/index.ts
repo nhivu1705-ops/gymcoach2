@@ -1,4 +1,5 @@
 import type { ExerciseConfig } from "./types";
+import { applyTuning, DEFAULT_COOLDOWN_MS, type TuningFile } from "../tuning";
 import { SQUAT } from "./squat";
 import { PUSHUP } from "./pushup";
 import { LUNGE } from "./lunge";
@@ -18,12 +19,14 @@ import { HIGH_KNEES } from "./high-knees";
 
 
 export type { ExerciseConfig, FaultRule, Severity } from "./types";
+export { validateExercise } from "./validate";
 
 /**
  * Thêm bài mới: tạo một file cấu hình trong thư mục này rồi thêm vào danh sách dưới.
  * Không cần sửa bộ đếm rep hay UI.
  */
-export const EXERCISES = {
+/** Cấu hình gốc trong code. Không sửa trực tiếp khi chạy; tinh chỉnh được áp vào EXERCISES. */
+export const BASE_EXERCISES = {
   squat: SQUAT,
   pushup: PUSHUP,
   lunge: LUNGE,
@@ -42,35 +45,37 @@ export const EXERCISES = {
   "high-knees": HIGH_KNEES,
 } satisfies Record<string, ExerciseConfig>;
 
-export type ExerciseId = keyof typeof EXERCISES;
+export type ExerciseId = keyof typeof BASE_EXERCISES;
+
+/**
+ * Bảng đang dùng khi tập. Bắt đầu bằng cấu hình gốc; khi tải tinh chỉnh từ máy chủ thì
+ * applyRuntimeTuning thay từng bài. Mọi chỗ đọc EXERCISES[id] đều thấy giá trị mới nhất.
+ */
+export const EXERCISES: { -readonly [K in ExerciseId]: ExerciseConfig } = { ...BASE_EXERCISES };
+
+let runtimeCooldownMs = DEFAULT_COOLDOWN_MS;
+const runtimeEnabled: Partial<Record<ExerciseId, boolean>> = {};
+
+/** Áp tinh chỉnh đã kiểm tra (qua parseTuningFile). Gọi lại được; luôn bắt đầu từ cấu hình gốc. */
+export function applyRuntimeTuning(file: TuningFile): void {
+  for (const id of Object.keys(BASE_EXERCISES) as ExerciseId[]) {
+    const t = file.exercises[id];
+    EXERCISES[id] = applyTuning(BASE_EXERCISES[id], t);
+    runtimeEnabled[id] = t?.enabled ?? true;
+  }
+  runtimeCooldownMs = file.cueCooldownMs;
+}
+
+/** Bài có đang được bật cho người dùng không. Bài bị tắt không hiện trong buổi tập và tập nhanh. */
+export function isExerciseEnabled(id: ExerciseId): boolean {
+  return runtimeEnabled[id] !== false;
+}
+
+export function getCueCooldownMs(): number {
+  return runtimeCooldownMs;
+}
 
 export function getExercise(id: ExerciseId): ExerciseConfig {
   return EXERCISES[id];
 }
 
-/**
- * Kiểm tra một cấu hình có đủ điều kiện để chạy không. Trả về danh sách lỗi (rỗng nếu hợp lệ).
- * Dùng trong test để bắt cấu hình sai sớm.
- */
-export function validateExercise(cfg: ExerciseConfig): string[] {
-  const errors: string[] = [];
-  if (!cfg.metrics.primary) errors.push("Thiếu chỉ số 'primary'.");
-  // Bài đếm rep: bắt đầu khi góc xuống dưới descendBelow, kết thúc khi vượt ascendAbove.
-  // Bài giữ tư thế (hold) không dùng các ngưỡng này.
-  if (cfg.mode !== "hold") {
-    if (cfg.descendBelow >= cfg.ascendAbove) {
-      errors.push("descendBelow phải nhỏ hơn ascendAbove để có vùng hysteresis hợp lệ.");
-    }
-    if (cfg.goalAngle >= cfg.descendBelow) {
-      errors.push("goalAngle phải nhỏ hơn descendBelow (phải gập đủ sâu).");
-    }
-  }
-  const ids = new Set<string>();
-  for (const f of cfg.faults) {
-    if (ids.has(f.id)) errors.push(`Trùng mã lỗi: ${f.id}.`);
-    ids.add(f.id);
-    if (!(f.metric in cfg.metrics)) errors.push(`Lỗi ${f.id} dùng chỉ số không tồn tại: ${f.metric}.`);
-    if (!f.cue.trim()) errors.push(`Lỗi ${f.id} thiếu câu nhắc.`);
-  }
-  return errors;
-}

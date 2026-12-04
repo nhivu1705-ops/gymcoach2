@@ -26,5 +26,6 @@ export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   { href: "/admin/usage", label: "Dùng AI", short: "Dùng AI", icon: "progress", mobile: true },
   { href: "/admin/rules", label: "Quy tắc trả lời", short: "Quy tắc", icon: "rules", mobile: true },
   { href: "/admin/questions", label: "Câu hỏi hay gặp", short: "Câu hỏi", icon: "chat", mobile: false },
+  { href: "/admin/exercises", label: "Bài tập AI", short: "Bài tập", icon: "coach", mobile: true },
   { href: "/admin/settings", label: "Cài đặt", short: "Cài đặt", icon: "rules", mobile: false },
 ];

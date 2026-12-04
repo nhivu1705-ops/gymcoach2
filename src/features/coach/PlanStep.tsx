@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
-import { EXERCISES } from "@/lib/pose/exercises";
+import { EXERCISES, isExerciseEnabled } from "@/lib/pose/exercises";
 import { EXERCISES as LIBRARY } from "@/data/exercises";
 import { buildSets, estimateMinutes, GOALS, type Goal, targetOf, validUnit } from "@/lib/session/plan";
 import type { ExerciseId } from "@/lib/pose/exercises";
@@ -40,7 +40,6 @@ interface Props {
   defaultMinutes?: number;
 }
 
-const QUICK_EXERCISES = Object.keys(EXERCISES) as ExerciseId[];
 
 // Bước 1: lộ trình tuần. Chọn mục tiêu, xem buổi tập hôm nay, rồi bắt đầu.
 export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises, targets, focusLabel, injuries, onToggleInjury, adjustments, onTimeBoxStart, defaultMinutes }: Props) {
@@ -157,7 +156,7 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises
               }}
               className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text"
             >
-              {QUICK_EXERCISES.map((id) => (
+              {(Object.keys(EXERCISES) as ExerciseId[]).filter((id) => isExerciseEnabled(id)).map((id) => (
                 <option key={id} value={id}>
                   {EXERCISES[id].name}
                 </option>

@@ -14,7 +14,8 @@ import { playSfx, unlockSfx } from "./sfx";
 import { unlockSpeech } from "./speech";
 import { focusForDate } from "@/lib/session/week";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
+import { EXERCISES, isExerciseEnabled, type ExerciseId } from "@/lib/pose/exercises";
+import { useExerciseTuning } from "./useExerciseTuning";
 import { Card } from "@/components/ui/Card";
 import { TODAY_EXERCISES } from "@/lib/session/plan";
 import { buildCustomSets, GOALS, type Goal, type SetPlan } from "@/lib/session/plan";
@@ -40,7 +41,14 @@ const EMPTY_HISTORY: SessionRecord[] = [];
 const EMPTY_ZONES: InjuryZone[] = [];
 
 // Điều phối 4 bước của buổi tập: lộ trình → vào vị trí → đang tập → nghỉ & tổng kết
-export function CoachApp({ initialExercise, routineId }: { initialExercise?: ExerciseId; routineId?: string }) {
+// Chờ tải tinh chỉnh ngưỡng xong rồi mới dựng buổi tập, để mọi lượt đếm dùng đúng cấu hình
+export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: string }) {
+  const ready = useExerciseTuning();
+  if (!ready) return <div className="p-8 text-sm text-muted">Đang chuẩn bị buổi tập…</div>;
+  return <CoachAppInner {...props} />;
+}
+
+function CoachAppInner({ initialExercise, routineId }: { initialExercise?: ExerciseId; routineId?: string }) {
   const model = usePoseLandmarker();
   const [goal, chooseGoal] = useStoredValue<Goal>(GOAL_KEY, isGoal, "base");
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
@@ -141,7 +149,8 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
   const basePlan: readonly ExerciseId[] = focus ? focus.exercises : TODAY_EXERCISES;
   const adjusted = adjustForInjuries(basePlan, injuries);
   const byEquip = adjustForEquipment(adjusted.exercises, onboarding?.equipment ?? "gym");
-  const todayList: readonly ExerciseId[] = byEquip.exercises;
+  // Bài bị admin tắt không đưa vào buổi tập
+  const todayList: readonly ExerciseId[] = byEquip.exercises.filter((id) => isExerciseEnabled(id));
   const exercises = initialExercise
     ? [initialExercise, ...todayList.filter((e) => e !== initialExercise)]
     : [...todayList];

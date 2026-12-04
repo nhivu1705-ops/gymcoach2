@@ -18,6 +18,12 @@ export async function POST(req: Request) {
     );
   }
 
+  // Khách chưa đăng nhập không được dùng: không có danh tính thì không giới hạn được, dễ bị spam đốt quota
+  const email = sessionEmail(req);
+  if (!email) {
+    return NextResponse.json({ error: "Đăng nhập để dùng chụp ảnh tính calo. Bạn vẫn có thể nhập món bằng tay." }, { status: 401 });
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     await trackDay({ photos: 1, photoErrors: 1 });
@@ -30,9 +36,8 @@ export async function POST(req: Request) {
     );
   }
 
-  // Giới hạn theo người đăng nhập. Khách chưa đăng nhập không bị giới hạn theo tài khoản.
-  const email = sessionEmail(req);
-  if (email && flags.photoDailyLimit > 0) {
+  // Giới hạn số ảnh mỗi người trong ngày
+  if (flags.photoDailyLimit > 0) {
     const used = await bumpUserPhotoCount(email);
     if (used !== null && photoLimitReached(used, flags.photoDailyLimit)) {
       return NextResponse.json(

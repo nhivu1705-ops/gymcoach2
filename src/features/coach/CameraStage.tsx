@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PoseLandmarker } from "@mediapipe/tasks-vision";
-import { EXERCISES } from "@/lib/pose/exercises";
+import { EXERCISES, getCueCooldownMs } from "@/lib/pose/exercises";
 import { checkCalibration, createCountdown } from "@/lib/pose/calibration";
 import { createRepCounter } from "@/lib/pose/repCounter";
 import { createHoldCounter } from "@/lib/pose/hold";
@@ -72,7 +72,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
   const voiceRef = useRef(voiceOn);
   const onCalibratedRef = useRef(onCalibrated);
   const onSetDoneRef = useRef(onSetDone);
-  const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: 3000 }));
+  const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: getCueCooldownMs() }));
   const latestStats = useRef<SetStats>(EMPTY_STATS);
   const sfxRef = useRef(sfxOn);
   // Chụp ảnh lỗi: tối đa vài ảnh mỗi hiệp, mỗi bài/hiệp reset
