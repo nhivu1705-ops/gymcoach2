@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS } from "./nav-items";
+import { ADMIN_NAV_ITEMS, NAV_ITEMS } from "./nav-items";
+import { useMe } from "@/features/auth/useMe";
 import { NavIcon } from "./NavIcon";
 
 // Sidebar cho màn hình từ md trở lên
 export function SideNav() {
   const pathname = usePathname();
+  const me = useMe();
   if (pathname === "/auth") return null;
+  const items = me.state === "admin" ? ADMIN_NAV_ITEMS : NAV_ITEMS;
   return (
     <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-white/10 md:bg-zinc-950/80 md:p-4 md:backdrop-blur-xl">
       <div className="mb-6 px-2 text-lg font-black tracking-tight">
         GYM<span className="text-accent">COACH</span>
       </div>
       <nav aria-label="Điều hướng chính" className="flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const active = pathname === item.href;
           return (
             <Link

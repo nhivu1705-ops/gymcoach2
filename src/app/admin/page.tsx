@@ -1,9 +1,13 @@
-import type { Metadata } from "next";
-import { AdminApp } from "@/features/admin/AdminApp";
+"use client";
 
-// Trang nội bộ: không xuất hiện trong menu và không để công cụ tìm kiếm lập chỉ mục.
-export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function AdminPage() {
-  return <AdminApp />;
+// /admin mở mục đầu tiên của khu quản trị
+export default function AdminIndex() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/admin/users");
+  }, [router]);
+  return <div className="p-8 text-sm text-muted">Đang mở khu quản trị…</div>;
 }

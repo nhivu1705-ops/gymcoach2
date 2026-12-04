@@ -1,80 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useMe } from "@/features/auth/useMe";
-import { SESSION_CHANGED } from "@/features/auth/SyncBridge";
-import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
-import { PageHeader } from "@/components/ui/PageHeader";
 import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import type { DayStat } from "@/lib/admin/stats";
 
+export type AdminTab = "users" | "rules" | "questions" | "usage";
 interface TopItem { text: string; count: number }
-type Tab = "users" | "rules" | "questions" | "usage";
-
-export function AdminApp() {
-  const me = useMe();
-  const router = useRouter();
-  const [tab, setTab] = useState<Tab>("users");
-
-  if (me.state === "loading") return <PageHeader eyebrow="Admin" title="Đang kiểm tra…" />;
-  if (me.state !== "admin") {
-    return (
-      <>
-        <PageHeader eyebrow="Admin" title="Chỉ dành cho quản trị viên" />
-        <div className="p-5 md:p-8">
-          <Card className="flex flex-col gap-3">
-            <p className="text-sm text-muted">Đăng nhập bằng tài khoản quản trị để vào khu này.</p>
-            <Link href="/auth" className="w-fit rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink">Đăng nhập</Link>
-          </Card>
-        </div>
-      </>
-    );
-  }
-
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.dispatchEvent(new Event(SESSION_CHANGED));
-    router.push("/auth");
-    router.refresh();
-  };
-
-  return (
-    <>
-      <PageHeader
-        eyebrow="Admin"
-        title="Quản trị GymCoach"
-        description={`Đang đăng nhập: ${me.email}`}
-        action={
-          <button type="button" onClick={logout} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
-            Đăng xuất
-          </button>
-        }
-      />
-      <div className="flex flex-col gap-5 p-5 md:p-8">
-        <div role="tablist" aria-label="Mục quản trị" className="flex flex-wrap gap-2">
-          {([["users", "Người dùng"], ["rules", "Quy tắc trả lời"], ["questions", "Câu hỏi hay gặp"], ["usage", "Nhu cầu & lỗi"]] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold ${tab === id ? "border-text bg-text text-bg" : "border-white/10 text-muted hover:text-text"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {tab === "users" && <UsersPanel />}
-        {tab === "rules" && <RulesEditor />}
-        {tab === "questions" && <QuestionsPanel />}
-        {tab === "usage" && <UsagePanel />}
-      </div>
-    </>
-  );
-}
 
 interface UserRow {
   email: string;
@@ -84,8 +16,9 @@ interface UserRow {
   summary: { goal: string | null; sessions: number; lastSession: string | null; latestWeightKg: number | null; injuries: string[]; mistakes: number; hasOnboarding: boolean };
 }
 
-function UsersPanel() {
+export function UsersPanel() {
   const [users, setUsers] = useState<UserRow[] | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -128,6 +61,7 @@ function UsersPanel() {
       {msg && <p role="status" className="text-sm text-muted">{msg}</p>}
       {err && <p className="text-sm text-danger">{err}</p>}
       {users.length === 0 && !err && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
+      {selected && <UserDetail key={selected} email={selected} onClose={() => setSelected(null)} />}
       <ul className="flex flex-col divide-y divide-white/[0.06]">
         {users.map((u) => (
           <li key={u.email} className="flex flex-col gap-1 py-3 text-sm">
@@ -140,6 +74,7 @@ function UsersPanel() {
               {u.summary.latestWeightKg !== null ? ` · ${u.summary.latestWeightKg} kg` : ""}
               {u.summary.injuries.length ? ` · vùng đau: ${u.summary.injuries.join(", ")}` : ""}
             </div>
+            <button type="button" onClick={() => setSelected(u.email)} className="w-fit text-xs font-bold text-accent hover:underline">Xem chi tiết</button>
             <div className="text-[11px] text-muted">Tạo lúc {u.createdAt ? u.createdAt.slice(0, 10) : "—"}{u.summary.lastSession ? ` · buổi gần nhất ${u.summary.lastSession.slice(0, 10)}` : ""}</div>
           </li>
         ))}
@@ -148,7 +83,7 @@ function UsersPanel() {
   );
 }
 
-function RulesEditor() {
+export function RulesEditor() {
   const [rules, setRules] = useState<AutoRule[] | null>(null);
   const [source, setSource] = useState<string>("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -233,7 +168,7 @@ function RulesEditor() {
   );
 }
 
-function QuestionsPanel() {
+export function QuestionsPanel() {
   const [top, setTop] = useState<TopItem[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -263,7 +198,7 @@ function QuestionsPanel() {
   );
 }
 
-function UsagePanel() {
+export function UsagePanel() {
   const [days, setDays] = useState<DayStat[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -293,6 +228,75 @@ function UsagePanel() {
         ))}
       </div>
       <p className="text-xs text-muted">Lime là lượt chat thành công, đỏ là lỗi (thiếu key, mất mạng, AI lỗi).</p>
+    </Card>
+  );
+}
+
+interface UserDetailData {
+  email: string;
+  name: string;
+  createdAt: string;
+  verified: boolean;
+  summary: UserRow["summary"];
+  recent: { date: string; exercises: string[]; validTotal: number; formPct: number }[];
+  goals: Record<string, number>;
+}
+
+// Xem dữ liệu của một người dùng: tóm tắt, các buổi gần nhất và mục tiêu. Chỉ đọc.
+function UserDetail({ email, onClose }: { email: string; onClose: () => void }) {
+  const [d, setD] = useState<UserDetailData | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    fetch(`/api/admin/users/${encodeURIComponent(email)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((x: UserDetailData & { error?: string }) => {
+        if (x.error) setErr(x.error);
+        else setD(x);
+      })
+      .catch(() => setErr("Không tải được."));
+  }, [email]);
+  return (
+    <Card className="flex flex-col gap-4 border-accent/40">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="font-black">{d?.name || email}</div>
+          <div className="text-xs text-muted">{email}</div>
+        </div>
+        <button type="button" onClick={onClose} className="text-xs font-bold text-muted hover:text-text">Đóng</button>
+      </div>
+      {err && <p className="text-sm text-danger">{err}</p>}
+      {!d && !err && <p className="text-sm text-muted">Đang tải…</p>}
+      {d && (
+        <>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <div className="rounded-xl bg-surface-2 p-3"><div className="text-xs text-muted">Buổi tập</div><div className="font-black">{d.summary.sessions}</div></div>
+            <div className="rounded-xl bg-surface-2 p-3"><div className="text-xs text-muted">Cân nặng gần nhất</div><div className="font-black">{d.summary.latestWeightKg ?? "—"} kg</div></div>
+            <div className="rounded-xl bg-surface-2 p-3"><div className="text-xs text-muted">Mục tiêu</div><div className="font-black">{d.summary.goal ?? "—"}</div></div>
+            <div className="rounded-xl bg-surface-2 p-3"><div className="text-xs text-muted">Lỗi đã chụp</div><div className="font-black">{d.summary.mistakes}</div></div>
+          </div>
+          <div className="text-sm">
+            <div className="font-bold">Vùng đau báo cáo</div>
+            <div className="text-muted">{d.summary.injuries.length ? d.summary.injuries.join(", ") : "Không có"}</div>
+          </div>
+          <div className="text-sm">
+            <div className="font-bold">Mục tiêu theo bài</div>
+            <div className="text-muted">{Object.keys(d.goals).length ? Object.entries(d.goals).map(([k, v]) => `${k}: ${v} rep`).join(" · ") : "Chưa đặt"}</div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="text-sm font-bold">{d.recent.length} buổi gần nhất</div>
+            {d.recent.length === 0 && <p className="text-sm text-muted">Chưa có buổi tập.</p>}
+            <ul className="flex flex-col divide-y divide-white/[0.06] text-sm">
+              {d.recent.map((r) => (
+                <li key={r.date + r.exercises.join()} className="flex items-center justify-between gap-3 py-2">
+                  <span className="min-w-0 truncate">{r.date} · {r.exercises.join(", ") || "—"}</span>
+                  <span className="shrink-0 text-xs text-muted tabular-nums">{r.validTotal} rep · form {r.formPct}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-[11px] text-muted">Chỉ xem. Không sửa được dữ liệu của người dùng từ đây.</p>
+        </>
+      )}
     </Card>
   );
 }

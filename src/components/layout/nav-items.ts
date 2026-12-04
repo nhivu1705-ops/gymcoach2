@@ -1,4 +1,4 @@
-export type NavIconName = "home" | "coach" | "library" | "nutrition" | "progress" | "chat";
+export type NavIconName = "home" | "coach" | "library" | "nutrition" | "progress" | "chat" | "users" | "rules";
 
 export type NavItem = {
   href: string;
@@ -17,4 +17,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/nutrition", label: "Thực Đơn", short: "Thực đơn", icon: "nutrition", mobile: true },
   { href: "/progress", label: "Tiến Độ", short: "Tiến độ", icon: "progress", mobile: true },
   { href: "/chat", label: "Chat với PT", short: "Chat", icon: "chat", mobile: false },
+];
+
+/** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */
+export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
+  { href: "/admin/users", label: "Người dùng", short: "Người dùng", icon: "users", mobile: true },
+  { href: "/admin/rules", label: "Quy tắc trả lời", short: "Quy tắc", icon: "rules", mobile: true },
+  { href: "/admin/questions", label: "Câu hỏi hay gặp", short: "Câu hỏi", icon: "chat", mobile: true },
+  { href: "/admin/usage", label: "Nhu cầu và lỗi", short: "Nhu cầu", icon: "progress", mobile: true },
 ];
