@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { isExpired, tokenMatches } from "@/lib/auth/verify";
 import { getAccount, saveAccount } from "@/lib/server/accounts";
+import { hasSessionSecret, issueSession, SESSION_COOKIE } from "@/lib/server/session";
 import { normalizeEmail } from "@/lib/auth/auth";
 
-// Link trong email: xác nhận rồi chuyển về trang đăng nhập với thông báo.
+// Link trong email: xác nhận rồi đăng nhập luôn, không phải nhập lại mật khẩu.
+// Lỗi thì chuyển về trang đăng nhập với thông báo.
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const email = normalizeEmail(url.searchParams.get("email") ?? "");
@@ -16,7 +18,11 @@ export async function GET(req: Request) {
     if (!tokenMatches(token, acc.verifyHash)) return back("bad");
     if (isExpired(acc.verifyExpires, Date.now())) return back("expired");
     await saveAccount({ ...acc, verified: true, verifyHash: undefined, verifyExpires: undefined });
-    return back("done");
+    if (!hasSessionSecret()) return back("done");
+    const session = issueSession(acc.email);
+    const res = NextResponse.redirect(new URL("/", url.origin));
+    res.cookies.set(SESSION_COOKIE, session ?? "", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+    return res;
   } catch {
     return back("bad");
   }
