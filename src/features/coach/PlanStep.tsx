@@ -104,7 +104,7 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, exercises
         )}
         {adjustments.length > 0 && (
           <ul className="mt-2 flex flex-col gap-1 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-text">
-            <li className="font-bold text-warn">Đã điều chỉnh cho vùng {zoneNames(injuries)}</li>
+            <li className="font-bold text-warn">Đã điều chỉnh{injuries.length ? ` cho vùng ${zoneNames(injuries)}` : " theo dụng cụ"}</li>
             {adjustments.map((a) => (
               <li key={a.from}>
                 {EXERCISES[a.from].name} → {a.to ? EXERCISES[a.to].name : "bỏ khỏi buổi (không còn bài an toàn)"}

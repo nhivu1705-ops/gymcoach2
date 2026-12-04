@@ -22,6 +22,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { FoodScanner } from "./FoodScanner";
 import { FoodLogList } from "./FoodLogList";
 import { WaterTracker } from "./WaterTracker";
+import { GroceryCard } from "./GroceryCard";
 import { entriesOn, FOOD_LOG_KEY, type FoodLogEntry, isFoodLog, removeEntry, totalOf } from "@/lib/nutrition/food-log";
 
 const PROFILE_KEY = "gymcoach.profile.v1";
@@ -206,6 +207,7 @@ export function NutritionApp() {
         </section>
 
         <section className="flex flex-col gap-4">
+          <GroceryCard kcal={result.ok ? result.targets.kcal : null} />
           <WaterTracker weightKg={profile.weightKg} todayKey={todayKey} />
           {plan && result.ok ? (
             <>

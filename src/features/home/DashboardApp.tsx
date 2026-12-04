@@ -8,6 +8,9 @@ import { useStoredValue } from "@/hooks/useStoredValue";
 import { useTodayKey } from "@/hooks/useTodayKey";
 import { dashboardStats, dashboardTip, type DashboardStats } from "@/lib/home/dashboard";
 import { adjustForInjuries, INJURY_KEY, isZoneList } from "@/lib/session/injury";
+import { adjustForEquipment } from "@/lib/session/equipment";
+import { muscleHeatStats } from "@/lib/progress/heatmap";
+import { SorenessCard } from "./SorenessCard";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { EXERCISES } from "@/lib/pose/exercises";
 import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
@@ -32,7 +35,10 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
   const now = new Date(y, m - 1, d, 12);
   const stats = dashboardStats(history, now, onboarding.daysPerWeek);
   const focus = focusForDate(todayKey);
-  const plan = adjustForInjuries(focus.exercises, injuries);
+  const byInjury = adjustForInjuries(focus.exercises, injuries);
+  const plan = adjustForEquipment(byInjury.exercises, onboarding.equipment);
+  const adjustedCount = byInjury.adjustments.length + plan.adjustments.length;
+  const heat = muscleHeatStats(history, todayKey, 7);
   const minutes = estimateMinutes(buildSets(onboarding.goal, plan.exercises));
 
   return (
@@ -52,11 +58,14 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <ActivityCard stats={stats} />
-          <TodayCard exercises={plan.exercises} minutes={minutes} label={focus.label} adjusted={plan.adjustments.length > 0} />
+          <TodayCard exercises={plan.exercises} minutes={minutes} label={focus.label} adjusted={adjustedCount > 0} />
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <MuscleHeatmap sessions={history} todayKey={todayKey} />
+          <div className="flex flex-col gap-5">
+            <MuscleHeatmap sessions={history} todayKey={todayKey} />
+            <SorenessCard todayKey={todayKey} heat={heat} />
+          </div>
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-2">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Gợi ý hôm nay</div>

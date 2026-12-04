@@ -7,6 +7,8 @@ import { cooldownFor, WARMUP_MOVES } from "@/lib/session/warmup";
 import type { MuscleGroup } from "@/types/exercise";
 import { MovementStep } from "./MovementStep";
 import { adjustForInjuries, INJURY_KEY, isZoneList, toggleZone } from "@/lib/session/injury";
+import { adjustForEquipment } from "@/lib/session/equipment";
+import { isOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { playSfx, unlockSfx } from "./sfx";
 import { unlockSpeech } from "./speech";
@@ -44,6 +46,7 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
   const [sfxOn, setSfxOn] = useStoredValue<boolean>(SFX_KEY, isBool, true);
   const [injuries, setInjuries] = useStoredValue<InjuryZone[]>(INJURY_KEY, isZoneList, EMPTY_ZONES);
+  const [onboarding] = useStoredValue<Onboarding | null>(ONBOARDING_KEY, (v): v is Onboarding | null => v === null || isOnboarding(v), null);
   const toggleVoice = () => {
     // Bật tiếng là một lần chạm: mở khoá giọng nói ngay tại đây
     if (!voiceOn) unlockSpeech();
@@ -137,7 +140,8 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
   // Thay các bài đụng vùng đau bằng bài an toàn trước khi ghép với bài được chọn từ thư viện
   const basePlan: readonly ExerciseId[] = focus ? focus.exercises : TODAY_EXERCISES;
   const adjusted = adjustForInjuries(basePlan, injuries);
-  const todayList: readonly ExerciseId[] = adjusted.exercises;
+  const byEquip = adjustForEquipment(adjusted.exercises, onboarding?.equipment ?? "gym");
+  const todayList: readonly ExerciseId[] = byEquip.exercises;
   const exercises = initialExercise
     ? [initialExercise, ...todayList.filter((e) => e !== initialExercise)]
     : [...todayList];
@@ -235,7 +239,7 @@ export function CoachApp({ initialExercise, routineId }: { initialExercise?: Exe
                 )}
               </Card>
             )}
-            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={adjusted.adjustments} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} />
+            <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} exercises={exercises} targets={targets} focusLabel={focus?.label} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} adjustments={[...adjusted.adjustments, ...byEquip.adjustments]} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} />
           </div>
         </>
       )}
