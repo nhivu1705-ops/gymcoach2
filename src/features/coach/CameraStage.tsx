@@ -6,6 +6,7 @@ import { EXERCISES } from "@/lib/pose/exercises";
 import { checkCalibration, createCountdown } from "@/lib/pose/calibration";
 import { createRepCounter } from "@/lib/pose/repCounter";
 import { createHoldCounter } from "@/lib/pose/hold";
+import { createPoseSmoother } from "@/lib/pose/smoothing";
 import { describeMetrics, type MetricReading } from "@/lib/pose/debug";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { Landmarks } from "@/lib/pose/landmarks";
@@ -108,6 +109,8 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     // Bài đếm rep dùng bộ đếm rep; bài giữ tư thế (plank) dùng bộ đếm giây
     const hold = cfg.mode === "hold" ? createHoldCounter(cfg) : null;
     const counter = hold ? null : createRepCounter(cfg);
+    // Làm mượt toạ độ khớp trước khi đếm rep hay giữ tư thế, giảm rung làm sai góc
+    const smoother = createPoseSmoother<Landmarks[number]>();
     let nextSpeakSec = 10;
     const policy = policyRef.current;
     let stats: SetStats = { validReps: 0, totalAttempts: 0, faultCounts: {} };
@@ -160,6 +163,8 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       } catch {
         return;
       }
+      if (lm) lm = smoother.apply(lm, now);
+      else smoother.reset();
 
       // Chế độ Debug: dùng chung kết quả nhận dạng, cập nhật tối đa 5 lần mỗi giây
       if (debugRef.current && lm && now - lastDebugPush > 200) {
