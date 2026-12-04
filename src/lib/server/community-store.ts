@@ -53,3 +53,16 @@ export async function lastPostAt(email: string): Promise<number | null> {
 export async function setLastPostAt(email: string, ms: number): Promise<void> {
   await kv(["SET", lastKey(email), String(ms)]);
 }
+
+/** Tất cả câu hỏi kể cả bài bị ẩn, dùng cho hàng chờ kiểm duyệt của admin. */
+export async function listAllQuestions(limit: number): Promise<Question[]> {
+  const ids = await kv(["ZREVRANGE", INDEX, 0, limit - 1]);
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const raws = await kv(["MGET", ...ids.map((id) => qKey(String(id)))]);
+  return (Array.isArray(raws) ? raws.map(parseQuestion) : []).filter((q): q is Question => q !== null);
+}
+
+export async function deleteQuestion(id: string): Promise<void> {
+  await kv(["DEL", qKey(id)]);
+  await kv(["ZREM", INDEX, id]);
+}
