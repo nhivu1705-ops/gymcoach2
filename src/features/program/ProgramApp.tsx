@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -19,6 +19,7 @@ import {
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { CLUSTER_LABEL, CLUSTER_ORDER } from "@/lib/planner/adaptivePlanner";
 import { localDateKey } from "@/lib/progress/history";
+import { parseTime } from "@/lib/reminder/reminder";
 import { newRoutineId, ROUTINES_KEY, isRoutineList, type Routine } from "@/lib/routine/routine";
 import { GOALS, isHoldExercise, type Goal } from "@/lib/session/plan";
 import { INJURY_LABEL, INJURY_ZONES, toggleZone } from "@/lib/session/injury";
@@ -34,8 +35,10 @@ import {
   type ProgramInput,
 } from "@/lib/program/program";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
+import { buildProgramIcs, isDateKey } from "@/lib/program/calendar";
 
 const EMPTY_ROUTINES: Routine[] = [];
+const noopSubscribe = () => () => {};
 const isProgramOrNull = (v: unknown): v is Program | null => v === null || isProgram(v);
 const isOnboardingOrNull = (v: unknown): v is Onboarding | null => v === null || isOnboarding(v);
 
@@ -72,6 +75,11 @@ export function ProgramApp() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<ProgramInput>(DEFAULT_FORM);
   const [week, setWeek] = useState(0);
+  // Ngày hôm nay đọc từ máy người dùng, không đọc lúc build; chưa chọn thì dùng hôm nay
+  const today = useSyncExternalStore(noopSubscribe, () => localDateKey(new Date()), () => "");
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const calDate = pickedDate ?? today;
+  const [calTime, setCalTime] = useState("18:00");
   const router = useRouter();
 
   const startEditing = () => {
@@ -94,6 +102,22 @@ export function ProgramApp() {
   };
 
   const showForm = editing || !program;
+
+  const exportCalendar = () => {
+    if (!program) return;
+    const parsed = parseTime(calTime);
+    if (!parsed || !isDateKey(calDate)) return;
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const ics = buildProgramIcs(program, { startDate: calDate, hour: parsed.hour, minute: parsed.minute, stamp });
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "gymcoach-lo-trinh.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <>
@@ -251,6 +275,34 @@ export function ProgramApp() {
                 </Card>
               ))}
             </div>
+
+            <Card>
+              <div className="flex flex-col gap-3">
+                <div className="text-sm font-bold">Nhắc tập trên điện thoại</div>
+                <p className="text-sm text-muted">
+                  Tải file lịch rồi mở bằng app Lịch (Google Calendar, Lịch của iPhone hoặc Samsung). Mỗi buổi tập là một sự kiện, và app Lịch sẽ nhắc trước 10 phút.
+                </p>
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+                    Buổi đầu tiên
+                    <input type="date" value={calDate} onChange={(e) => setPickedDate(e.target.value)} className="rounded-xl border border-white/10 bg-card px-3 py-2 text-sm text-foreground" />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+                    Giờ tập
+                    <input type="time" value={calTime} onChange={(e) => setCalTime(e.target.value)} className="rounded-xl border border-white/10 bg-card px-3 py-2 text-sm text-foreground" />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={exportCalendar}
+                    disabled={!parseTime(calTime) || !isDateKey(calDate)}
+                    className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40"
+                  >
+                    Tải file lịch (.ics)
+                  </button>
+                </div>
+                <p className="text-xs text-muted">Nhắc theo các ngày tập trong tuần, không nhắc vào ngày nghỉ. Muốn nhắc mỗi ngày, bạn có thể đổi giờ tập trong app Lịch.</p>
+              </div>
+            </Card>
 
             <div className="flex flex-wrap items-center gap-4 pt-2 text-sm">
               <Link href="/library" className="font-bold text-accent hover:underline">Xem thư viện bài tập</Link>
