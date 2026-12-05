@@ -32,7 +32,7 @@ export function VoiceSettingsCard() {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Giọng nói</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Giọng nói</div>
         <p className="mt-1 text-sm text-muted">Chọn giọng đọc khi tập. Trình duyệt không cho biết giới tính của từng giọng, nên bạn chọn giọng hoặc chỉnh cao độ theo ý thích.</p>
       </div>
       {!supported && <p className="text-sm text-warn">Trình duyệt này không hỗ trợ đọc giọng nói.</p>}

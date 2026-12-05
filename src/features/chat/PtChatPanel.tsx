@@ -86,7 +86,7 @@ export function PtChatPanel() {
         {messages?.length === 0 && <p className="text-sm text-muted">Chưa có tin nhắn. Hãy hỏi PT điều bạn cần.</p>}
         {messages?.map((m) => (
           <div key={m.id} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
-            {m.from === "pt" && <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-accent">PT</div>}
+            {m.from === "pt" && <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted">PT</div>}
             {m.body}
           </div>
         ))}

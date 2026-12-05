@@ -104,7 +104,7 @@ export function FoodScanner({ date, onAdd }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image.thumb} alt="Ảnh món ăn vừa chụp" className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
           <div className="min-w-0">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Kết quả AI</div>
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Kết quả AI</div>
             <div className="text-lg font-black leading-tight">{analysis.dishName}</div>
             <div className="mt-1 text-xs text-muted">
               Độ tự tin: {analysis.confidence === "high" ? "cao" : analysis.confidence === "medium" ? "trung bình" : "thấp"}

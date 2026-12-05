@@ -19,7 +19,7 @@ export function TimeBoxPanel({ pool, onStart, defaultMinutes }: { pool: readonly
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Tập theo thời gian rảnh</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Tập theo thời gian rảnh</div>
         <p className="mt-1 text-sm text-muted">Chọn số phút và mức năng lượng, app sẽ lắp buổi tập vừa khít.</p>
       </div>
 

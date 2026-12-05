@@ -11,7 +11,7 @@ export function RecordsCard({ sessions }: { sessions: readonly SessionRecord[] }
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Kỷ lục cá nhân</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Kỷ lục cá nhân</div>
         <p className="mt-1 text-sm text-muted">Số rep hoặc giây chuẩn cao nhất trong một hiệp, cho từng bài.</p>
       </div>
       {records.length === 0 ? (

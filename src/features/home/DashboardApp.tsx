@@ -62,7 +62,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
           </div>
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-2">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("dash.tip.title")}</div>
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.tip.title")}</div>
               <p className="text-sm text-text">{deloadAdvice(history).recommend ? deloadAdvice(history).reason : dashboardTip(stats, injuries.length)}</p>
               <Link href="/onboarding" className="w-fit text-sm font-semibold text-accent hover:underline">
                 {t("dash.tip.change")}
@@ -114,7 +114,7 @@ function ActivityCard({ stats }: { stats: DashboardStats }) {
   const max = Math.max(1, ...stats.activity.map((a) => a.sessions));
   return (
     <Card className="flex flex-col gap-4">
-      <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("dash.activity.title")}</div>
+      <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.activity.title")}</div>
       <div className="flex h-40 items-end gap-2" role="img" aria-label={t("dash.activity.aria")}>
         {stats.activity.map((a) => (
           <div key={a.key} className="flex flex-1 flex-col items-center gap-2">
@@ -136,7 +136,7 @@ function TodayCard({ plan }: { plan: DailyPlan }) {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("dash.today.title")}</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.today.title")}</div>
         <div className="mt-1 text-xl font-black">{plan.focusLabel}</div>
         <div className="text-sm text-muted">{t("dash.today.line", { minutes: plan.totalMinutes, n: plan.items.length })}</div>
         {plan.reason && <p className="mt-2 text-sm text-muted">{plan.reason}</p>}

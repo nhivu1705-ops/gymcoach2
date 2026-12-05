@@ -17,7 +17,7 @@ export function PlateCalculator() {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Máy tính đĩa tạ</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Máy tính đĩa tạ</div>
         <p className="mt-1 text-sm text-muted">Nhập tổng tải trên thanh, app cho biết mỗi bên gắn những đĩa nào.</p>
       </div>
       <div className="grid grid-cols-2 gap-3">

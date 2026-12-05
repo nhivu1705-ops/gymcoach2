@@ -78,7 +78,7 @@ export function CardioCard() {
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Chạy & đạp xe</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Chạy & đạp xe</div>
           <p className="mt-1 text-sm text-muted">Nhập file GPX hoặc TCX từ đồng hồ. Dữ liệu chỉ nằm trên thiết bị này.</p>
         </div>
         <label className="cursor-pointer rounded-full border border-accent/60 px-4 py-2 text-sm font-bold text-accent hover:bg-accent/10">

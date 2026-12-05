@@ -169,7 +169,7 @@ export function NutritionApp() {
           {result.ok && (
             <Card className="flex flex-col gap-4">
               <div>
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Mục tiêu mỗi ngày</div>
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Mục tiêu mỗi ngày</div>
                 <div className="mt-1 text-5xl font-black tabular-nums">
                   {result.targets.kcal}
                   <span className="text-lg text-muted"> kcal</span>

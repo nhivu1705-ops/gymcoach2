@@ -36,7 +36,7 @@ export function AccountCard() {
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Tài khoản</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Tài khoản</div>
         <div className="mt-1 truncate font-black">{me.name || me.email}</div>
         <div className="truncate text-xs text-muted">{me.email}</div>
       </div>

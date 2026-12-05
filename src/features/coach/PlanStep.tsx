@@ -140,7 +140,7 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, con
         <Card className="flex flex-col gap-4 border-accent/30">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Buổi tập hôm nay · {plan.focusLabel}</div>
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi tập hôm nay · {plan.focusLabel}</div>
               {plan.reason && <p className="mt-1.5 text-sm leading-relaxed text-muted">{plan.reason}</p>}
             </div>
             <span className="shrink-0 text-sm font-bold text-text">≈ {plan.totalMinutes} phút</span>

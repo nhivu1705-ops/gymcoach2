@@ -25,7 +25,7 @@ export function CalendarCard({ sessions, todayKey }: { sessions: readonly Sessio
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={() => shift(-1)} aria-label="Tháng trước" className="rounded-full border border-white/10 px-3 py-1.5 text-sm font-bold text-muted hover:text-text">‹</button>
         <div className="text-center">
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Lịch tập</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Lịch tập</div>
           <div className="font-black">{label} · {count} ngày</div>
         </div>
         <button type="button" onClick={() => shift(1)} aria-label="Tháng sau" className="rounded-full border border-white/10 px-3 py-1.5 text-sm font-bold text-muted hover:text-text">›</button>

@@ -219,7 +219,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
               <Card className="mb-5 flex flex-col gap-3">
                 {routine ? (
                   <>
-                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Buổi của bạn</div>
+                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi của bạn</div>
                     <div className="font-bold">{routine.name}</div>
                     <div className="text-sm text-muted">{routine.items.map((i) => EXERCISES[i.exercise].name).join(" → ")}</div>
                     <button type="button" disabled={model.status !== "ready"} onClick={() => beginWith(() => startRoutine(routine))} className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
@@ -268,7 +268,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
           ) : choice === null ? (
             <>
               <div className="mx-auto mb-4 max-w-md text-center">
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Vào vị trí</div>
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Vào vị trí</div>
                 <p className="mt-1 text-sm text-muted">Chọn nguồn hình. Khi thấy đủ toàn thân, AI sẽ đếm ngược 3-2-1.</p>
               </div>
               <SourcePicker onPick={setChoice} />

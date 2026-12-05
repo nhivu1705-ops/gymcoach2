@@ -41,7 +41,7 @@ export function GoalsCard({ sessions }: { sessions: readonly SessionRecord[] }) 
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Mục tiêu theo bài</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Mục tiêu theo bài</div>
         <p className="mt-1 text-sm text-muted">Đặt số rep chuẩn cần đạt cho từng bài, app tính tiến độ và gợi ý khi nào tăng khối lượng.</p>
       </div>
 

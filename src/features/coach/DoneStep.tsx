@@ -22,7 +22,7 @@ export function DoneStep({ goal, records, onRestart }: Props) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <Card className="flex flex-col gap-2">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Hoàn thành buổi tập</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Hoàn thành buổi tập</div>
         <div className="text-5xl font-black leading-none">
           {validTotal}
           <span className="text-2xl text-muted"> / {target} {hasHold ? "rep/giây chuẩn" : "rep chuẩn"}</span>

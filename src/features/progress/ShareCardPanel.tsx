@@ -43,7 +43,7 @@ export function ShareCardPanel({ sessions, now }: { sessions: readonly SessionRe
   return (
     <Card className="flex flex-col gap-4 sm:flex-row sm:items-center">
       <div className="flex flex-1 flex-col gap-2">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Thẻ chia sẻ</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Thẻ chia sẻ</div>
         {data ? (
           <>
             <p className="text-sm text-muted">Thẻ 9:16 của buổi gần nhất: rep chuẩn, form, chuỗi ngày và nhóm cơ đã tập.</p>

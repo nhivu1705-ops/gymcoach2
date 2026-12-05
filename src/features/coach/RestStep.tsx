@@ -28,7 +28,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onAdd, onSkip }:
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <Card className="flex flex-col gap-3">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">
           Xong hiệp {set.setNumber}/{set.setsTotal} · {EXERCISES[set.exercise].name}
         </div>
         <div className="flex items-end gap-3">

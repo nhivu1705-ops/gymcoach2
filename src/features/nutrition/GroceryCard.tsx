@@ -26,7 +26,7 @@ export function GroceryCard({ kcal }: { kcal: number | null }) {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Đi chợ</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Đi chợ</div>
         <p className="mt-1 text-sm text-muted">Gom nguyên liệu từ thực đơn gợi ý, tick từng món khi mua.</p>
       </div>
 

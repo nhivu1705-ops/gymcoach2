@@ -11,7 +11,7 @@ export function ChallengesPanel({ sessions, now }: { sessions: readonly SessionR
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Thử thách & huy hiệu</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Thử thách & huy hiệu</div>
           <p className="mt-1 text-sm text-muted">Mục tiêu ngắn hạn để có lý do quay lại mỗi ngày.</p>
         </div>
         <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-muted">

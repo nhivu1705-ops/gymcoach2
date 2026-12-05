@@ -60,7 +60,7 @@ export function LandingPage() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{t("landing.stepsTitle")}</h2>
+        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("landing.stepsTitle")}</h2>
         <ol className="grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s}>

@@ -67,7 +67,7 @@ export function ReminderCard({ sessions }: { sessions: readonly SessionRecord[] 
     <Card className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Nhắc giờ tập</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Nhắc giờ tập</div>
           <p className="mt-1 text-sm text-muted">Chọn giờ và các ngày muốn được nhắc.</p>
         </div>
         <input

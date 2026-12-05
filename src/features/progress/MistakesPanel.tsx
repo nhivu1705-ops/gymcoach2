@@ -38,7 +38,7 @@ export function MistakesPanel() {
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Lỗi đã ghi lại</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Lỗi đã ghi lại</div>
           <p className="mt-1 text-sm text-muted">Ảnh chụp lúc app nhắc sai form. Chỉ lưu trên thiết bị này, không gửi đi đâu.</p>
         </div>
         {sorted.length > 0 && (

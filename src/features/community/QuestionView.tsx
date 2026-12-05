@@ -72,7 +72,7 @@ export function QuestionView({ id }: { id: string }) {
           </Card>
         )}
 
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{q.answers.length} câu trả lời</h2>
+        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{q.answers.length} câu trả lời</h2>
         {q.answers.length === 0 && <p className="text-sm text-muted">Chưa có câu trả lời.</p>}
         {[...q.answers].sort((a, b) => b.helpful - a.helpful).map((a) => (
           <Card key={a.id} className="flex flex-col gap-2">

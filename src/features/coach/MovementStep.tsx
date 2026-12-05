@@ -59,7 +59,7 @@ export function MovementStep({ eyebrow, title, moves, sfxOn, onDone, onSkip }: P
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <div className="text-center">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{eyebrow}</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{eyebrow}</div>
         <div className="mt-1 text-sm text-muted">{title} · {index + 1}/{moves.length}</div>
       </div>
 

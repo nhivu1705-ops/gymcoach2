@@ -21,7 +21,7 @@ export function WaterTracker({ weightKg, todayKey }: { weightKg: number; todayKe
     <Card className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Uống nước hôm nay</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Uống nước hôm nay</div>
           <p className="mt-1 text-sm text-muted">Mục tiêu {target} ml (35 ml × {weightKg} kg, làm tròn 100 ml).</p>
         </div>
         <div className="text-right">

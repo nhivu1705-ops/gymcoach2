@@ -29,7 +29,7 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Cơ bắp hôm nay</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Cơ bắp hôm nay</div>
         <p className="mt-1 text-sm text-muted">Ghi một lần mỗi ngày để app gợi ý nghỉ hay tập nhẹ.</p>
       </div>
 

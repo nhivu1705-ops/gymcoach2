@@ -11,7 +11,7 @@ export function CorrectionsCard({ sessions }: { sessions: readonly SessionRecord
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Sửa lỗi form</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Sửa lỗi form</div>
         <p className="mt-1 text-sm text-muted">Lỗi hay gặp nhất trong các buổi của bạn, và bài nên tập để sửa.</p>
       </div>
       {tips.length === 0 ? (

@@ -11,7 +11,7 @@ export function VolumeCard({ sessions, todayKey }: { sessions: readonly SessionR
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Khối lượng tuần này</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Khối lượng tuần này</div>
         <p className="mt-1 text-sm text-muted">
           Số hiệp mỗi nhóm cơ trong 7 ngày. Mốc: duy trì {VOLUME_LANDMARKS.MV}, phát triển {VOLUME_LANDMARKS.MEV}, tối ưu {VOLUME_LANDMARKS.MAV}, giới hạn {VOLUME_LANDMARKS.MRV}.
         </p>

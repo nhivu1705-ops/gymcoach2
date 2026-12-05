@@ -60,7 +60,7 @@ export function BodyMetrics({ todayKey }: { todayKey: string }) {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Cân nặng & số đo</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Cân nặng & số đo</div>
         <p className="mt-1 text-sm text-muted">Ghi một lần mỗi ngày. Lần ghi cùng ngày sẽ thay thế lần trước.</p>
       </div>
 

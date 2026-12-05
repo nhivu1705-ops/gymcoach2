@@ -94,7 +94,7 @@ export function MuscleHeatmap({ sessions, todayKey }: { sessions: readonly Sessi
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Bản đồ nhóm cơ</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Bản đồ nhóm cơ</div>
         <p className="mt-1 text-sm text-muted">7 ngày gần nhất. Chạm vào một vùng để xem số hiệp.</p>
       </div>
 
