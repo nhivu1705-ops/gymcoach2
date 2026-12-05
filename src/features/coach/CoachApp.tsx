@@ -23,6 +23,7 @@ import { CameraStage, type SourceChoice } from "./CameraStage";
 import { DoneStep } from "./DoneStep";
 import { PlanStep, type QuickWorkout } from "./PlanStep";
 import { RestStep } from "./RestStep";
+import { loadAdvice } from "@/lib/progress/load-advice";
 import { SourcePicker } from "./SourcePicker";
 import { usePoseLandmarker } from "./useMediaPipe";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -301,6 +302,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
             record={record}
             set={set}
             next={nextSet}
+            advice={nextSet && nextSet.setNumber === 1 ? loadAdvice(history, nextSet.exercise, nextSet.targetReps) : null}
             restLeft={state.restLeft}
             onFeel={onFeel}
             onLoad={(weightKg, rir) => dispatch({ type: "LOAD", weightKg, rir })}

@@ -23,6 +23,12 @@
   --color-ok: #3ddc84;
   --color-warn: #ffb347;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Vùng bấm tối thiểu khi đang tập giữa hiệp: tay ướt hoặc đeo găng, nên lớn hơn chuẩn 44px. */
+  --size-tap: 4rem;
+}
+
+@utility tap-target {
+  min-height: var(--size-tap);
 }
 
 html {

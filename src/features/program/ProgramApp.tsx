@@ -18,7 +18,8 @@ import {
 } from "@/lib/onboarding/onboarding";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { CLUSTER_LABEL, CLUSTER_ORDER } from "@/lib/planner/adaptivePlanner";
-import { localDateKey } from "@/lib/progress/history";
+import { HISTORY_KEY, isSessionRecord, localDateKey, type SessionRecord } from "@/lib/progress/history";
+import { daysSinceLastTraining, isReturnFromLayoff } from "@/lib/program/layoff";
 import { parseTime } from "@/lib/reminder/reminder";
 import { newRoutineId, ROUTINES_KEY, isRoutineList, type Routine } from "@/lib/routine/routine";
 import { GOALS, isHoldExercise, type Goal } from "@/lib/session/plan";
@@ -38,6 +39,8 @@ import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { buildProgramIcs, isDateKey } from "@/lib/program/calendar";
 
 const EMPTY_ROUTINES: Routine[] = [];
+const EMPTY_HISTORY: SessionRecord[] = [];
+const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 const noopSubscribe = () => () => {};
 const isProgramOrNull = (v: unknown): v is Program | null => v === null || isProgram(v);
 const isOnboardingOrNull = (v: unknown): v is Onboarding | null => v === null || isOnboarding(v);
@@ -72,6 +75,7 @@ export function ProgramApp() {
   const [program, setProgram] = useStoredValue<Program | null>(PROGRAM_KEY, isProgramOrNull, null);
   const [routines, setRoutines] = useStoredValue<Routine[]>(ROUTINES_KEY, isRoutineList, EMPTY_ROUTINES);
   const [onboarding] = useStoredValue<Onboarding | null>(ONBOARDING_KEY, isOnboardingOrNull, null);
+  const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY_HISTORY);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<ProgramInput>(DEFAULT_FORM);
   const [week, setWeek] = useState(0);
@@ -79,6 +83,10 @@ export function ProgramApp() {
   const today = useSyncExternalStore(noopSubscribe, () => localDateKey(new Date()), () => "");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const calDate = pickedDate ?? today;
+  // Tự bật khi đã nghỉ đủ lâu, nhưng người dùng chọn tay thì giữ lựa chọn đó
+  const since = daysSinceLastTraining(history, today);
+  const layoff = isReturnFromLayoff(history, today);
+  const returnOn = form.returnToTraining ?? layoff;
   const [calTime, setCalTime] = useState("18:00");
   const router = useRouter();
 
@@ -88,7 +96,7 @@ export function ProgramApp() {
   };
 
   const create = () => {
-    const next = buildProgram(form, newRoutineId(), localDateKey(new Date()));
+    const next = buildProgram({ ...form, returnToTraining: returnOn }, newRoutineId(), localDateKey(new Date()));
     setProgram(next);
     setWeek(0);
     setEditing(false);
@@ -187,6 +195,22 @@ export function ProgramApp() {
                 />
               </Field>
 
+              <Field label="Quay lại sau một thời gian nghỉ">
+                <Choice
+                  value={returnOn ? "yes" : "no"}
+                  options={[
+                    { value: "no", label: "Không" },
+                    { value: "yes", label: "Có, tuần 1 nhẹ hơn" },
+                  ]}
+                  onChange={(v) => setForm({ ...form, returnToTraining: v === "yes" })}
+                />
+                {since !== null && (
+                  <div className="text-xs text-muted">
+                    Lần tập gần nhất cách đây {since} ngày.{layoff && form.returnToTraining === undefined ? " Nên chọn Có." : ""}
+                  </div>
+                )}
+              </Field>
+
               <Field label="Ưu tiên nhóm cơ (không bắt buộc)">
                 <Toggles
                   selected={form.focus}
@@ -223,6 +247,7 @@ export function ProgramApp() {
                 <div className="text-lg font-black text-accent-ink">{programLabel(program.input.goal, program.input.daysPerWeek)}</div>
                 <div className="text-sm text-accent-ink/80">
                   {program.input.minutesPerSession} phút · {LEVEL_LABEL[program.input.level]} · {EQUIPMENT_LABEL[program.input.equipment]}
+                  {program.input.returnToTraining ? " · quay lại sau nghỉ" : ""}
                 </div>
               </div>
             </Card>

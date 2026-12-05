@@ -7,6 +7,7 @@ import { EXERCISES } from "@/lib/pose/exercises";
 import { FEELING_LABEL, type Feeling, type SetRecord, topFaults, faultLabel } from "@/lib/session/workout";
 import { attemptUnit, type SetPlan, validUnit } from "@/lib/session/plan";
 import { parseLoadKg } from "@/lib/session/load";
+import { adviceReason, type LoadAdvice } from "@/lib/progress/load-advice";
 
 interface Props {
   record: SetRecord;
@@ -17,12 +18,14 @@ interface Props {
   onLoad: (weightKg: number | null, rir: number | null) => void;
   onAdd: (seconds: number) => void;
   onSkip: () => void;
+  /** Gợi ý tạ cho bài tiếp theo, chỉ hiện khi bài đó bắt đầu từ hiệp 1. */
+  advice: LoadAdvice | null;
 }
 
 const FEELINGS: Feeling[] = ["light", "moderate", "hard"];
 
 // Bước 4a: nghỉ giữa hiệp kèm tổng kết hiệp và cảm nhận
-export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, onSkip }: Props) {
+export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, onSkip, advice }: Props) {
   // Ô tạ giữ chữ người dùng gõ; chỉ gửi lên khi rời ô để không cập nhật theo từng phím
   const [weightText, setWeightText] = useState(record.weightKg === null || record.weightKg === undefined ? "" : String(record.weightKg));
   const top = topFaults([record], 1)[0];
@@ -59,16 +62,22 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
             </span>
           </ProgressRing>
           <div className="flex w-full gap-2">
-            <button type="button" onClick={() => onAdd(15)} className="flex-1 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm font-semibold">
+            <button type="button" onClick={() => onAdd(15)} className="tap-target flex-1 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm font-semibold">
               +15s
             </button>
-            <button type="button" onClick={onSkip} className="flex-1 rounded-full bg-accent px-3 py-2.5 text-sm font-black text-accent-ink">
+            <button type="button" onClick={onSkip} className="tap-target flex-1 rounded-full bg-accent px-3 py-2.5 text-sm font-black text-accent-ink">
               Bỏ qua
             </button>
           </div>
           {next && (
             <div className="text-xs text-muted">
               Tiếp theo: {EXERCISES[next.exercise].name}, hiệp {next.setNumber}/{next.setsTotal}
+            </div>
+          )}
+          {next && advice && next.setNumber === 1 && (
+            <div className="w-full rounded-xl bg-surface-2 p-3 text-left text-sm">
+              <div className="font-bold">Gợi ý tạ cho {EXERCISES[next.exercise].name}: {advice.weightKg} kg</div>
+              <div className="text-xs text-muted">{adviceReason(advice)}</div>
             </div>
           )}
         </Card>
@@ -85,7 +94,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
                 type="button"
                 aria-pressed={active}
                 onClick={() => onFeel(f)}
-                className={`rounded-xl border px-2 py-3 text-sm font-bold ${
+                className={`tap-target rounded-xl border px-2 py-3 text-sm font-bold ${
                   active ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"
                 }`}
               >
@@ -124,7 +133,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
                   type="button"
                   aria-pressed={active}
                   onClick={() => onLoad(parseLoadKg(weightText), n)}
-                  className={`rounded-xl border px-2 py-2.5 text-sm font-bold ${active ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"}`}
+                  className={`tap-target rounded-xl border px-2 py-2.5 text-sm font-bold ${active ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"}`}
                 >
                   {n === 4 ? "4+" : n}
                 </button>
@@ -135,7 +144,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
       </Card>
 
       {isLast && (
-        <button type="button" onClick={onSkip} className="rounded-2xl bg-accent px-5 py-4 text-base font-black text-accent-ink">
+        <button type="button" onClick={onSkip} className="tap-target rounded-2xl bg-accent px-5 py-4 text-base font-black text-accent-ink">
           Xem tổng kết buổi tập
         </button>
       )}

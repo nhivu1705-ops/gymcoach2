@@ -31,6 +31,8 @@ export interface ProgramInput {
   injuries: InjuryZone[];
   /** Nhóm cơ muốn ưu tiên: được thêm một bài ở mỗi buổi có nhóm đó. */
   focus: Cluster[];
+  /** Quay lại sau một thời gian nghỉ: tuần 1 chỉ tập một nửa số hiệp. Thiếu trường nghĩa là không. */
+  returnToTraining?: boolean;
 }
 
 export interface ProgramItem {
@@ -89,20 +91,21 @@ export function usableExercises(cluster: Cluster, input: Pick<ProgramInput, "lev
 }
 
 /** Số hiệp và rep của một bài trong tuần `week` (0-based). Chỉ đổi theo tuần, không đổi theo buổi. */
-export function weekParams(goal: Goal, id: ExerciseId, week: number): { sets: number; target: number } {
+export function weekParams(goal: Goal, id: ExerciseId, week: number, eased = false): { sets: number; target: number } {
   const base = GOALS[goal].sets;
   const baseTarget = targetOf(goal, id);
   const hold = isHoldExercise(id);
   const peakTarget = baseTarget + (hold ? PEAK_EXTRA_HOLD_SEC : PEAK_EXTRA_REPS);
-  if (week === 0) return { sets: base, target: baseTarget };
+  // Quay lại sau nghỉ: tuần đầu một nửa số hiệp (tối thiểu 1), rep giữ nguyên để cơ thể làm quen lại
+  if (week === 0) return eased ? { sets: Math.max(1, Math.ceil(base / 2)), target: baseTarget } : { sets: base, target: baseTarget };
   if (week === 1) return { sets: Math.min(MAX_SETS, base + 1), target: baseTarget };
   if (week === 2) return { sets: Math.min(MAX_SETS, base + 1), target: peakTarget };
   return { sets: Math.max(1, Math.ceil(base / 2)), target: baseTarget };
 }
 
-function itemsFor(goal: Goal, exercises: readonly ExerciseId[], week: number): ProgramItem[] {
+function itemsFor(goal: Goal, exercises: readonly ExerciseId[], week: number, eased = false): ProgramItem[] {
   return exercises.map((exercise) => {
-    const p = weekParams(goal, exercise, week);
+    const p = weekParams(goal, exercise, week, eased);
     return { exercise, sets: p.sets, target: p.target, restSec: GOALS[goal].restSec };
   });
 }
@@ -174,11 +177,12 @@ export function buildProgram(input: ProgramInput, id: string, createdAt: string)
     return { label, exercises };
   });
 
+  const eased = input.returnToTraining === true;
   const weeks: ProgramWeek[] = Array.from({ length: PROGRAM_WEEKS }, (_, w) => ({
     index: w,
     deload: w === PROGRAM_WEEKS - 1,
     days: baseDays.map((d) => {
-      const items = itemsFor(input.goal, d.exercises, w);
+      const items = itemsFor(input.goal, d.exercises, w, eased);
       return { label: d.label, items, estimatedMinutes: minutesOf(items) };
     }),
   }));
@@ -211,7 +215,8 @@ function isInput(v: unknown): v is ProgramInput {
     Array.isArray(v.injuries) &&
     v.injuries.every((z) => typeof z === "string" && (INJURY_ZONES as readonly string[]).includes(z)) &&
     Array.isArray(v.focus) &&
-    v.focus.every(isCluster)
+    v.focus.every(isCluster) &&
+    (v.returnToTraining === undefined || typeof v.returnToTraining === "boolean")
   );
 }
 

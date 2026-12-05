@@ -7,7 +7,9 @@ import { localDateKey, type SessionRecord } from "@/lib/progress/history";
 import { loadInjuries } from "@/lib/session/injury";
 import { buildTodayPlan, loadTodayInputs, todayPlanSummary } from "@/lib/planner/today-plan";
 import { isOnboarding, loadOnboarding, ONBOARDING_KEY, type Onboarding } from "@/lib/onboarding/onboarding";
-import { summarizeRecent, type ChatMessage, type CoachContext } from "@/lib/coach-chat/context";
+import { contextLines, summarizeRecent, type ChatMessage, type CoachContext } from "@/lib/coach-chat/context";
+import { PT_KNOWLEDGE } from "@/data/pt-knowledge";
+import { EXERCISES } from "@/lib/pose/exercises";
 import { matchAutoReply, type AutoRule } from "@/lib/coach-chat/auto-reply";
 import { CHAT_RULES } from "@/data/chat-rules";
 import { GOALS, type Goal } from "@/lib/session/plan";
@@ -64,6 +66,35 @@ function collectContext(history: readonly SessionRecord[]): CoachContext {
       ? `${SORENESS_LABEL[todaySoreness.level]}${todaySoreness.regions.length ? `: ${todaySoreness.regions.map(regionLabel).join(", ")}` : ""}`
       : null,
   };
+}
+
+/** Thẻ giải thích những gì AI nhận được. Dòng hiện đúng như gửi đi, tính khi người dùng mở thẻ. */
+function AiContextPanel({ history }: { history: readonly SessionRecord[] }) {
+  const [lines, setLines] = useState<string[] | null>(null);
+  return (
+    <details
+      className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm"
+      onToggle={(e) => {
+        if (e.currentTarget.open) setLines(contextLines(collectContext(history)));
+      }}
+    >
+      <summary className="cursor-pointer font-bold">AI thấy gì?</summary>
+      <div className="mt-3 flex flex-col gap-2 text-muted">
+        <p>
+          Mỗi câu hỏi kèm tóm tắt dưới đây, cộng {PT_KNOWLEDGE.length} mục kiến thức PT và danh mục {Object.keys(EXERCISES).length} bài AI của app. Không gửi toàn bộ lịch sử.
+        </p>
+        {lines ? (
+          <ul className="flex flex-col gap-1 whitespace-pre-wrap font-mono text-xs">
+            {lines.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs">Đang tải…</p>
+        )}
+      </div>
+    </details>
+  );
 }
 
 const LINKS = [
@@ -174,6 +205,7 @@ export function ChatApp() {
         }
       />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 md:p-8">
+        {mode === "ai" && <AiContextPanel history={history} />}
         <div role="tablist" aria-label="Kiểu trò chuyện" className="grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-surface p-1">
           {([["ai", "Hỏi AI"], ["pt", "Nhắn PT thật"]] as const).map(([key, label]) => (
             <button
