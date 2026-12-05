@@ -11,16 +11,18 @@ export type NavItem = {
   icon: NavIconName;
   /** Hiện trên thanh dưới điện thoại. Các mục còn lại chỉ có trên sidebar. */
   mobile: boolean;
+  /** Nhóm trên sidebar. Không có nhóm thì hiện phẳng (khu quản trị). */
+  group?: MessageKey;
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "nav.home", short: "nav.short.home", icon: "home", mobile: true },
-  { href: "/coach", label: "nav.coach", short: "nav.short.coach", icon: "coach", mobile: true },
-  { href: "/library", label: "nav.library", short: "nav.short.library", icon: "library", mobile: true },
-  { href: "/nutrition", label: "nav.nutrition", short: "nav.short.nutrition", icon: "nutrition", mobile: true },
-  { href: "/progress", label: "nav.progress", short: "nav.short.progress", icon: "progress", mobile: true },
-  { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false },
-  { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false },
+  { href: "/", label: "nav.home", short: "nav.short.home", icon: "home", mobile: true, group: "nav.group.today" },
+  { href: "/coach", label: "nav.coach", short: "nav.short.coach", icon: "coach", mobile: true, group: "nav.group.train" },
+  { href: "/library", label: "nav.library", short: "nav.short.library", icon: "library", mobile: true, group: "nav.group.train" },
+  { href: "/nutrition", label: "nav.nutrition", short: "nav.short.nutrition", icon: "nutrition", mobile: true, group: "nav.group.track" },
+  { href: "/progress", label: "nav.progress", short: "nav.short.progress", icon: "progress", mobile: true, group: "nav.group.track" },
+  { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false, group: "nav.group.help" },
+  { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false, group: "nav.group.help" },
 ];
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */

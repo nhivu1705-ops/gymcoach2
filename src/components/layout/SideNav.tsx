@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ADMIN_NAV_ITEMS, NAV_ITEMS } from "./nav-items";
@@ -21,23 +22,31 @@ export function SideNav() {
         GYM<span className="text-accent">COACH</span>
       </div>
       <nav aria-label={t("nav.aria.main")} className="flex flex-col gap-1">
-        {items.map((item) => {
+        {items.map((item, i) => {
           const active = pathname === item.href;
+          // Tiêu đề nhóm chỉ hiện khi bắt đầu một nhóm mới, để các mục cùng việc đứng cạnh nhau
+          const newGroup = item.group !== undefined && item.group !== items[i - 1]?.group;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                active ? "bg-accent/12 text-accent" : "text-muted hover:bg-white/5 hover:text-text"
-              }`}
-            >
-              {active && (
-                <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />
+            <Fragment key={item.href}>
+              {newGroup && (
+                <div className="mt-4 px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted first:mt-0">
+                  {t(item.group!)}
+                </div>
               )}
-              <NavIcon name={item.icon} className="h-5 w-5" />
-              {t(item.label)}
-            </Link>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  active ? "bg-accent/12 text-accent" : "text-muted hover:bg-white/5 hover:text-text"
+                }`}
+              >
+                {active && (
+                  <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />
+                )}
+                <NavIcon name={item.icon} className="h-5 w-5" />
+                {t(item.label)}
+              </Link>
+            </Fragment>
           );
         })}
       </nav>
