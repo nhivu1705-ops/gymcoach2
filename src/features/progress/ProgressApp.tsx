@@ -251,7 +251,11 @@ function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
                       <li key={i} className="flex items-center justify-between gap-3 py-2">
                         <span>
                           {EXERCISES[set.exercise].name} · hiệp {set.setNumber}
-                          <span className="block text-xs text-muted">{set.feeling ? FEELING_LABEL[set.feeling] : "Chưa chọn cảm nhận"}</span>
+                          <span className="block text-xs text-muted">
+                            {set.feeling ? FEELING_LABEL[set.feeling] : "Chưa chọn cảm nhận"}
+                            {set.weightKg ? ` · ${set.weightKg} kg` : ""}
+                            {set.rir !== null && set.rir !== undefined ? ` · RIR ${set.rir}` : ""}
+                          </span>
                         </span>
                         <span className="tabular-nums">
                           {set.validReps}/{set.totalAttempts}

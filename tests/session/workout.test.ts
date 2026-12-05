@@ -122,7 +122,7 @@ describe("Form trước, số sau", () => {
   it("gom lỗi nặng và nhẹ, sắp theo số lần, có nhãn tiếng Việt", () => {
     let c = recordRep({}, { reachedGoal: true, majorFaults: ["torso"], minorFaults: ["kneeCave"] });
     c = recordRep(c, { reachedGoal: true, majorFaults: ["torso"], minorFaults: [] });
-    const s = { ...createWorkout("base"), records: [{ setIndex: 0, exercise: "squat" as const, setNumber: 1, feeling: null, validReps: 0, totalAttempts: 2, faultCounts: c }] };
+    const s = { ...createWorkout("base"), records: [{ setIndex: 0, exercise: "squat" as const, setNumber: 1, feeling: null, weightKg: null, rir: null, validReps: 0, totalAttempts: 2, faultCounts: c }] };
     const top = topFaults(s.records);
     expect(top[0]).toMatchObject({ id: "torso", count: 2, label: "Lưng cúi quá nhiều" });
     expect(top[1]).toMatchObject({ id: "kneeCave", count: 1, label: "Chụm gối" });

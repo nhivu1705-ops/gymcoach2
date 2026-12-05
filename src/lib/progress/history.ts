@@ -3,6 +3,7 @@ import { EXERCISES, type ExerciseId } from "../pose/exercises";
 import { isHoldExercise, type Goal } from "../session/plan";
 import { faultLabel, type Feeling } from "../session/workout";
 import { readJSON, writeJSON, type StorageLike } from "../storage";
+import { isLoadKg, isRir } from "../session/load";
 
 export interface SessionSet {
   exercise: ExerciseId;
@@ -13,6 +14,10 @@ export interface SessionSet {
   totalAttempts: number;
   feeling: Feeling | null;
   faultCounts: Record<string, number>;
+  /** Tạ đã dùng, kg. Thiếu hoặc null nghĩa là không ghi. Dữ liệu cũ không có trường này vẫn hợp lệ. */
+  weightKg?: number | null;
+  /** RIR của hiệp. Thiếu hoặc null nghĩa là không ghi. */
+  rir?: number | null;
 }
 
 export interface SessionRecord {
@@ -39,7 +44,9 @@ function isSet(v: unknown): v is SessionSet {
     typeof s.totalAttempts === "number" &&
     FEELINGS.includes(s.feeling as Feeling | null) &&
     typeof s.faultCounts === "object" &&
-    s.faultCounts !== null
+    s.faultCounts !== null &&
+    (s.weightKg === undefined || s.weightKg === null || isLoadKg(s.weightKg)) &&
+    (s.rir === undefined || s.rir === null || isRir(s.rir))
   );
 }
 

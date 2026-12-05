@@ -85,6 +85,8 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
           totalAttempts: r.totalAttempts,
           feeling: r.feeling,
           faultCounts: r.faultCounts,
+          weightKg: r.weightKg,
+          rir: r.rir,
         };
       }),
     };
@@ -295,11 +297,13 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
       {state.stage === "rest" && set && record && (
         <div className="p-5 md:p-8">
           <RestStep
+            key={state.cursor}
             record={record}
             set={set}
             next={nextSet}
             restLeft={state.restLeft}
             onFeel={onFeel}
+            onLoad={(weightKg, rir) => dispatch({ type: "LOAD", weightKg, rir })}
             onAdd={(seconds) => dispatch({ type: "ADD_REST", seconds })}
             onSkip={() => dispatch({ type: "SKIP_REST" })}
           />

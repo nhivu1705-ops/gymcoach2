@@ -2,6 +2,7 @@
 // Hàm thuần: mọi thời gian và kết quả rep được truyền vào qua sự kiện.
 import { EXERCISES, type ExerciseId } from "../pose/exercises";
 import { buildSets, type Goal, type SetPlan, TODAY_EXERCISES } from "./plan";
+import { isLoadKg, isRir } from "./load";
 
 export type Stage = "plan" | "calibrate" | "active" | "rest" | "done";
 export type Feeling = "light" | "moderate" | "hard";
@@ -24,6 +25,10 @@ export interface SetRecord extends SetStats {
   exercise: ExerciseId;
   setNumber: number;
   feeling: Feeling | null;
+  /** Tạ đã dùng, kg. Null nếu không ghi (bài bodyweight hoặc bỏ qua). */
+  weightKg: number | null;
+  /** Số rep còn có thể làm thêm khi dừng hiệp. Null nếu không ghi. */
+  rir: number | null;
 }
 
 export interface WorkoutState {
@@ -46,6 +51,7 @@ export type WorkoutEvent =
   | { type: "CALIBRATED" }
   | { type: "SET_DONE"; stats: SetStats }
   | { type: "FEEL"; feeling: Feeling }
+  | { type: "LOAD"; weightKg: number | null; rir: number | null }
   | { type: "TICK" }
   | { type: "ADD_REST"; seconds: number }
   | { type: "SKIP_REST" }
@@ -86,6 +92,8 @@ export function workoutReducer(state: WorkoutState, ev: WorkoutEvent): WorkoutSt
         exercise: set.exercise,
         setNumber: set.setNumber,
         feeling: null,
+        weightKg: null,
+        rir: null,
       };
       return {
         ...state,
@@ -100,6 +108,17 @@ export function workoutReducer(state: WorkoutState, ev: WorkoutEvent): WorkoutSt
       return {
         ...state,
         records: state.records.map((r) => (r.setIndex === state.cursor ? { ...r, feeling: ev.feeling } : r)),
+      };
+    }
+
+    case "LOAD": {
+      if (state.stage !== "rest") return state;
+      // Giá trị sai bị đưa về null ngay trong reducer, để mọi nơi gọi đều an toàn
+      const weightKg = ev.weightKg !== null && isLoadKg(ev.weightKg) ? ev.weightKg : null;
+      const rir = ev.rir !== null && isRir(ev.rir) ? ev.rir : null;
+      return {
+        ...state,
+        records: state.records.map((r) => (r.setIndex === state.cursor ? { ...r, weightKg, rir } : r)),
       };
     }
 

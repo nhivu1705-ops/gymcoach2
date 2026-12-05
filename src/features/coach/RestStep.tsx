@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { EXERCISES } from "@/lib/pose/exercises";
 import { FEELING_LABEL, type Feeling, type SetRecord, topFaults, faultLabel } from "@/lib/session/workout";
 import { attemptUnit, type SetPlan, validUnit } from "@/lib/session/plan";
+import { parseLoadKg } from "@/lib/session/load";
 
 interface Props {
   record: SetRecord;
@@ -12,6 +14,7 @@ interface Props {
   next: SetPlan | null;
   restLeft: number;
   onFeel: (f: Feeling) => void;
+  onLoad: (weightKg: number | null, rir: number | null) => void;
   onAdd: (seconds: number) => void;
   onSkip: () => void;
 }
@@ -19,7 +22,9 @@ interface Props {
 const FEELINGS: Feeling[] = ["light", "moderate", "hard"];
 
 // Bước 4a: nghỉ giữa hiệp kèm tổng kết hiệp và cảm nhận
-export function RestStep({ record, set, next, restLeft, onFeel, onAdd, onSkip }: Props) {
+export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, onSkip }: Props) {
+  // Ô tạ giữ chữ người dùng gõ; chỉ gửi lên khi rời ô để không cập nhật theo từng phím
+  const [weightText, setWeightText] = useState(record.weightKg === null || record.weightKg === undefined ? "" : String(record.weightKg));
   const top = topFaults([record], 1)[0];
   const mm = Math.floor(restLeft / 60);
   const ss = String(restLeft % 60).padStart(2, "0");
@@ -88,6 +93,44 @@ export function RestStep({ record, set, next, restLeft, onFeel, onAdd, onSkip }:
               </button>
             );
           })}
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <div>
+          <div className="font-bold">Tạ và còn dư bao nhiêu rep?</div>
+          <div className="text-xs text-muted">Không bắt buộc. Ghi lại để theo dõi tạ tăng dần qua các buổi.</div>
+        </div>
+        <label className="flex items-center gap-3">
+          <span className="w-16 text-sm text-muted">Tạ (kg)</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={weightText}
+            placeholder="vd: 60"
+            onChange={(e) => setWeightText(e.target.value)}
+            onBlur={() => onLoad(parseLoadKg(weightText), record.rir ?? null)}
+            className="min-w-0 flex-1 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm text-text outline-none focus:border-accent"
+          />
+        </label>
+        <div className="flex items-center gap-2">
+          <span className="w-16 shrink-0 text-sm text-muted">RIR</span>
+          <div className="grid flex-1 grid-cols-5 gap-2">
+            {[0, 1, 2, 3, 4].map((n) => {
+              const active = record.rir === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onLoad(parseLoadKg(weightText), n)}
+                  className={`rounded-xl border px-2 py-2.5 text-sm font-bold ${active ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"}`}
+                >
+                  {n === 4 ? "4+" : n}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </Card>
 
