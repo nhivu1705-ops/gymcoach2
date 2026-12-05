@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
 import { MuscleHeatmap } from "@/features/progress/MuscleHeatmap";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { useTodayPlan } from "@/features/planner/useTodayPlan";
@@ -35,6 +36,10 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
   const stats = dashboardStats(history, now, onboarding.daysPerWeek);
   const heat = muscleHeatStats(history, todayKey, 7);
 
+  const advice = deloadAdvice(history);
+  // Một tín hiệu quan trọng nhất hôm nay, giống ý tưởng "the one signal that matters today"
+  const signal = advice.recommend ? advice.reason : dashboardTip(stats, injuries.length);
+
   return (
     <>
       <PageHeader
@@ -47,36 +52,37 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
           </Link>
         }
       />
-      <div className="flex flex-col gap-5 p-5 md:p-8">
-        <StatRow stats={stats} />
-
-        <div className="grid gap-5 lg:grid-cols-2">
-          <ActivityCard stats={stats} />
-          <TodayCard plan={plan} />
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col gap-5">
-            <MuscleHeatmap sessions={history} todayKey={todayKey} />
-            <SorenessCard todayKey={todayKey} heat={heat} />
-          </div>
-          <div className="flex flex-col gap-5">
-            <Card className="flex flex-col gap-2">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.tip.title")}</div>
-              <p className="text-sm text-text">{deloadAdvice(history).recommend ? deloadAdvice(history).reason : dashboardTip(stats, injuries.length)}</p>
-              <Link href="/onboarding" className="w-fit text-sm font-semibold text-accent hover:underline">
-                {t("dash.tip.change")}
-              </Link>
-            </Card>
-            <Link href="/chat" className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent p-5 transition-colors hover:border-accent/40">
-              <div>
-                <div className="font-black">{t("dash.ai.title")}</div>
-                <p className="text-sm text-muted">{t("dash.ai.text")}</p>
-              </div>
-              <span className="text-accent transition-transform group-hover:translate-x-1" aria-hidden>→</span>
+      <div className="flex flex-col gap-10 p-5 md:p-8">
+        <Section id="sec-today" title={t("dash.sec.today")} hint={t("dash.sec.todayHint")}>
+          <Card className="flex flex-col gap-2 border-accent/30 bg-gradient-to-br from-accent/15 via-zinc-900/70 to-zinc-900/70">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.signal")}</div>
+            <p className="text-base font-semibold text-text">{signal}</p>
+            <Link href="/onboarding" className="w-fit text-sm font-semibold text-accent hover:underline">
+              {t("dash.tip.change")}
             </Link>
-          </div>
-        </div>
+          </Card>
+          <TodayCard plan={plan} />
+        </Section>
+
+        <Section id="sec-week" title={t("dash.sec.week")} hint={t("dash.sec.weekHint")}>
+          <StatRow stats={stats} />
+          <ActivityCard stats={stats} />
+        </Section>
+
+        <Section id="sec-body" title={t("dash.sec.body")} hint={t("dash.sec.bodyHint")}>
+          <MuscleHeatmap sessions={history} todayKey={todayKey} />
+          <SorenessCard todayKey={todayKey} heat={heat} />
+        </Section>
+
+        <Section id="sec-ask" title={t("dash.sec.ask")} hint={t("dash.sec.askHint")}>
+          <Link href="/chat" className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent p-5 transition-colors hover:border-accent/40">
+            <div>
+              <div className="font-black">{t("dash.ai.title")}</div>
+              <p className="text-sm text-muted">{t("dash.ai.text")}</p>
+            </div>
+            <span className="text-accent transition-transform group-hover:translate-x-1" aria-hidden>→</span>
+          </Link>
+        </Section>
       </div>
     </>
   );

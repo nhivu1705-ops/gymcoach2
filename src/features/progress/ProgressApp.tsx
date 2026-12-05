@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -209,19 +210,6 @@ export function ProgressApp() {
         </Section>
       </div>
     </>
-  );
-}
-
-// Một mục lớn của trang: tiêu đề, một dòng mô tả, rồi các thẻ bên trong
-function Section({ id, title, hint, children }: { id: string; title: string; hint: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1 border-b border-border pb-3">
-        <h2 id={id} className="text-lg font-black tracking-tight">{title}</h2>
-        <p className="text-sm text-muted">{hint}</p>
-      </div>
-      {children}
-    </section>
   );
 }
 

@@ -85,6 +85,15 @@ export const VI = {
   "dash.tip.change": "Đổi mục tiêu và lịch tập →",
   "dash.ai.title": "Hỏi PT AI",
   "dash.ai.text": "Mệt quá, đau chỗ nào, hay muốn đổi bài? Hỏi trực tiếp.",
+  "dash.signal": "Tín hiệu quan trọng nhất hôm nay",
+  "dash.sec.today": "Hôm nay",
+  "dash.sec.todayHint": "Buổi tập và tín hiệu cần chú ý trước khi bắt đầu.",
+  "dash.sec.week": "Tuần này",
+  "dash.sec.weekHint": "Số buổi, số phút tập và nhịp ngày trong tuần.",
+  "dash.sec.body": "Cơ thể & phục hồi",
+  "dash.sec.bodyHint": "Nhóm cơ đã tập và cảm giác mỏi sau các buổi gần đây.",
+  "dash.sec.ask": "Hỏi thêm",
+  "dash.sec.askHint": "Cần đổi bài, báo đau hay hỏi thêm về buổi tập?",
 } as const;
 
 export type MessageKey = keyof typeof VI;
@@ -175,4 +184,13 @@ export const EN: Record<MessageKey, string> = {
   "dash.tip.change": "Change goal and schedule →",
   "dash.ai.title": "Ask the AI coach",
   "dash.ai.text": "Tired, sore somewhere, or want to swap an exercise? Ask directly.",
+  "dash.signal": "The one signal that matters today",
+  "dash.sec.today": "Today",
+  "dash.sec.todayHint": "Today's workout and the signal to watch before you start.",
+  "dash.sec.week": "This week",
+  "dash.sec.weekHint": "Sessions, minutes trained and your rhythm across the week.",
+  "dash.sec.body": "Body & recovery",
+  "dash.sec.bodyHint": "Muscle groups trained and soreness from recent sessions.",
+  "dash.sec.ask": "Ask more",
+  "dash.sec.askHint": "Want to swap an exercise, report pain or ask about the workout?",
 };
