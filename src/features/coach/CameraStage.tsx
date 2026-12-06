@@ -169,7 +169,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     };
 
     // Đọc mọi lỗi đang có, lỗi nặng trước. Mỗi lỗi có cooldown riêng nên không bị đọc lặp mỗi frame.
-    const speakFaults = (faults: readonly FaultCue[], now: number) => {
+    const speakRepFaults = (faults: readonly FaultCue[], now: number) => {
+      for (const f of faults) speak(policy.repCue(cueSpeech(f.cue, f.joints), now, f.id));
+    };
+    // Bài giữ tư thế không có rep nên dùng cooldown theo thời gian
+    const speakHoldFaults = (faults: readonly FaultCue[], now: number) => {
       for (const f of faults) speak(policy.cue(cueSpeech(f.cue, f.joints), now, f.id));
     };
 
@@ -253,7 +257,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           speak({ kind: "count", text: `Giữ được ${h.validSeconds} giây` });
         }
         if (h.cue) {
-          speakFaults(h.faultCues, now);
+          speakHoldFaults(h.faultCues, now);
           warnSound(now);
           if (snapRef.current.shouldCapture(now)) {
             void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: h.cue });
@@ -294,7 +298,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         playOn("repSuccess");
       }
       if (r.cue) {
-        speakFaults(r.faultCues, now);
+        speakRepFaults(r.faultCues, now);
         warnSound(now);
         if (snapRef.current.shouldCapture(now)) {
           void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: r.cue });

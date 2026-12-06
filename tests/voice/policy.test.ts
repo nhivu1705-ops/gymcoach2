@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createSpeechPolicy } from "@/lib/voice/policy";
+import type { RepSummary } from "@/lib/pose/repCounter";
+
+const rep = (over: Partial<RepSummary> = {}): RepSummary => ({
+  index: 1, valid: true, reachedGoal: true, minPrimary: 80, durationMs: 2000,
+  majorFaults: [], minorFaults: [], ...over,
+});
 
 describe("createSpeechPolicy", () => {
   it("cùng một lỗi bị giới hạn bởi cooldown 3 giây", () => {
@@ -30,5 +36,26 @@ describe("createSpeechPolicy", () => {
     expect(p.countdown(1)?.text).toBe("Một");
     expect(p.countdown(null)).toBeNull();
     expect(p.start().text).toBe("Bắt đầu");
+  });
+});
+
+describe("repCue: mỗi lỗi một lần mỗi rep", () => {
+  it("cùng một lỗi không được đọc lại trong cùng rep, dù đã hết cooldown", () => {
+    const p = createSpeechPolicy({ cueCooldownMs: 3000 });
+    expect(p.repCue("Đẩy hông ra sau", 0, "hip")?.text).toBe("Đẩy hông ra sau");
+    expect(p.repCue("Đẩy hông ra sau", 5000, "hip")).toBeNull();
+  });
+
+  it("sang rep mới thì lỗi còn lại được nhắc lại", () => {
+    const p = createSpeechPolicy({ cueCooldownMs: 3000 });
+    p.repCue("Đẩy hông ra sau", 0, "hip");
+    p.afterRep(rep({ majorFaults: ["hip"] }));
+    expect(p.repCue("Đẩy hông ra sau", 5000, "hip")?.text).toBe("Đẩy hông ra sau");
+  });
+
+  it("các lỗi khác nhau trong cùng rep đều được đọc một lần", () => {
+    const p = createSpeechPolicy();
+    expect(p.repCue("Giữ lưng thẳng", 0, "torso")).not.toBeNull();
+    expect(p.repCue("Đẩy hông ra sau", 0, "hip")).not.toBeNull();
   });
 });
