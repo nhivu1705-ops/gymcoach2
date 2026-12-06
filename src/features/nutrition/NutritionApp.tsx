@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -116,6 +117,15 @@ export function NutritionApp() {
         description="Nhập số đo để tính calo và macros, nhận thực đơn gợi ý, tick món đã ăn và theo dõi calo trong ngày."
       />
       <div className="p-5 pb-0 md:p-8 md:pb-0">
+        {/* Ảnh minh họa do công cụ tạo, không phải ảnh món thật; không mang thông tin dinh dưỡng */}
+        <Image
+          src="/images/meal-plan.jpg"
+          alt="Đĩa ức gà, cơm, rau xanh và trái cây tươi"
+          width={1600}
+          height={900}
+          sizes="(min-width: 1024px) 900px, 100vw"
+          className="mb-5 aspect-video w-full rounded-3xl border border-border object-cover"
+        />
         <FoodScanner date={todayKey ?? ""} onAdd={(entry) => setFoodLog([...foodLog, entry])} />
       </div>
       <div className="grid gap-5 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
