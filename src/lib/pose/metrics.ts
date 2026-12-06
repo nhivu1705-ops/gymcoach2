@@ -18,7 +18,14 @@ export type MetricDef =
    * Gót nhấc khỏi sàn: mũi chân thấp hơn gót (y lớn hơn) bao nhiêu, chia cho chiều dài chân
    * (hông→cổ chân). Dương = gót đã nhấc. Khớp khuất thì không đo.
    */
-  | { kind: "heelLift"; agg: Aggregate };
+  | { kind: "heelLift"; agg: Aggregate }
+  /**
+   * Độ lệch có dấu của joints[1] khỏi đường nối joints[0]–joints[2], tính bằng độ.
+   * Dương: khớp giữa nhô lên trên đường nối (hông hếch lên khi chống đẩy).
+   * Âm: khớp giữa võng xuống (hông võng). Hai đầu được sắp theo hoành độ nên dấu không
+   * phụ thuộc người đang hướng sang trái hay phải.
+   */
+  | { kind: "bend"; joints: [Joint, Joint, Joint]; agg: Aggregate };
 
 function aggregate(values: number[], agg: Aggregate): number | null {
   if (values.length === 0) return null;
@@ -50,6 +57,21 @@ export function measure(def: MetricDef, lm: Landmarks): number | null {
         if (!top || !bottom) continue;
         const v = leanFromVerticalDeg(top, bottom);
         if (v !== null) values.push(v);
+      }
+      return aggregate(values, def.agg);
+    }
+    case "bend": {
+      const values: number[] = [];
+      for (const side of SIDES) {
+        const [a, b, c] = def.joints.map((j) => getJoint(lm, j, side));
+        if (!a || !b || !c) continue;
+        const dev = lineDeviationDeg(a, b, c);
+        if (dev === null) continue;
+        const [p, q] = a.x <= c.x ? [a, c] : [c, a];
+        const dx = q.x - p.x;
+        if (Math.abs(dx) < 1e-6) continue; // đường nối thẳng đứng, không xác định được trên/dưới
+        const yLine = p.y + ((q.y - p.y) * (b.x - p.x)) / dx;
+        values.push(b.y < yLine ? dev : -dev);
       }
       return aggregate(values, def.agg);
     }

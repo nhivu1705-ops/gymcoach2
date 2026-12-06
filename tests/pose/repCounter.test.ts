@@ -99,8 +99,17 @@ describe("push-up", () => {
     expect(last(rs).totalAttempts).toBe(1);
   });
 
-  it("hông võng là lỗi nặng: có attempt nhưng không có rep chuẩn", () => {
+  it("hông hếch lên (chổng mông) là lỗi nặng riêng, không bị nhầm thành hông võng", () => {
     const rs = run(PUSHUP, pushupFrames(PUSH_DEEP, 140));
+    expect(last(rs).validReps).toBe(0);
+    const done = rs.find((r) => r.completedRep)!.completedRep!;
+    expect(done.majorFaults).toEqual(["pike"]);
+    const during = rs.find((r) => r.activeFaults.includes("pike"))!;
+    expect(during.cue).toContain("Hạ hông xuống");
+  });
+
+  it("hông võng là lỗi nặng: có attempt nhưng không có rep chuẩn", () => {
+    const rs = run(PUSHUP, pushupFrames(PUSH_DEEP, 220));
     expect(last(rs).validReps).toBe(0);
     expect(last(rs).totalAttempts).toBe(1);
     const done = rs.find((r) => r.completedRep)!.completedRep!;

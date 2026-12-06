@@ -10,7 +10,9 @@ export const PUSHUP: ExerciseConfig = {
   requiredJoints: ["shoulder", "elbow", "wrist", "hip", "ankle"],
   metrics: {
     primary: { kind: "angle", joints: ["shoulder", "elbow", "wrist"], agg: "mean" },
-    sag: { kind: "line", joints: ["shoulder", "hip", "ankle"], agg: "max" },
+    // Âm: hông võng xuống. Dương: hông hếch lên (chổng mông).
+    sag: { kind: "bend", joints: ["shoulder", "hip", "ankle"], agg: "min" },
+    pike: { kind: "bend", joints: ["shoulder", "hip", "ankle"], agg: "max" },
   },
   descendBelow: 140,
   ascendAbove: 155,
@@ -21,10 +23,20 @@ export const PUSHUP: ExerciseConfig = {
       label: "Hông võng",
       severity: "major",
       metric: "sag",
+      when: "below",
+      threshold: -20,
+      highlight: ["hip"],
+      cue: "Giữ thân thẳng, siết bụng và mông",
+    },
+    {
+      id: "pike",
+      label: "Hông hếch lên",
+      severity: "major",
+      metric: "pike",
       when: "above",
       threshold: 20,
       highlight: ["hip"],
-      cue: "Giữ thân thẳng, siết bụng và mông",
+      cue: "Hạ hông xuống, giữ thân thẳng",
     },
   ],
 };
