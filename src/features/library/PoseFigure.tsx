@@ -11,9 +11,10 @@ const BONES: ReadonlyArray<readonly [Joint, Joint, number]> = [
   ["knee", "foot", 8],
 ];
 const HEAD_RADIUS = 9;
-const BODY = "rgba(255,255,255,0.9)";
+// Màu theo token của nền sáng (xem globals.css): thân đậm, đường đất và lưới xanh rêu nhạt.
+const BODY = "#14291f";
 const DUR = "2.4s";
-const LIME = "#c6ff00";
+const LIME = "#1d6e63";
 
 function anim(attr: string, a: number, b: number) {
   return <animate attributeName={attr} values={`${a};${b};${a}`} keyTimes="0;0.5;1" dur={DUR} repeatCount="indefinite" calcMode="linear" />;
@@ -37,7 +38,7 @@ export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId:
         <svg viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`} className="block w-full" role="img" aria-label={`Minh họa tư thế ${label}`}>
           <defs>
             <pattern id="pose-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-              <path d="M16 0H0V16" fill="none" stroke="white" strokeOpacity="0.06" />
+              <path d="M16 0H0V16" fill="none" stroke="#1d4a35" strokeOpacity="0.08" />
             </pattern>
             <radialGradient id="pose-glow" cx="50%" cy="60%" r="50%">
               <stop offset="0%" stopColor={LIME} stopOpacity="0.12" />
