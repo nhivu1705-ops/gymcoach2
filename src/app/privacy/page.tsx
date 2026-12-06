@@ -19,6 +19,10 @@ export default function PrivacyPage() {
           <p>Tin nhắn gửi cho trợ lý AI được chuyển đến nhà cung cấp mô hình mà quản trị viên cấu hình. Đừng gửi thông tin y tế nhạy cảm vào khung chat.</p>
         </section>
         <section className="flex flex-col gap-1">
+          <h2 className="font-bold">Gym buddy</h2>
+          <p>Chỉ người bật "tìm bạn tập" mới được gợi ý. Người khác thấy tên hiển thị, mục tiêu, trình độ và khu vực bạn nhập. Email và số điện thoại không được hiện. Bạn có thể tắt bất cứ lúc nào.</p>
+        </section>
+        <section className="flex flex-col gap-1">
           <h2 className="font-bold">Vị trí</h2>
           <p>Khi tìm phòng tập, GymCoach không lấy vị trí của bạn. Link chỉ mở Google Maps với khu vực bạn tự nhập.</p>
         </section>
