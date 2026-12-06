@@ -51,4 +51,13 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "brisk-walk": { up: { torso: 0, thigh: 150, shank: 180, upperArm: 200, forearm: 200 }, down: { torso: 0, thigh: 210, shank: 200, upperArm: 160, forearm: 160 } },
   "stationary-cycling": { up: { torso: 25, thigh: 70, shank: 200, upperArm: 70, forearm: 70 }, down: { torso: 25, thigh: 110, shank: 160, upperArm: 70, forearm: 70 } },
   "dumbbell-fly": { up: { torso: 270, thigh: 90, shank: 90, upperArm: 0, forearm: 0 }, down: { torso: 270, thigh: 90, shank: 90, upperArm: 90, forearm: 90 } },
+  // Đợt 4 (gần đúng, chỉ để hình dung)
+  "incline-dumbbell-press": { up: { torso: 115, thigh: 250, shank: 180, upperArm: 20, forearm: 15 }, down: { torso: 115, thigh: 250, shank: 180, upperArm: 110, forearm: 190 } },
+  "decline-push-up": { up: { torso: 80, thigh: 285, shank: 300, upperArm: 180, forearm: 180 }, down: { torso: 80, thigh: 285, shank: 300, upperArm: 145, forearm: 200 } },
+  "single-leg-rdl": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 110, thigh: 175, shank: 190, upperArm: 180, forearm: 180 } },
+  "lateral-lunge": { up: { torso: 0, thigh: 160, shank: 170, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 105, shank: 185, upperArm: 180, forearm: 180 } },
+  "front-raise": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 90 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "rear-delt-fly": { up: { torso: 60, thigh: 180, shank: 180, upperArm: 260, forearm: 260 }, down: { torso: 60, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "cossack-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 100, forearm: 90 }, down: { torso: 20, thigh: 100, shank: 200, upperArm: 100, forearm: 90 } },
+  "dumbbell-side-bend": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 25, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
 };
