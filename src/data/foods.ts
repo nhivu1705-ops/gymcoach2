@@ -28,4 +28,12 @@ export const FOODS: Record<string, Food> = {
   morningGlory: { id: "morningGlory", name: "Rau muống", kcal: 19, protein: 2.6, carbs: 3.1, fat: 0.2 },
   spinach: { id: "spinach", name: "Cải bó xôi", kcal: 23, protein: 2.9, carbs: 3.6, fat: 0.4 },
   oil: { id: "oil", name: "Dầu oliu", kcal: 884, protein: 0, carbs: 0, fat: 100 },
+  porkLean: { id: "porkLean", name: "Thịt heo nạc", kcal: 143, protein: 21, carbs: 0, fat: 6 },
+  shrimp: { id: "shrimp", name: "Tôm", kcal: 85, protein: 20, carbs: 0, fat: 0.5 },
+  yogurt: { id: "yogurt", name: "Sữa chua không đường", kcal: 59, protein: 10, carbs: 3.6, fat: 0.4 },
+  quinoa: { id: "quinoa", name: "Diêm mạch nấu chín", kcal: 120, protein: 4.4, carbs: 21.3, fat: 1.9 },
+  whiteRice: { id: "whiteRice", name: "Cơm trắng nấu chín", kcal: 130, protein: 2.7, carbs: 28, fat: 0.3 },
+  pumpkin: { id: "pumpkin", name: "Bí đỏ", kcal: 26, protein: 1, carbs: 6.5, fat: 0.1 },
+  tomato: { id: "tomato", name: "Cà chua", kcal: 18, protein: 0.9, carbs: 3.9, fat: 0.2 },
+  greenBeans: { id: "greenBeans", name: "Đậu que", kcal: 31, protein: 1.8, carbs: 7, fat: 0.2 },
 };

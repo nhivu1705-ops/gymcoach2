@@ -27,6 +27,14 @@ export const FOOD_KEYWORDS: Record<string, readonly string[]> = {
   morningGlory: ["rau muong"],
   spinach: ["cai bo xoi", "bo xoi"],
   oil: ["dau oliu", "dau olive"],
+  porkLean: ["thit heo", "heo nac"],
+  shrimp: ["tom"],
+  yogurt: ["sua chua"],
+  quinoa: ["diem mach"],
+  whiteRice: ["com trang"],
+  pumpkin: ["bi do"],
+  tomato: ["ca chua"],
+  greenBeans: ["dau que"],
 };
 
 /** Bỏ dấu tiếng Việt, đổi đ thành d, viết thường, gom khoảng trắng. */

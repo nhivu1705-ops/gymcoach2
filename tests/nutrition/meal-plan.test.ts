@@ -62,3 +62,30 @@ describe("generateDay", () => {
     }
   });
 });
+
+describe("đa dạng thực đơn", () => {
+  it("mỗi bữa xuất hiện ít nhất 4 món khác nhau khi đổi hạt giống", () => {
+    for (const slot of SLOT_ORDER) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 60; seed++) {
+        for (const id of dishIdsOf(generateDay(2000, mulberry32(seed)))) {
+          if (DISHES.find((d) => d.id === id)?.slot === slot) seen.add(id);
+        }
+      }
+      expect(seen.size, slot).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("bữa trưa và bữa tối dùng nhiều loại đạm chính khác nhau", () => {
+    const mainProtein = (id: string) => DISHES.find((d) => d.id === id)!.ingredients[0].foodId;
+    for (const slot of ["lunch", "dinner"] as const) {
+      const proteins = new Set<string>();
+      for (let seed = 1; seed <= 60; seed++) {
+        for (const id of dishIdsOf(generateDay(2000, mulberry32(seed)))) {
+          if (DISHES.find((d) => d.id === id)?.slot === slot) proteins.add(mainProtein(id));
+        }
+      }
+      expect(proteins.size, slot).toBeGreaterThanOrEqual(4);
+    }
+  });
+});

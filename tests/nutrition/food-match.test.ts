@@ -25,13 +25,13 @@ describe("matchFood", () => {
 
   it("khớp theo từ, không khớp chuỗi con: 'gan' không phải 'gà'", () => {
     expect(matchFood("gan heo")).toBeNull();
-    expect(matchFood("cơm trắng")).toBeNull();
+    expect(matchFood("bánh cuốn")).toBeNull();
   });
 });
 
 describe("reconcileItems", () => {
   it("món khớp bảng được tính lại theo khối lượng, món không khớp giữ ước lượng AI", () => {
-    const out = reconcileItems([item("Ức gà", 200, 999), item("Cơm trắng", 150, 195)]);
+    const out = reconcileItems([item("Ức gà", 200, 999), item("Bánh cuốn", 150, 195)]);
     expect(out[0].source).toBe("table");
     expect(out[0].kcal).toBe(Math.round(FOODS.chicken.kcal * 2));
     expect(out[1]).toMatchObject({ source: "ai", kcal: 195 });
