@@ -47,3 +47,22 @@ describe("đợt bài IronM thứ 5", () => {
     }
   });
 });
+
+const BATCH6_IDS = [
+  "chest-supported-row", "neutral-grip-dumbbell-press", "arnold-press", "close-grip-push-up",
+  "sissy-squat", "spider-curl", "scaption-raise", "prone-y-raise",
+];
+
+describe("đợt bài IronM thứ 6", () => {
+  it("mỗi bài mới có mặt, chưa đánh dấu AI, có hướng dẫn và minh họa", () => {
+    for (const id of BATCH6_IDS) {
+      const e = EXERCISES.find((x) => x.id === id);
+      expect(e, id).toBeDefined();
+      if (!e) continue;
+      expect(e.aiSupported, id).toBe(false);
+      expect(e.steps.length, id).toBeGreaterThanOrEqual(2);
+      expect(e.mistakes.length, id).toBeGreaterThanOrEqual(2);
+      expect(FIGURES[id], id).toBeDefined();
+    }
+  });
+});
