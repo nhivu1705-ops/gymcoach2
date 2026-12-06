@@ -7,6 +7,7 @@ import { EXERCISES as AI_EXERCISES, type ExerciseId } from "@/lib/pose/exercises
 import { GOALS, HOLD_TARGET_SEC, isHoldExercise } from "@/lib/session/plan";
 import { PoseFigure } from "./PoseFigure";
 import type { Exercise } from "@/types/exercise";
+import { ACE_EXERCISE_LIBRARY_URL } from "@/data/guide-links";
 
 // Liều gợi ý theo mục tiêu nền tảng, dùng chung cho mọi bài
 function prescriptionOf(exercise: Exercise) {
@@ -124,6 +125,13 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
               </li>
             ))}
           </ul>
+        </Card>
+
+        <Card className="flex flex-col gap-2 text-sm">
+          <h2 className="font-black">Tra cứu thêm</h2>
+          <a href={ACE_EXERCISE_LIBRARY_URL} target="_blank" rel="noopener noreferrer" className="w-fit font-semibold text-accent hover:underline">
+            Tra cứu ảnh kỹ thuật trong thư viện ACE (tiếng Anh)
+          </a>
         </Card>
 
         <Card className="grid gap-4 text-sm sm:grid-cols-2">
