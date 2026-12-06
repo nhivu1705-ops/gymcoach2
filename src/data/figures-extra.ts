@@ -96,4 +96,9 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "split-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 0, thigh: 150, shank: 180, upperArm: 180, forearm: 180 } },
   "calf-stretch": { up: { torso: 70, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 60, thigh: 170, shank: 180, upperArm: 180, forearm: 180 } },
   "towel-curl": { up: { torso: 0, thigh: 90, shank: 180, upperArm: 180, forearm: 45 }, down: { torso: 0, thigh: 90, shank: 180, upperArm: 180, forearm: 180 } },
+  // Đợt 9 (gần đúng, chỉ để hình dung)
+  "towel-door-row": { up: { torso: 80, thigh: 270, shank: 270, upperArm: 240, forearm: 270 }, down: { torso: 80, thigh: 270, shank: 270, upperArm: 180, forearm: 180 } },
+  "incline-dumbbell-curl": { up: { torso: 150, thigh: 250, shank: 180, upperArm: 270, forearm: 45 }, down: { torso: 150, thigh: 250, shank: 180, upperArm: 270, forearm: 180 } },
+  "overhead-carry": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: 2, thigh: 180, shank: 180, upperArm: 0, forearm: 0 } },
+  "prone-pulldown": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 270, forearm: 270 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 200, forearm: 200 } },
 };
