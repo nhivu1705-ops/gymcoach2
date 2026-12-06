@@ -5,6 +5,7 @@ import { createTextClient, geminiErrorMessage } from "@/lib/coach-chat/gemini-te
 import { kv, kvReady } from "@/lib/server/kv";
 import { loadFlags } from "@/lib/server/flags";
 import { buildKnowledgeBlock } from "@/lib/coach-chat/pt-knowledge";
+import { renderSafetyReply, screenMessage } from "@/lib/safety/screen";
 
 // Khoá API chỉ đọc trên máy chủ. Trình duyệt chỉ gửi tin nhắn và ngữ cảnh đã tóm tắt.
 
@@ -28,15 +29,6 @@ export async function POST(req: Request) {
   if (!(await loadFlags()).chatEnabled) {
     return NextResponse.json({ error: "Chat với PT đang tạm tắt. Thử lại sau." }, { status: 503 });
   }
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    await track("errors");
-    return NextResponse.json(
-      { error: "Chưa cấu hình GEMINI_API_KEY trên máy chủ. Thêm biến này trong Vercel rồi Redeploy." },
-      { status: 503 },
-    );
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -47,6 +39,24 @@ export async function POST(req: Request) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   const lastUser = parsed.messages[parsed.messages.length - 1]?.text;
+
+  // Dấu hiệu nguy hiểm hoặc yêu cầu chẩn đoán: trả mẫu cố định, không để AI tự trả lời.
+  // Kiểm tra trước khi cần khoá API để người dùng luôn nhận được hướng dẫn an toàn.
+  const level = lastUser ? screenMessage(lastUser) : null;
+  if (level) {
+    await track("chats");
+    return NextResponse.json({ reply: renderSafetyReply(level), safety: level });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    await track("errors");
+    return NextResponse.json(
+      { error: "Chưa cấu hình GEMINI_API_KEY trên máy chủ. Thêm biến này trong Vercel rồi Redeploy." },
+      { status: 503 },
+    );
+  }
+
   try {
     const reply = await createTextClient(apiKey).reply({
       // Ngữ cảnh người dùng trước, kiến thức PT và danh mục bài sau. Ghép ở đây để không kéo dữ liệu bài tập xuống trình duyệt.
