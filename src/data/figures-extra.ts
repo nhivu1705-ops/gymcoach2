@@ -78,4 +78,13 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "spider-curl": { up: { torso: 90, thigh: 270, shank: 180, upperArm: 180, forearm: 45 }, down: { torso: 90, thigh: 270, shank: 180, upperArm: 180, forearm: 180 } },
   "scaption-raise": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 45, forearm: 45 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
   "prone-y-raise": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 300, forearm: 300 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 280, forearm: 280 } },
+  // Đợt 7 (gần đúng, chỉ để hình dung)
+  "archer-push-up": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 130, forearm: 200 } },
+  "curtsy-lunge": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 150, shank: 200, upperArm: 180, forearm: 180 } },
+  "plank-shoulder-tap": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 } },
+  "dumbbell-snatch": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: 45, thigh: 140, shank: 180, upperArm: 180, forearm: 180 } },
+  "concentration-curl": { up: { torso: 0, thigh: 90, shank: 180, upperArm: 180, forearm: 45 }, down: { torso: 0, thigh: 90, shank: 180, upperArm: 180, forearm: 180 } },
+  "reverse-hyper": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "scapula-push-up": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 175, forearm: 185 } },
+  "incline-push-up": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 150, forearm: 200 } },
 };
