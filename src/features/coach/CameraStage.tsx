@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PoseLandmarker } from "@mediapipe/tasks-vision";
 import { EXERCISES, getCueCooldownMs } from "@/lib/pose/exercises";
 import { checkCalibration, createCountdown } from "@/lib/pose/calibration";
@@ -16,7 +16,8 @@ import { createSpeechPolicy } from "@/lib/voice/policy";
 import { recordRep, type SetStats } from "@/lib/session/workout";
 import { validUnit, type SetPlan } from "@/lib/session/plan";
 import { drawSkeleton } from "./draw";
-import { speakVi } from "./speech";
+import { speakVi, subscribeVoices, vietnameseVoiceAvailable } from "./speech";
+import { cueSpeech } from "@/lib/voice/policy";
 import { useWakeLock } from "./useWakeLock";
 import { playSfx } from "./sfx";
 import { hapticPattern, type HapticKind } from "@/lib/audio/haptics";
@@ -71,6 +72,8 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
 
   // Các giá trị đọc trong vòng lặp rAF, giữ trong ref để không phải khởi tạo lại vòng lặp
   const voiceRef = useRef(voiceOn);
+  // Giọng tiếng Việt có thể nạp chậm, nên theo dõi thay đổi danh sách giọng
+  const voiceReady = useSyncExternalStore(subscribeVoices, vietnameseVoiceAvailable, () => null);
   const onCalibratedRef = useRef(onCalibrated);
   const onSetDoneRef = useRef(onSetDone);
   const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: getCueCooldownMs() }));
@@ -276,12 +279,16 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       };
       latestStats.current = stats;
 
+      if (r.completedRep) {
+        const fixed = policy.afterRep(r.completedRep);
+        if (fixed) speak(fixed);
+      }
       if (r.completedRep?.valid) {
         speak(policy.repCount(r.validReps));
         playOn("repSuccess");
       }
       if (r.cue) {
-        speak(policy.cue(r.cue, now));
+        speak(policy.cue(cueSpeech(r.cue, r.highlightJoints), now));
         warnSound(now);
         if (snapRef.current.shouldCapture(now)) {
           void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: r.cue });
@@ -437,6 +444,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         >
           {voiceOn ? "Tắt tiếng" : "Bật tiếng"}
         </button>
+        {voiceOn && voiceReady === false && (
+          <p role="status" className="basis-full text-xs text-warn">
+            Máy chưa có giọng tiếng Việt nên app không đọc được. Hãy cài giọng tiếng Việt trong cài đặt đọc văn bản của máy, hoặc đọc chữ trên màn hình.
+          </p>
+        )}
         <button
           type="button"
           onClick={() => onChoice(null)}

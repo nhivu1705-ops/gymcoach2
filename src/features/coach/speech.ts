@@ -36,10 +36,33 @@ export function unlockSpeech() {
   }
 }
 
+/**
+ * Máy có giọng tiếng Việt không. Null khi chưa nạp xong danh sách giọng hoặc trình duyệt không có Web Speech.
+ * Không có giọng tiếng Việt thì không đọc, vì giọng khác sẽ đọc tiếng Việt thành chuỗi vô nghĩa.
+ */
+export function vietnameseVoiceAvailable(): boolean | null {
+  try {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) return null;
+    return voices.some((v) => v.lang.toLowerCase().startsWith("vi"));
+  } catch {
+    return null;
+  }
+}
+
+/** Đăng ký khi danh sách giọng thay đổi (trình duyệt nạp giọng bất đồng bộ). */
+export function subscribeVoices(onChange: () => void): () => void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return () => {};
+  window.speechSynthesis.addEventListener("voiceschanged", onChange);
+  return () => window.speechSynthesis.removeEventListener("voiceschanged", onChange);
+}
+
 export function speakVi(text: string, opts: { interrupt?: boolean } = {}) {
   try {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
+    if (vietnameseVoiceAvailable() === false) return;
     if (opts.interrupt) synth.cancel();
     // Trình duyệt có thể để hàng đợi ở trạng thái tạm dừng sau khi huỷ, phải tiếp tục thì mới đọc
     if (synth.paused) synth.resume();
