@@ -24,6 +24,7 @@ import { isProgram, PROGRAM_KEY } from "../program/program";
 import { DAILY_KEY, isDailyEntryList } from "../daily/entries";
 import { isMoves, MOVES_KEY } from "../daily/schedule";
 import { isTempChangeList, TEMP_CHANGES_KEY } from "../session/temporary";
+import { isMemoryList, MEMORY_KEY } from "../coach-chat/memory";
 
 export const BACKUP_VERSION = 1;
 
@@ -54,6 +55,7 @@ export const BACKUP_KEYS = {
   daily: DAILY_KEY,
   moves: MOVES_KEY,
   tempChanges: TEMP_CHANGES_KEY,
+  coachMemory: MEMORY_KEY,
 } as const;
 export type BackupName = keyof typeof BACKUP_KEYS;
 
@@ -112,6 +114,7 @@ const VALIDATORS: Record<BackupName, (v: unknown) => boolean> = {
   daily: (v) => isDailyEntryList(v),
   moves: (v) => isMoves(v),
   tempChanges: (v) => isTempChangeList(v),
+  coachMemory: (v) => isMemoryList(v),
 };
 
 /** Đọc toàn bộ dữ liệu hiện có và đóng gói thành một file. */

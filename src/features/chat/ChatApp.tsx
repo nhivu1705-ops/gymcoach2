@@ -22,6 +22,8 @@ import { REGIONS } from "@/lib/progress/heatmap";
 import { CHAT_HISTORY_KEY, isChatMessageList } from "@/lib/coach-chat/history";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { PtChatPanel } from "./PtChatPanel";
+import { MemoryPanel } from "./MemoryPanel";
+import { isMemoryList, MEMORY_KEY, type MemoryNote } from "@/lib/coach-chat/memory";
 
 const GOAL_KEY = "gymcoach.goal.v1";
 const CLIENT_TIMEOUT_MS = 30_000;
@@ -62,6 +64,7 @@ function collectContext(history: readonly SessionRecord[]): CoachContext {
     faults: correctionTips(history, 3).map((t) => `${t.exerciseName}: ${t.label}`),
     deload: deload.recommend ? deload.reason : null,
     goals: goals.map((g) => ({ exercise: g.exercise, target: g.target, done: g.done })),
+    memory: readJSON<MemoryNote[]>(MEMORY_KEY, isMemoryList, []).map((n) => n.text),
     soreness: todaySoreness && todaySoreness.level > 0
       ? `${SORENESS_LABEL[todaySoreness.level]}${todaySoreness.regions.length ? `: ${todaySoreness.regions.map(regionLabel).join(", ")}` : ""}`
       : null,
@@ -206,6 +209,7 @@ export function ChatApp() {
       />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 md:p-8">
         {mode === "ai" && <AiContextPanel history={history} />}
+        {mode === "ai" && <MemoryPanel />}
         <div role="tablist" aria-label="Kiểu trò chuyện" className="grid grid-cols-2 gap-1 rounded-full border border-border bg-surface p-1">
           {([["ai", "Hỏi AI"], ["pt", "Nhắn PT thật"]] as const).map(([key, label]) => (
             <button
