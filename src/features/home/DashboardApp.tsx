@@ -6,6 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { MuscleHeatmap } from "@/features/progress/MuscleHeatmap";
+import { PoseFigure } from "@/features/library/PoseFigure";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { useTodayPlan } from "@/features/planner/useTodayPlan";
 import { dashboardStats, dashboardTip, type DashboardStats } from "@/lib/home/dashboard";
@@ -159,11 +160,13 @@ function TodayCard({ plan }: { plan: DailyPlan }) {
           {plan.notes.map((n) => <li key={n}>{n}</li>)}
         </ul>
       )}
-      <ul className="flex flex-col gap-1.5 text-sm">
+      {/* Mỗi bài có hình tư thế và số hiệp, để buổi tập nhìn trực quan hơn danh sách chữ */}
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {plan.items.map((it) => (
-          <li key={it.exercise} className="flex justify-between gap-2">
-            <span>{EXERCISES[it.exercise].name}</span>
-            <span className="text-muted">
+          <li key={it.exercise} className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface p-3 text-center">
+            <PoseFigure exerciseId={it.exercise} label={EXERCISES[it.exercise].name} compact />
+            <span className="text-sm font-bold leading-tight">{EXERCISES[it.exercise].name}</span>
+            <span className="text-xs text-muted">
               {t("dash.today.sets", {
                 sets: it.setsEach,
                 reps: it.targetReps,
