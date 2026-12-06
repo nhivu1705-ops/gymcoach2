@@ -43,6 +43,31 @@ export function bmr(p: Pick<Profile, "sex" | "age" | "heightCm" | "weightKg">): 
   return p.sex === "male" ? base + 5 : base - 161;
 }
 
+/** Không bao giờ đặt mục tiêu calo dưới BMR, và mỗi lần đổi tối đa 300 kcal. */
+export const MAX_KCAL_STEP = 300;
+
+/** Mục tiêu calo nhỏ nhất an toàn: làm tròn lên bội 10 của BMR. */
+export function kcalFloor(bmrKcal: number): number {
+  return Math.ceil(bmrKcal / 10) * 10;
+}
+
+/**
+ * Đổi mục tiêu calo từ `current` sang `proposed` theo giới hạn an toàn.
+ * Kết quả không thấp hơn BMR và không đổi quá MAX_KCAL_STEP so với hiện tại.
+ * Hàm thuần: không đọc trạng thái, chỉ trả về giá trị mới và có bị cắt hay không.
+ */
+export function safeKcalChange(
+  bmrKcal: number,
+  current: number,
+  proposed: number,
+): { kcal: number; clamped: boolean } {
+  const floor = kcalFloor(bmrKcal);
+  const low = Math.max(floor, current - MAX_KCAL_STEP);
+  const high = current + MAX_KCAL_STEP;
+  const kcal = Math.min(Math.max(proposed, low), Math.max(high, floor));
+  return { kcal, clamped: kcal !== proposed };
+}
+
 export function tdee(p: Pick<Profile, "sex" | "age" | "heightCm" | "weightKg" | "frequency">): number {
   return bmr(p) * ACTIVITY_FACTOR[p.frequency];
 }
@@ -77,7 +102,8 @@ export function computeTargets(p: Profile): { ok: true; targets: Targets } | { o
   const rule = GOAL_RULES[p.goal];
   const b = bmr(p);
   const t = tdee(p);
-  const kcal = Math.round((t * rule.kcalFactor) / 10) * 10;
+  // Sàn BMR: giảm mỡ với ít vận động có thể rơi xuống dưới BMR nếu không chặn
+  const kcal = Math.max(kcalFloor(b), Math.round((t * rule.kcalFactor) / 10) * 10);
   const protein = Math.round(rule.proteinPerKg * p.weightKg);
   const fat = Math.round((kcal * rule.fatShare) / KCAL_PER_G.fat);
   const carbs = Math.max(0, Math.round((kcal - protein * KCAL_PER_G.protein - fat * KCAL_PER_G.fat) / KCAL_PER_G.carbs));
