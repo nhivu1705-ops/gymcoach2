@@ -134,18 +134,9 @@ export function parseChatRequest(body: unknown): { ok: true; messages: ChatMessa
   };
 }
 
-/** Lời nhắc hệ thống: vai trò, giới hạn an toàn và ngữ cảnh của người dùng. */
-export function buildSystemPrompt(ctx: CoachContext): string {
-  const lines = [
-    "Bạn là huấn luyện viên AI tập gym tại nhà, trả lời bằng tiếng Việt, ngắn gọn, thân thiện.",
-    "Quy tắc an toàn: nếu người dùng nói đau, chóng mặt, đau ngực hay có dấu hiệu chấn thương thì khuyên dừng tập và gặp bác sĩ. Không kê thuốc hay chế độ điều trị y tế.",
-    "Chỉ nói về tập luyện, dinh dưỡng cơ bản và phục hồi. Nếu hỏi ngoài chủ đề thì từ chối lịch sự và quay lại tập luyện.",
-    "Khi đề xuất buổi tập, ghi rõ bài, số hiệp, số rep hoặc giây, và thời gian nghỉ. Ưu tiên bài trong thư viện của app.",
-    "Không bịa số liệu ngoài phần ngữ cảnh dưới đây.",
-    "",
-    "Ngữ cảnh của người dùng:",
-    `- Mục tiêu: ${GOALS[ctx.goal].label}`,
-  ];
+/** Các dòng ngữ cảnh người dùng đúng như gửi cho AI. Dùng chung cho system prompt và thẻ "AI thấy gì". */
+export function contextLines(ctx: CoachContext): string[] {
+  const lines = [`- Mục tiêu: ${GOALS[ctx.goal].label}`];
   if (ctx.level) lines.push(`- Trình độ: ${LEVEL_LABEL[ctx.level]}`);
   if (ctx.daysPerWeek) lines.push(`- Mục tiêu số buổi mỗi tuần: ${ctx.daysPerWeek}`);
   if (ctx.equipment) lines.push(`- Dụng cụ: ${EQUIPMENT_LABEL[ctx.equipment]}`);
@@ -164,5 +155,19 @@ export function buildSystemPrompt(ctx: CoachContext): string {
       lines.push(`  • ${r.date}: ${r.exercises.join(", ") || "không có bài"}, ${r.validTotal} rep/giây chuẩn, form ${r.formPct}%`);
     }
   }
-  return lines.join("\n");
+  return lines;
+}
+
+/** System prompt: quy tắc của PT rồi đến ngữ cảnh người dùng. Chỉ gửi tóm tắt, không gửi toàn bộ lịch sử. */
+export function buildSystemPrompt(ctx: CoachContext): string {
+  const header = [
+    "Bạn là huấn luyện viên AI tập gym tại nhà, trả lời bằng tiếng Việt, ngắn gọn, thân thiện.",
+    "Quy tắc an toàn: nếu người dùng nói đau, chóng mặt, đau ngực hay có dấu hiệu chấn thương thì khuyên dừng tập và gặp bác sĩ. Không kê thuốc hay chế độ điều trị y tế.",
+    "Chỉ nói về tập luyện, dinh dưỡng cơ bản và phục hồi. Nếu hỏi ngoài chủ đề thì từ chối lịch sự và quay lại tập luyện.",
+    "Khi đề xuất buổi tập, ghi rõ bài, số hiệp, số rep hoặc giây, và thời gian nghỉ. Ưu tiên bài trong thư viện của app.",
+    "Không bịa số liệu ngoài phần ngữ cảnh dưới đây.",
+    "",
+    "Ngữ cảnh của người dùng:",
+  ];
+  return [...header, ...contextLines(ctx)].join("\n");
 }
