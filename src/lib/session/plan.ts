@@ -4,9 +4,9 @@ import { EXERCISES, type ExerciseId } from "../pose/exercises";
 export type Goal = "base" | "fatloss" | "muscle";
 
 export const GOALS: Record<Goal, { label: string; description: string; sets: number; targetReps: number; restSec: number }> = {
-  base: { label: "Nền tảng", description: "Làm quen kỹ thuật, nhịp vừa phải.", sets: 2, targetReps: 8, restSec: 45 },
-  fatloss: { label: "Giảm mỡ", description: "Nhiều rep hơn, nghỉ ngắn để giữ nhịp tim.", sets: 3, targetReps: 12, restSec: 30 },
-  muscle: { label: "Tăng cơ", description: "Ít rep nặng hơn, nghỉ dài để hồi sức.", sets: 4, targetReps: 8, restSec: 60 },
+  base: { label: "Cải thiện vóc dáng", description: "Làm quen kỹ thuật, nhịp vừa phải.", sets: 2, targetReps: 8, restSec: 45 },
+  fatloss: { label: "Giảm cân", description: "Nhiều rep hơn, nghỉ ngắn để giữ nhịp tim.", sets: 3, targetReps: 12, restSec: 30 },
+  muscle: { label: "Tăng cân và tăng cơ", description: "Ít rep nặng hơn, nghỉ dài để hồi sức.", sets: 4, targetReps: 8, restSec: 60 },
 };
 
 /** Số giây giữ tư thế cho mỗi mục tiêu (bài plank, không đếm rep). */

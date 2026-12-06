@@ -23,7 +23,7 @@ describe("dữ liệu thẻ chia sẻ", () => {
   });
 
   it("tiêu đề lấy nhãn mục tiêu của buổi", () => {
-    expect(buildShareCard(session, [session], NOW).title).toBe("Buổi Giảm mỡ");
+    expect(buildShareCard(session, [session], NOW).title).toBe("Buổi Giảm cân");
   });
 
   it("liệt kê bài đã tập và các vùng cơ tương ứng", () => {

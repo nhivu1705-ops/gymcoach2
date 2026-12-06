@@ -41,7 +41,7 @@ describe("lời nhắc hệ thống", () => {
     const parsed = parseChatRequest(ok);
     if (!parsed.ok) throw new Error("expected ok");
     const prompt = buildSystemPrompt(parsed.context);
-    expect(prompt).toContain("Giảm mỡ");
+    expect(prompt).toContain("Giảm cân");
     expect(prompt).toContain("đầu gối");
     expect(prompt).toContain("dừng tập");
   });
