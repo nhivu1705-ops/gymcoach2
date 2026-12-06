@@ -63,7 +63,7 @@ export function UsersPanel() {
       {err && <p className="text-sm text-danger">{err}</p>}
       {users.length === 0 && !err && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
       {selected && <UserDetail key={selected} email={selected} onClose={() => setSelected(null)} />}
-      <ul className="flex flex-col divide-y divide-white/[0.06]">
+      <ul className="flex flex-col divide-y divide-border">
         {users.map((u) => (
           <li key={u.email} className="flex flex-col gap-1 py-3 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -314,7 +314,7 @@ function UserDetail({ email, onClose }: { email: string; onClose: () => void }) 
           <div className="flex flex-col gap-2">
             <div className="text-sm font-bold">{d.recent.length} buổi gần nhất</div>
             {d.recent.length === 0 && <p className="text-sm text-muted">Chưa có buổi tập.</p>}
-            <ul className="flex flex-col divide-y divide-white/[0.06] text-sm">
+            <ul className="flex flex-col divide-y divide-border text-sm">
               {d.recent.map((r) => (
                 <li key={r.date + r.exercises.join()} className="flex items-center justify-between gap-3 py-2">
                   <span className="min-w-0 truncate">{r.date} · {r.exercises.join(", ") || "—"}</span>

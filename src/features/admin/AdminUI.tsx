@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export function StatTile({ label, value, hint, tone = "default" }: { label: string; value: ReactNode; hint?: string; tone?: "default" | "accent" | "warn" }) {
   const valueClass = tone === "accent" ? "text-accent" : tone === "warn" ? "text-warn" : "text-text";
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-white/[0.08] bg-card p-4 shadow-lg shadow-black/20 backdrop-blur-md">
+    <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="text-[11px] font-bold uppercase tracking-wider text-muted">{label}</div>
       <div className={`text-2xl font-black leading-[1.2] tabular-nums ${valueClass}`}>{value}</div>
       {hint && <div className="text-xs text-muted">{hint}</div>}
