@@ -372,7 +372,6 @@ function SelectedDayCard(props: {
   return (
     <div className="relative flex flex-col gap-3 overflow-hidden rounded-3xl bg-ink-strong p-5 text-accent-ink md:p-6">
       {/* Ảnh tập luyện ánh sáng ấm: đặt file tại public/images/hero-training.jpg. Thiếu file thì nền xanh rêu vẫn hiện. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35" style={{ backgroundImage: "url(/images/hero-training.jpg)" }} />
       <div className="relative flex flex-col gap-3">
       <div className="text-xs font-bold uppercase tracking-[0.2em] text-cta">Lộ trình cá nhân · {label}</div>
       <h2 className="text-2xl font-black leading-tight md:text-3xl">

@@ -45,7 +45,7 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
               setJustSaved(false);
             }}
             className={`rounded-xl border px-3 py-2.5 text-sm font-bold transition-colors ${
-              level === l ? "border-text bg-text text-bg" : "border-white/10 text-muted hover:border-white/25 hover:text-text"
+              level === l ? "border-text bg-text text-bg" : "border-border text-muted hover:border-accent/40 hover:text-text"
             }`}
           >
             {SORENESS_LABEL[l]}
@@ -64,7 +64,7 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
                 aria-pressed={on}
                 onClick={() => toggle(r.id)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  on ? "border-warn bg-warn/15 text-warn" : "border-white/10 text-muted hover:text-text"
+                  on ? "border-warn bg-warn/15 text-warn" : "border-border text-muted hover:text-text"
                 }`}
               >
                 {r.label}

@@ -8,10 +8,10 @@ export function LoadingPanel({ label }: { label: string }) {
         <p className="text-sm text-muted">{label}</p>
       </header>
       <div className="flex flex-col gap-5 p-5 md:p-8" aria-hidden>
-        <div className="h-40 animate-pulse rounded-3xl border border-white/[0.08] bg-card" />
+        <div className="h-40 animate-pulse rounded-3xl border border-border bg-card" />
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="h-56 animate-pulse rounded-3xl border border-white/[0.08] bg-card" />
-          <div className="h-56 animate-pulse rounded-3xl border border-white/[0.08] bg-card" />
+          <div className="h-56 animate-pulse rounded-3xl border border-border bg-card" />
+          <div className="h-56 animate-pulse rounded-3xl border border-border bg-card" />
         </div>
       </div>
     </div>
