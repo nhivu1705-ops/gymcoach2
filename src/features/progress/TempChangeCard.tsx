@@ -44,7 +44,7 @@ export function TempChangeCard({ todayKey }: { todayKey: string }) {
     <Card className="flex flex-col gap-4">
       <div>
         <div className="text-sm font-bold">Thay đổi tạm thời</div>
-        <div className="text-xs text-muted">Ốm, đi công tác hoặc tuần giảm tải. Trang Hôm nay sẽ nhắc trong thời gian này. Lịch tập không tự đổi.</div>
+        <div className="text-xs text-muted">Ốm, đi công tác hoặc tuần giảm tải. Đi công tác: lịch dùng bài không cần dụng cụ. Ốm và giảm tải: trang Hôm nay chỉ nhắc, không đổi số hiệp hay tải.</div>
       </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_auto]">

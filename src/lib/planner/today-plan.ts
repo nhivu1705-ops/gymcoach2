@@ -1,3 +1,4 @@
+import { TEMP_CHANGES_KEY, isTempChangeList, travelOn, type TempChange } from "../session/temporary";
 // Nguồn duy nhất cho "buổi tập hôm nay": Tổng quan, /coach và Chat cùng gọi hàm này nên luôn ra cùng một buổi.
 // Hàm thuần: thời gian và dữ liệu truyền vào; chỉ loadTodayInputs đọc store (có tham số để test).
 import { EXERCISES, type ExerciseId } from "../pose/exercises";
@@ -34,6 +35,8 @@ export function variantFor(stored: StoredVariant, dayKey: string): number {
 
 export interface TodayInputs {
   history: readonly SessionRecord[];
+  /** Thay đổi tạm thời (công tác, ốm, giảm tải). Mặc định là không có. */
+  tempChanges?: readonly TempChange[];
   injuries: readonly InjuryZone[];
   onboarding: Onboarding | null;
   goal: Goal;
@@ -51,12 +54,15 @@ export function loadTodayInputs(store?: StorageLike): TodayInputs {
     goal: readJSON<Goal>(GOAL_KEY, isGoal, "base", store),
     overrides: loadDailyOverrides(store),
     variant: readJSON(DAILY_VARIANT_KEY, isStoredVariant, NO_VARIANT, store),
+    tempChanges: readJSON(TEMP_CHANGES_KEY, isTempChangeList, [], store),
   };
 }
 
 export interface TodayResult {
   context: DailyContext;
   plan: DailyPlan;
+  /** Đang đi công tác: lịch dùng bài không cần dụng cụ. */
+  travelToday: boolean;
 }
 
 /**
@@ -64,7 +70,10 @@ export interface TodayResult {
  * `pinned` chỉ dùng ở /coach khi người dùng mở từ thư viện, nên các trang khác không truyền.
  */
 export function buildTodayPlan(inputs: TodayInputs, now: Date, dayKey: string, pinned?: ExerciseId): TodayResult {
-  const context = resolveDailyContext(inputs.overrides, inputs.onboarding?.equipment ?? null);
+  // Đi công tác: ép về không dụng cụ trong khoảng đã nhập, hết khoảng thì trở lại lựa chọn thường
+  const travelToday = travelOn(dayKey, inputs.tempChanges ?? []);
+  const overrides: DailyOverrides = travelToday ? { ...inputs.overrides, equipment: "none" } : inputs.overrides;
+  const context = resolveDailyContext(overrides, inputs.onboarding?.equipment ?? null);
   const plan = planDaily({
     history: inputs.history,
     now,
@@ -75,7 +84,7 @@ export function buildTodayPlan(inputs: TodayInputs, now: Date, dayKey: string, p
     pinned,
     variant: variantFor(inputs.variant, dayKey),
   });
-  return { context, plan };
+  return { context, plan, travelToday };
 }
 
 /** Một dòng tóm tắt buổi tập cho ngữ cảnh chat, ví dụ "Chân & Mông: Squat, Lunge (≈ 20 phút)". */

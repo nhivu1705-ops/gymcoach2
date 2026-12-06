@@ -107,3 +107,8 @@ export function tempNoticeKey(today: string, list: readonly TempChange[]): "dash
   if (list.some((c) => c.kind === "travel" && active(c))) return "dash.temp.travel";
   return null;
 }
+
+/** Có thay đổi công tác nào bao phủ ngày `today` không. Khi đi công tác, lịch dùng bài không cần dụng cụ. */
+export function travelOn(today: string, list: readonly TempChange[]): boolean {
+  return list.some((c) => c.kind === "travel" && isValidChange(c) && dayDiff(c.start, today) >= 0 && dayDiff(today, c.end) >= 0);
+}
