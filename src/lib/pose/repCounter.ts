@@ -12,6 +12,11 @@ export interface RepCounterOptions {
   alpha?: number;
   /** Rep ngắn hơn ngưỡng này (ms) được coi là nhiễu và không tính. */
   minRepMs?: number;
+  /**
+   * Lỗi phải đúng liên tiếp bấy nhiêu khung hình mới được tính. Một khung hình nhiễu
+   * (khớp rung, nhận diện sai) không được làm hỏng cả rep.
+   */
+  faultConfirmFrames?: number;
 }
 
 export interface RepSummary {
@@ -45,28 +50,44 @@ export interface RepFrame {
   completedRep: RepSummary | null;
 }
 
-type Stats = { min: Record<string, number>; max: Record<string, number> };
+type Stats = {
+  min: Record<string, number>;
+  max: Record<string, number>;
+  /** Số khung hình liên tiếp đang vi phạm, theo id lỗi. */
+  run: Record<string, number>;
+  /** Lỗi đã vi phạm đủ liên tiếp trong rep này. */
+  confirmed: Record<string, boolean>;
+};
 
-function addStats(stats: Stats, values: Record<string, number | null>): void {
+function addStats(
+  stats: Stats,
+  values: Record<string, number | null>,
+  faults: readonly FaultRule[],
+  confirmFrames: number,
+): void {
   for (const [key, v] of Object.entries(values)) {
     if (v === null) continue;
     stats.min[key] = Math.min(stats.min[key] ?? v, v);
     stats.max[key] = Math.max(stats.max[key] ?? v, v);
   }
+  // Đếm lỗi theo khung hình; khung nào thiếu chỉ số thì coi như không vi phạm và reset chuỗi
+  for (const f of faults) {
+    const v = values[f.metric];
+    const bad = v !== null && v !== undefined && (f.when === "above" ? v > f.threshold : v < f.threshold);
+    stats.run[f.id] = bad ? (stats.run[f.id] ?? 0) + 1 : 0;
+    if (stats.run[f.id] >= confirmFrames) stats.confirmed[f.id] = true;
+  }
 }
 
-// Lỗi được xét trên giá trị tệ nhất trong rep (max với "above", min với "below")
+// Lỗi đã được xác nhận qua đủ khung hình liên tiếp trong rep
 function triggeredFaults(faults: readonly FaultRule[], stats: Stats): FaultRule[] {
-  return faults.filter((f) => {
-    const worst = f.when === "above" ? stats.max[f.metric] : stats.min[f.metric];
-    if (worst === undefined) return false;
-    return f.when === "above" ? worst > f.threshold : worst < f.threshold;
-  });
+  return faults.filter((f) => stats.confirmed[f.id] === true);
 }
 
 export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions = {}) {
   const alpha = opts.alpha ?? 0.5;
   const minRepMs = opts.minRepMs ?? 500;
+  const faultConfirmFrames = opts.faultConfirmFrames ?? 4;
 
   let phase: "up" | "down" = "up";
   let smoothed: number | null = null;
@@ -136,12 +157,12 @@ export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions
       if (phase === "up") {
         if (smoothed < config.descendBelow) {
           phase = "down";
-          stats = { min: {}, max: {} };
+          stats = { min: {}, max: {}, run: {}, confirmed: {} };
           startedAt = t;
-          addStats(stats, values);
+          addStats(stats, values, config.faults, faultConfirmFrames);
         }
       } else if (stats) {
-        addStats(stats, values);
+        addStats(stats, values, config.faults, faultConfirmFrames);
         if (smoothed > config.ascendAbove) {
           completedRep = finishRep(t);
           phase = "up";

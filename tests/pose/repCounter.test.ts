@@ -41,7 +41,7 @@ describe("squat", () => {
 
   it("lưng cúi quá nhiều là lỗi nặng: không tính rep chuẩn, tô đỏ vai và hông", () => {
     const seq = [
-      [180, 10], [150, 10], [120, 30], [95, 60], [90, 60], [120, 60], [150, 30], [180, 10], [180, 10], [180, 10],
+      [180, 10], [150, 10], [120, 30], [100, 60], [95, 60], [90, 60], [95, 60], [120, 60], [150, 30], [180, 10], [180, 10], [180, 10],
     ] as const;
     const rs = run(SQUAT, seq.map(([k, l]) => squatPose({ knee: k, lean: l })));
     expect(last(rs).validReps).toBe(0);

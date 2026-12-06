@@ -155,7 +155,7 @@ describe("Dang tay ngang vai (lateral raise)", () => {
     expect(last(run("lateral-raise", abd.map((a) => lateralPose(a)))).validReps).toBe(1);
   });
   it("vung tay quá 115° là lỗi nặng: không tính rep chuẩn", () => {
-    const abd = [5, 20, 50, 90, 125, 90, 50, 20, 5, 5, 5];
+    const abd = [5, 20, 50, 90, 125, 125, 125, 125, 90, 50, 20, 5, 5, 5];
     const rs = run("lateral-raise", abd.map((a) => lateralPose(a)));
     expect(last(rs).validReps).toBe(0);
     expect(last(rs).totalAttempts).toBe(1);

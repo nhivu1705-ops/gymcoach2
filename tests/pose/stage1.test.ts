@@ -36,8 +36,8 @@ describe("Lunge", () => {
     expect(last(rs).totalAttempts).toBe(1);
   });
   it("thân đổ về trước là lỗi nặng, không cộng rep chuẩn", () => {
-    const knees = [180, 150, 120, 95, 95, 120, 150, 180, 180, 180];
-    const leans = [5, 10, 25, 45, 45, 30, 15, 5, 5, 5];
+    const knees = [180, 150, 120, 95, 95, 95, 95, 120, 150, 180, 180, 180];
+    const leans = [5, 10, 25, 45, 45, 45, 45, 30, 15, 5, 5, 5];
     const rs = run(LUNGE, knees.map((k, i) => legPose({ kneeL: k, kneeR: 180, lean: leans[i] })));
     expect(last(rs).validReps).toBe(0);
     expect(last(rs).totalAttempts).toBe(1);
