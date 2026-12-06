@@ -1,6 +1,6 @@
 import type { MessageKey } from "@/lib/i18n/i18n";
 
-export type NavIconName = "home" | "coach" | "library" | "nutrition" | "progress" | "chat" | "users" | "rules" | "program";
+export type NavIconName = "home" | "coach" | "library" | "nutrition" | "progress" | "chat" | "users" | "rules" | "program" | "map" | "expert";
 
 export type NavItem = {
   href: string;
@@ -24,6 +24,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/progress", label: "nav.progress", short: "nav.short.progress", icon: "progress", mobile: true, group: "nav.group.track" },
   { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false, group: "nav.group.help" },
   { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false, group: "nav.group.help" },
+  { href: "/expert", label: "nav.expert", short: "nav.expert", icon: "expert", mobile: false, group: "nav.group.help" },
+  { href: "/gyms", label: "nav.gyms", short: "nav.gyms", icon: "map", mobile: false, group: "nav.group.help" },
 ];
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */
