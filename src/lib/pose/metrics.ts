@@ -1,7 +1,7 @@
 // Đo các chỉ số từ landmarks theo định nghĩa khai báo trong cấu hình bài tập.
 // Mỗi chỉ số trả về một số cho một frame, hoặc null nếu thiếu khớp cần thiết.
 import { angleDeg, distance, leanFromVerticalDeg, lineDeviationDeg, mean } from "./math";
-import { getJoint, type Joint, type Landmarks, SIDES } from "./landmarks";
+import { FOOT_INDEX, getJoint, type Joint, type Landmarks, MIN_VISIBILITY, SIDES } from "./landmarks";
 
 export type Aggregate = "mean" | "min" | "max";
 
@@ -13,7 +13,12 @@ export type MetricDef =
   /** Độ nghiêng của đoạn hông→vai so với phương thẳng đứng. */
   | { kind: "lean"; top: Joint; bottom: Joint; agg: Aggregate }
   /** Tỉ lệ khoảng cách giữa hai bên của `num` chia cho của `den` (đo chụm gối). */
-  | { kind: "ratio"; num: Joint; den: Joint; agg: Aggregate };
+  | { kind: "ratio"; num: Joint; den: Joint; agg: Aggregate }
+  /**
+   * Gót nhấc khỏi sàn: mũi chân thấp hơn gót (y lớn hơn) bao nhiêu, chia cho chiều dài chân
+   * (hông→cổ chân). Dương = gót đã nhấc. Khớp khuất thì không đo.
+   */
+  | { kind: "heelLift"; agg: Aggregate };
 
 function aggregate(values: number[], agg: Aggregate): number | null {
   if (values.length === 0) return null;
@@ -45,6 +50,21 @@ export function measure(def: MetricDef, lm: Landmarks): number | null {
         if (!top || !bottom) continue;
         const v = leanFromVerticalDeg(top, bottom);
         if (v !== null) values.push(v);
+      }
+      return aggregate(values, def.agg);
+    }
+    case "heelLift": {
+      const values: number[] = [];
+      for (const side of SIDES) {
+        const hip = getJoint(lm, "hip", side);
+        const ankle = getJoint(lm, "ankle", side);
+        const heel = lm[FOOT_INDEX.heel[side]];
+        const toe = lm[FOOT_INDEX.toe[side]];
+        if (!hip || !ankle || !heel || !toe) continue;
+        if ((heel.visibility ?? 1) < MIN_VISIBILITY || (toe.visibility ?? 1) < MIN_VISIBILITY) continue;
+        const leg = distance(hip, ankle);
+        if (leg === 0) continue;
+        values.push((toe.y - heel.y) / leg);
       }
       return aggregate(values, def.agg);
     }

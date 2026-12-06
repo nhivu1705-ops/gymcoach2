@@ -25,6 +25,15 @@ export const JOINT_LABEL: Record<Joint, string> = {
   ankle: "cổ chân",
 };
 
+/**
+ * Gót và mũi chân (MediaPipe 29–32). Không nằm trong Joint vì chỉ dùng cho luật gót nhấc lên,
+ * không cần tô đỏ hay thông báo thiếu khớp.
+ */
+export const FOOT_INDEX = {
+  heel: { left: 29, right: 30 },
+  toe: { left: 31, right: 32 },
+} as const;
+
 /** Dưới ngưỡng này, khớp coi như bị khuất và không được dùng để đo. */
 export const MIN_VISIBILITY = 0.5;
 

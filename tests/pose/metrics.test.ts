@@ -36,7 +36,7 @@ describe("góc khớp trung bình qua các bên", () => {
 describe("measureAll", () => {
   it("trả về đủ mọi khoá của cấu hình", () => {
     const values = measureAll(SQUAT.metrics, squatPose({ knee: 120, lean: 20 }));
-    expect(Object.keys(values).sort()).toEqual(["kneeGap", "primary", "torso"]);
+    expect(Object.keys(values).sort()).toEqual(["heel", "kneeGap", "primary", "torso"]);
     expect(values.primary).toBeCloseTo(120, 4);
     expect(values.torso).toBeCloseTo(20, 4);
   });

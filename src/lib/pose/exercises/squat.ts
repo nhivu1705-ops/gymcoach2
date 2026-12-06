@@ -12,6 +12,7 @@ export const SQUAT: ExerciseConfig = {
     primary: { kind: "angle", joints: ["hip", "knee", "ankle"], agg: "mean" },
     torso: { kind: "lean", top: "shoulder", bottom: "hip", agg: "max" },
     kneeGap: { kind: "ratio", num: "knee", den: "ankle", agg: "min" },
+    heel: { kind: "heelLift", agg: "max" },
   },
   descendBelow: 150,
   ascendAbove: 160,
@@ -36,6 +37,18 @@ export const SQUAT: ExerciseConfig = {
       threshold: 0.75,
       highlight: ["knee"],
       cue: "Đẩy đầu gối ra theo hướng mũi chân",
+    },
+    {
+      // Gót nhấc khỏi sàn: lỗi nhẹ, chỉ nhắc chứ không làm mất rep chuẩn.
+      // Ngưỡng 0,08 chiều dài chân là kinh nghiệm, chưa kiểm chứng bằng video thật.
+      id: "heel",
+      label: "Gót chân nhấc lên",
+      severity: "minor",
+      metric: "heel",
+      when: "above",
+      threshold: 0.08,
+      highlight: ["ankle"],
+      cue: "Gót chân giữ chặt sàn",
     },
   ],
 };
