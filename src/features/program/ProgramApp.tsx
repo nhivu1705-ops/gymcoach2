@@ -21,6 +21,7 @@ import { CLUSTER_LABEL, CLUSTER_ORDER } from "@/lib/planner/adaptivePlanner";
 import { HISTORY_KEY, isSessionRecord, localDateKey, type SessionRecord } from "@/lib/progress/history";
 import { daysSinceLastTraining, isReturnFromLayoff } from "@/lib/program/layoff";
 import { parseTime } from "@/lib/reminder/reminder";
+import { BMI_LABEL, bmiCategory, bmiOf, suggestsLowImpact } from "@/lib/body/bmi";
 import { newRoutineId, ROUTINES_KEY, isRoutineList, type Routine } from "@/lib/routine/routine";
 import { GOALS, isHoldExercise, type Goal } from "@/lib/session/plan";
 import { INJURY_LABEL, INJURY_ZONES, toggleZone } from "@/lib/session/injury";
@@ -79,6 +80,13 @@ export function ProgramApp() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<ProgramInput>(DEFAULT_FORM);
   const [week, setWeek] = useState(0);
+  // Chiều cao và cân nặng chỉ dùng để tính BMI trên màn này, không lưu riêng.
+  const [heightCm, setHeightCm] = useState(170);
+  // Cân nặng lấy từ bảng hỏi; chỉ khi người dùng nhập tay mới giữ giá trị riêng (onboarding đọc sau khi mount).
+  const [weightOverride, setWeightOverride] = useState<number | null>(null);
+  const weightKg = weightOverride ?? onboarding?.weightKg ?? 65;
+  const bmi = bmiOf(weightKg, heightCm);
+  const bmiGroup = bmi === null ? null : bmiCategory(bmi);
   // Ngày hôm nay đọc từ máy người dùng, không đọc lúc build; chưa chọn thì dùng hôm nay
   const today = useSyncExternalStore(noopSubscribe, () => localDateKey(new Date()), () => "");
   const [pickedDate, setPickedDate] = useState<string | null>(null);
@@ -192,6 +200,38 @@ export function ProgramApp() {
                   value={form.equipment}
                   options={(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((e) => ({ value: e, label: EQUIPMENT_LABEL[e] }))}
                   onChange={(equipment) => setForm({ ...form, equipment })}
+                />
+              </Field>
+
+              <Field label="Chỉ số cơ thể (BMI)">
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="flex flex-col gap-1 text-xs text-muted">
+                    Chiều cao (cm)
+                    <input type="number" min={100} max={250} value={heightCm} onChange={(e) => setHeightCm(Number(e.target.value))} className="tap-target rounded-xl border border-border bg-surface-2 px-3 text-text" />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs text-muted">
+                    Cân nặng (kg)
+                    <input type="number" min={30} max={300} value={weightKg} onChange={(e) => setWeightOverride(Number(e.target.value))} className="tap-target rounded-xl border border-border bg-surface-2 px-3 text-text" />
+                  </label>
+                </div>
+                <div className="text-xs text-muted">
+                  {bmi === null ? "Nhập chiều cao và cân nặng hợp lệ để xem BMI." : `BMI ${bmi} · ${BMI_LABEL[bmiGroup!]}. BMI chỉ là chỉ số sàng lọc.`}
+                </div>
+                {bmiGroup && suggestsLowImpact(bmiGroup) && form.lowImpact !== true && (
+                  <button type="button" onClick={() => setForm({ ...form, lowImpact: true })} className="tap-target w-fit rounded-xl border border-accent px-4 text-sm font-bold text-accent">
+                    Áp dụng: ưu tiên bài ít va đập
+                  </button>
+                )}
+              </Field>
+
+              <Field label="Bài ít va đập (không nhảy, không chạy)">
+                <Choice
+                  value={form.lowImpact === true ? "yes" : "no"}
+                  options={[
+                    { value: "no", label: "Không" },
+                    { value: "yes", label: "Có" },
+                  ]}
+                  onChange={(v) => setForm({ ...form, lowImpact: v === "yes" })}
                 />
               </Field>
 

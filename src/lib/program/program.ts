@@ -33,7 +33,14 @@ export interface ProgramInput {
   focus: Cluster[];
   /** Quay lại sau một thời gian nghỉ: tuần 1 chỉ tập một nửa số hiệp. Thiếu trường nghĩa là không. */
   returnToTraining?: boolean;
+  /** Ưu tiên bài ít va đập: bỏ bài nhảy và chạy, thường đặt khi BMI từ thừa cân trở lên. Thiếu trường nghĩa là không. */
+  lowImpact?: boolean;
 }
+
+/** Bài có va đập mạnh lên khớp, bỏ khi chọn ít va đập. */
+export const IMPACT_IDS: readonly string[] = ["jumping-jack", "high-knees", "burpee", "mountain-climber"];
+/** Cụm cardio chỉ có bài nhảy, nên khi ít va đập thì thay bằng bài tim mạch nhẹ không nhảy. */
+const LOW_IMPACT_CARDIO: readonly ExerciseId[] = ["step-up", "chair-squat"];
 
 export interface ProgramItem {
   exercise: ExerciseId;
@@ -80,9 +87,11 @@ const LEVEL_ALLOWS: Record<FitnessLevel, readonly string[]> = {
 };
 
 /** Bài dùng được cho người này: đang bật, không đụng vùng đau, đúng dụng cụ và trình độ. */
-export function usableExercises(cluster: Cluster, input: Pick<ProgramInput, "level" | "equipment" | "injuries">): ExerciseId[] {
-  return CLUSTER_MEMBERS[cluster].filter((id) => {
+export function usableExercises(cluster: Cluster, input: Pick<ProgramInput, "level" | "equipment" | "injuries"> & { lowImpact?: boolean }): ExerciseId[] {
+  const members = input.lowImpact === true && cluster === "cardio" ? LOW_IMPACT_CARDIO : CLUSTER_MEMBERS[cluster];
+  return members.filter((id) => {
     if (!isExerciseEnabled(id)) return false;
+    if (input.lowImpact === true && IMPACT_IDS.includes(id)) return false;
     if (isUnsafeFor(id, input.injuries)) return false;
     if (needsGear(id, input.equipment)) return false;
     const difficulty = LIBRARY.find((e) => e.id === id)?.difficulty ?? "basic";
@@ -212,6 +221,7 @@ function isInput(v: unknown): v is ProgramInput {
     (v.daysPerWeek as number) <= DAYS_PER_WEEK_RANGE.max &&
     (MINUTES_OPTIONS as readonly number[]).includes(v.minutesPerSession as number) &&
     ["floor", "dumbbell", "gym"].includes(v.equipment as string) &&
+    (v.lowImpact === undefined || typeof v.lowImpact === "boolean") &&
     Array.isArray(v.injuries) &&
     v.injuries.every((z) => typeof z === "string" && (INJURY_ZONES as readonly string[]).includes(z)) &&
     Array.isArray(v.focus) &&
