@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         </section>
         <section className="flex flex-col gap-1">
           <h2 className="font-bold">Gym buddy</h2>
-          <p>Chỉ người bật "tìm bạn tập" mới được gợi ý. Người khác thấy tên hiển thị, mục tiêu, trình độ và khu vực bạn nhập. Email và số điện thoại không được hiện. Bạn có thể tắt bất cứ lúc nào.</p>
+          <p>Chỉ người bật &ldquo;tìm bạn tập&rdquo; mới được gợi ý. Người khác thấy tên hiển thị, mục tiêu, trình độ và khu vực bạn nhập. Email và số điện thoại không được hiện. Bạn có thể tắt bất cứ lúc nào.</p>
         </section>
         <section className="flex flex-col gap-1">
           <h2 className="font-bold">Vị trí</h2>
