@@ -149,11 +149,19 @@ function TodayCard({ plan }: { plan: DailyPlan }) {
   const { t } = useLocale();
   return (
     <Card className="flex flex-col gap-4">
-      <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.today.title")}</div>
-        <div className="mt-1 text-xl font-black">{plan.focusLabel}</div>
-        <div className="text-sm text-muted">{t("dash.today.line", { minutes: plan.totalMinutes, n: plan.items.length })}</div>
-        {plan.reason && <p className="mt-2 text-sm text-muted">{plan.reason}</p>}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+        <div className="min-w-0">
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.today.title")}</div>
+          <div className="mt-1 text-xl font-black">{plan.focusLabel}</div>
+          <div className="text-sm text-muted">{t("dash.today.line", { minutes: plan.totalMinutes, n: plan.items.length })}</div>
+          {plan.reason && <p className="mt-2 text-sm text-muted">{plan.reason}</p>}
+        </div>
+        {/* Hình tư thế của bài đầu tiên làm điểm nhấn: vẽ bằng SVG, không tải ảnh ngoài */}
+        {plan.items[0] && (
+          <div className="w-28 md:w-36">
+            <PoseFigure exerciseId={plan.items[0].exercise} label={EXERCISES[plan.items[0].exercise].name} compact />
+          </div>
+        )}
       </div>
       {plan.notes.length > 0 && (
         <ul className="flex flex-col gap-1 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
