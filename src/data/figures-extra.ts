@@ -45,4 +45,10 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "dead-bug": { up: { torso: 270, thigh: 0, shank: 0, upperArm: 0, forearm: 0 }, down: { torso: 270, thigh: 90, shank: 90, upperArm: 0, forearm: 0 } },
   "inverted-row": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 145, forearm: 200 } },
   "russian-twist": { up: { torso: -40, thigh: 60, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: -85, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
+  // Minh họa vẽ riêng, gần đúng với tư thế thật (nhìn ngang)
+  "side-plank": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 85, thigh: 270, shank: 270, upperArm: 180, forearm: 180 } },
+  "jump-rope": { up: { torso: 0, thigh: 180, shank: 170, upperArm: 150, forearm: 100 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 160, forearm: 110 } },
+  "brisk-walk": { up: { torso: 0, thigh: 150, shank: 180, upperArm: 200, forearm: 200 }, down: { torso: 0, thigh: 210, shank: 200, upperArm: 160, forearm: 160 } },
+  "stationary-cycling": { up: { torso: 25, thigh: 70, shank: 200, upperArm: 70, forearm: 70 }, down: { torso: 25, thigh: 110, shank: 160, upperArm: 70, forearm: 70 } },
+  "dumbbell-fly": { up: { torso: 270, thigh: 90, shank: 90, upperArm: 0, forearm: 0 }, down: { torso: 270, thigh: 90, shank: 90, upperArm: 90, forearm: 90 } },
 };
