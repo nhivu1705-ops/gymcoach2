@@ -116,11 +116,11 @@ export function PtInboxPanel() {
             key={t.email}
             type="button"
             onClick={() => open(t.email)}
-            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors ${selected === t.email ? "border-accent/40 bg-accent/10" : "border-white/[0.06] hover:border-border"}`}
+            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors ${selected === t.email ? "border-accent/40 bg-accent/10" : "border-border hover:border-border"}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-sm font-bold">{t.email}</span>
-              {t.unanswered > 0 && <span className="shrink-0 rounded-full bg-warn px-2 py-0.5 text-[11px] font-black text-slate-900">{t.unanswered}</span>}
+              {t.unanswered > 0 && <span className="shrink-0 rounded-full bg-warn px-2 py-0.5 text-[11px] font-black text-cta-ink">{t.unanswered}</span>}
             </div>
             <span className="truncate text-xs text-muted">{t.last || "—"}</span>
           </button>
@@ -132,7 +132,7 @@ export function PtInboxPanel() {
         {selected && (
           <>
             <div className="text-sm font-black">{selected}</div>
-            <div ref={listRef} className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto rounded-2xl border border-white/[0.06] bg-slate-950/40 p-3">
+            <div ref={listRef} className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto rounded-2xl border border-border bg-surface-2/60 p-3">
               {messages.length === 0 && <p className="text-sm text-muted">Chưa có tin nhắn.</p>}
               {messages.map((m) => (
                 <div key={m.id} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.from === "pt" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>

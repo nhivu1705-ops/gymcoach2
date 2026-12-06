@@ -8,7 +8,7 @@ import type { ModelCheck } from "@/lib/coach-chat/gemini-text";
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-start justify-between gap-4 rounded-2xl border border-white/[0.08] bg-surface-2 p-4">
+    <label className="flex items-start justify-between gap-4 rounded-2xl border border-border bg-surface-2 p-4">
       <span className="flex flex-col gap-1">
         <span className="font-bold">{label}</span>
         <span className="text-xs text-muted">{hint}</span>

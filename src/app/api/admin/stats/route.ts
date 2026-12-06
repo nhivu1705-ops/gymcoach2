@@ -4,7 +4,8 @@ import { lastDays, topQuestions } from "@/lib/admin/stats";
 import { isAdminRequest } from "@/lib/server/admin-auth";
 import { loadFlags, dayKey } from "@/lib/server/flags";
 import { kv, kvReady } from "@/lib/server/kv";
-import { listEmails } from "@/lib/server/accounts";
+import { getAccount, listEmails } from "@/lib/server/accounts";
+import { growthSeries, newInMonth, returningPct, sumDays } from "@/lib/admin/growth";
 
 const DAY_MS = 86400000;
 
@@ -37,15 +38,23 @@ export async function GET(req: Request) {
     // Người dùng hoạt động: DAU là hôm nay, WAU là 7 ngày gần nhất, mỗi người đếm một lần
     const weekKeys = Array.from({ length: 7 }, (_, i) => dayKey(new Date(now - i * DAY_MS)));
     const weekLists = await Promise.all(weekKeys.map((k) => activeMembers(`gc:active:${k}`)));
-    const users = (await listEmails()).length;
+    const emails = await listEmails();
+    const accounts = (await Promise.all(emails.map((e) => getAccount(e)))).filter((a): a is NonNullable<typeof a> => a !== null);
+    const createdKeys = accounts.map((a) => dayKey(new Date(a.createdAt)));
+    const users = emails.length;
+    const days14 = lastDays(byDate, todayKey, 14);
     return NextResponse.json({
       kvReady: true,
       top: topQuestions(Object.fromEntries(Object.entries(questions).map(([k, v]) => [k, Number(v)]))),
-      days: lastDays(byDate, todayKey, 14),
+      days: days14,
       flags,
       users,
       dau: countActive([weekLists[0]]),
       wau: countActive(weekLists),
+      signupsMonth: newInMonth(createdKeys, todayKey),
+      growth: growthSeries(createdKeys, todayKey, 7),
+      returningPct: returningPct(weekLists[0], weekLists.slice(1)),
+      totals14: sumDays(days14),
     });
   } catch {
     return NextResponse.json({ error: "Không đọc được thống kê." }, { status: 502 });
