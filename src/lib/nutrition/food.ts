@@ -130,4 +130,7 @@ Nhìn ảnh món ăn, nhận diện món chính và từng thành phần nhìn t
 Với mỗi thành phần, ước lượng khối lượng (gram) theo khẩu phần thông thường và calo, protein, carbs, fat (gram).
 Tính tổng cho cả món. Đánh giá độ tự tin: high nếu rõ ràng, medium nếu đoán được, low nếu ảnh mờ hoặc khó đoán.
 Ghi chú ngắn bằng tiếng Việt về các yếu tố có thể làm lệch ước lượng (ví dụ nhiều dầu mỡ, nước sốt).
+Khẩu phần tham chiếu để ước lượng khối lượng: một chén cơm trắng đã nấu chín khoảng 150 g; một quả trứng gà khoảng 50 g; một khẩu phần ức gà khoảng 120 g.
+Tên mỗi thành phần viết rõ, không kèm mô tả dài, ví dụ "ức gà", "cơm trắng", "rau muống", "trứng gà", để hệ thống đối chiếu được với bảng dinh dưỡng.
+Phân biệt rõ món chiên, xào, kho nhiều dầu với món luộc, hấp, và ghi vào note nếu có thể có nhiều dầu mỡ.
 Chỉ trả về JSON đúng theo schema, không kèm chữ nào khác. Nếu ảnh không phải đồ ăn, đặt confidence là low và ghi chú rõ trong note.`;

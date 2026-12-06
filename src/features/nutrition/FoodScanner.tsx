@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { FACTORS, type FoodAnalysis, scaleMacro, adjustToKcal, type Macro } from "@/lib/nutrition/food";
+import { type SourcedItem, reconcileItems, rescaleItem, totalOf } from "@/lib/nutrition/food-match";
 import type { FoodLogEntry } from "@/lib/nutrition/food-log";
 import { compressImage, type Compressed } from "./compress";
 
@@ -14,13 +15,21 @@ interface Props {
 
 type Phase = "idle" | "working" | "review";
 
+/** Kết quả đã đối chiếu với bảng nội bộ; mỗi món biết nguồn số liệu của nó. */
+type Scan = Omit<FoodAnalysis, "items"> & { items: SourcedItem[] };
+
+const toScan = (a: FoodAnalysis): Scan => {
+  const items = reconcileItems(a.items);
+  return { ...a, items, total: totalOf(items) };
+};
+
 // Chụp hoặc chọn ảnh món ăn → AI ước lượng calo và macros → xác nhận rồi thêm vào nhật ký
 export function FoodScanner({ date, onAdd }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [image, setImage] = useState<Compressed | null>(null);
-  const [analysis, setAnalysis] = useState<FoodAnalysis | null>(null);
+  const [analysis, setAnalysis] = useState<Scan | null>(null);
   const [factor, setFactor] = useState<number>(1);
   const [kcalEdit, setKcalEdit] = useState<number | null>(null);
 
@@ -52,7 +61,7 @@ export function FoodScanner({ date, onAdd }: Props) {
         setPhase("idle");
         return;
       }
-      setAnalysis(data);
+      setAnalysis(toScan(data));
       setPhase("review");
     } catch {
       setError("Không đọc được ảnh hoặc mất kết nối. Thử lại.");
@@ -63,7 +72,7 @@ export function FoodScanner({ date, onAdd }: Props) {
   // Tổng sau khi nhân khẩu phần và chỉnh calo thủ công (giữ tỉ lệ macros)
   const finalTotal: Macro | null = analysis
     ? (() => {
-        const scaled = scaleMacro(analysis.total, factor);
+        const scaled = scaleMacro(totalOf(analysis.items), factor);
         return kcalEdit !== null && scaled.kcal > 0 ? adjustToKcal(scaled, kcalEdit) : scaled;
       })()
     : null;
@@ -115,10 +124,31 @@ export function FoodScanner({ date, onAdd }: Props) {
         {analysis.note && <p className="rounded-xl border border-border px-3 py-2 text-xs text-muted">{analysis.note}</p>}
 
         <ul className="flex flex-col gap-1 text-sm">
-          {analysis.items.map((it) => (
-            <li key={`${it.name}-${it.grams}`} className="flex justify-between gap-3 border-b border-white/5 pb-1 last:border-0">
-              <span>{it.name} <span className="text-muted">~{it.grams} g</span></span>
-              <span className="tabular-nums text-muted">{it.kcal} kcal</span>
+          {analysis.items.map((it, idx) => (
+            <li key={`${it.name}-${idx}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-1 last:border-0">
+              <span className="min-w-0">
+                {it.name}
+                <span className="ml-1 text-[10px] text-muted">{it.source === "table" ? "(theo bảng dinh dưỡng)" : "(AI ước lượng)"}</span>
+              </span>
+              <span className="flex items-center gap-2">
+                <label className="flex items-center gap-1 text-xs text-muted">
+                  <input
+                    type="number"
+                    min={1}
+                    max={2000}
+                    aria-label={`Khối lượng ${it.name} (g)`}
+                    value={it.grams}
+                    onChange={(e) => {
+                      const g = Number(e.target.value);
+                      if (!Number.isFinite(g) || g <= 0) return;
+                      setAnalysis((a) => (a ? { ...a, items: a.items.map((x, i) => (i === idx ? rescaleItem(x, g) : x)) } : a));
+                    }}
+                    className="w-20 rounded-lg border border-border bg-surface-2 px-2 py-1 text-right text-text tabular-nums"
+                  />
+                  g
+                </label>
+                <span className="w-16 text-right tabular-nums text-muted">{it.kcal} kcal</span>
+              </span>
             </li>
           ))}
         </ul>
