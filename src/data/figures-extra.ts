@@ -36,4 +36,9 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "triceps-pushdown": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 50 } },
   "overhead-triceps-extension": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 5 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 200 } },
   dips: { up: { torso: 0, thigh: 180, shank: 180, upperArm: 200, forearm: 200 }, down: { torso: 10, thigh: 180, shank: 180, upperArm: 160, forearm: 160 } },
+  // Tham số lấy từ bài gần nhất (squat, lunge, glute-bridge), chỉ để minh họa gần đúng
+  "single-leg-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 100, forearm: 90 }, down: { torso: 30, thigh: 125, shank: 205, upperArm: 100, forearm: 90 } },
+  "reverse-lunge": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 165, shank: 205, upperArm: 180, forearm: 180 } },
+  "single-leg-bridge": { up: { torso: -130, thigh: 60, shank: 180, upperArm: 270, forearm: 270 }, down: { torso: -90, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
+  "bulgarian-split-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 165, shank: 205, upperArm: 180, forearm: 180 } },
 };
