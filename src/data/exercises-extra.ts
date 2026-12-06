@@ -163,4 +163,17 @@ export const EXTRA_EXERCISES: Exercise[] = [
     summary: "Đặt mu bàn chân sau lên ghế rồi hạ người bằng chân trước, một bài khó cho đùi và mông.",
     steps: ["Đứng cách ghế một bước, đặt mu bàn chân sau lên ghế.", "Hạ hông thẳng xuống bằng chân trước đến khi đùi trước gần song song sàn.", "Đẩy qua gót chân trước để đứng lên."],
     mistakes: ["Đặt chân trước quá gần ghế.", "Gối trước khuỵu vào trong."] },
+  // Đợt 2 bổ sung từ IronM (minh họa gần đúng, chưa có AI chấm form)
+  { ...base, id: "dead-bug", nameVi: "Gập chân nằm ngửa", nameEn: "Dead bug", group: "core", primary: ["Bụng"], secondary: ["Vai", "Hông"], difficulty: "basic",
+    summary: "Giữ lưng sát sàn trong khi duỗi tay và chân ngược nhau, rất hợp để học kiểm soát thân.",
+    steps: ["Nằm ngửa, tay thẳng hướng lên trần, đùi gập 90°, cẳng chân song song sàn.", "Duỗi tay phải và chân trái ra sau, không để lưng võng khỏi sàn.", "Về vị trí cũ rồi đổi bên."],
+    mistakes: ["Lưng nhấc khỏi sàn khi duỗi chân.", "Chân duỗi quá thấp làm mất kiểm soát."] },
+  { ...base, id: "inverted-row", nameVi: "Kéo người ngang", nameEn: "Inverted row", group: "chest_back", primary: ["Lưng giữa", "Cơ hai đầu tay"], secondary: ["Vai sau", "Bụng"], difficulty: "intermediate", equipment: ["Xà ngang hoặc bàn chắc"],
+    summary: "Kéo người lên khi nằm dưới xà hoặc bàn chắc, bài thay thế cho kéo xà khi chưa đủ sức.",
+    steps: ["Nằm dưới xà, nắm chắc, thân thẳng từ vai đến gót chân.", "Kéo ngực lên gần xà bằng lực từ lưng, khuỷu hướng về hông.", "Hạ người xuống chậm, tay duỗi thẳng."],
+    mistakes: ["Hông võng xuống khi kéo.", "Kéo bằng vai thay vì bằng lưng."] },
+  { ...base, id: "russian-twist", nameVi: "Xoay thân nga", nameEn: "Russian twist", group: "core", primary: ["Bụng xiên"], secondary: ["Bụng", "Vai"], difficulty: "intermediate",
+    summary: "Ngồi chống và xoay thân qua hai bên, tăng sức cho cơ bụng xiên.",
+    steps: ["Ngồi trên sàn, người ngả nhẹ về sau, hai gối gập.", "Xoay thân và chạm tay sang bên này rồi bên kia.", "Giữ lưng thẳng và nhịp đều."],
+    mistakes: ["Lưng cong tròn khi xoay.", "Xoay bằng tay thay vì bằng thân."] },
 ];

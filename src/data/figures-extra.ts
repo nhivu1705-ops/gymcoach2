@@ -41,4 +41,8 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "reverse-lunge": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 165, shank: 205, upperArm: 180, forearm: 180 } },
   "single-leg-bridge": { up: { torso: -130, thigh: 60, shank: 180, upperArm: 270, forearm: 270 }, down: { torso: -90, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
   "bulgarian-split-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 5, thigh: 165, shank: 205, upperArm: 180, forearm: 180 } },
+  // Minh họa gần đúng, lấy từ bài gần nhất (lying-leg-raise, pushup, crunch)
+  "dead-bug": { up: { torso: 270, thigh: 0, shank: 0, upperArm: 0, forearm: 0 }, down: { torso: 270, thigh: 90, shank: 90, upperArm: 0, forearm: 0 } },
+  "inverted-row": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 180, forearm: 180 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 145, forearm: 200 } },
+  "russian-twist": { up: { torso: -40, thigh: 60, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: -85, thigh: 60, shank: 180, upperArm: 270, forearm: 270 } },
 };
