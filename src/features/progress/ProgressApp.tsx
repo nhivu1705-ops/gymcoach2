@@ -37,6 +37,7 @@ import { VoiceSettingsCard } from "./VoiceSettingsCard";
 import { CalendarCard } from "./CalendarCard";
 import { TempChangeCard } from "./TempChangeCard";
 import { WeeklyReportCard } from "./WeeklyReportCard";
+import { VideoReviewCard } from "./VideoReviewCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import { sessionsToCsv } from "@/lib/progress/csv";
 import { AccountCard } from "@/features/auth/AccountCard";
@@ -187,6 +188,7 @@ export function ProgressApp() {
 
           <MistakesPanel />
           <CorrectionsCard sessions={history} />
+          <VideoReviewCard />
         </Section>
 
         <Section id="lich-su" title="Lịch sử" hint="Lịch tập, thành tích và các buổi đã hoàn thành.">
