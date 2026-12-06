@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, daysSinceLastTraining, isReturnFromLayoff, LAYOFF_DAYS } from "@/lib/program/layoff";
+import { daysBetween, daysSinceLastTraining, isReturnFromLayoff } from "@/lib/program/layoff";
 import { buildProgram, weekParams, type ProgramInput } from "@/lib/program/program";
 import type { SessionRecord } from "@/lib/progress/history";
 
