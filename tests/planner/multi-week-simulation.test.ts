@@ -25,7 +25,7 @@ function runWeeks(weeks: number, ctx: Partial<DailyContext>, injuries: InjuryZon
       now,
       goal: "base",
       injuries,
-      context: { ...DEFAULT_DAILY_CONTEXT, durationMinutes: 25, energy: "normal", ...ctx },
+      context: { ...DEFAULT_DAILY_CONTEXT, durationMinutes: 20, energy: "normal", ...ctx },
     };
     const plan = planDaily(input);
     days.push({ plan, now });
