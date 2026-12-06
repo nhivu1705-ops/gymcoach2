@@ -12,6 +12,7 @@ import { recordMistake } from "./mistakeCapture";
 import { describeMetrics, type MetricReading } from "@/lib/pose/debug";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { Landmarks } from "@/lib/pose/landmarks";
+import type { FaultCue } from "@/lib/pose/faultCues";
 import { createSpeechPolicy } from "@/lib/voice/policy";
 import { recordRep, type SetStats } from "@/lib/session/workout";
 import { validUnit, type SetPlan } from "@/lib/session/plan";
@@ -167,6 +168,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       if (u && voiceRef.current) speakVi(u.text, { interrupt });
     };
 
+    // Đọc mọi lỗi đang có, lỗi nặng trước. Mỗi lỗi có cooldown riêng nên không bị đọc lặp mỗi frame.
+    const speakFaults = (faults: readonly FaultCue[], now: number) => {
+      for (const f of faults) speak(policy.cue(cueSpeech(f.cue, f.joints), now, f.id));
+    };
+
     const tick = () => {
       raf = requestAnimationFrame(tick);
       if (video.readyState < 2 || video.currentTime === lastTime) return;
@@ -247,7 +253,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           speak({ kind: "count", text: `Giữ được ${h.validSeconds} giây` });
         }
         if (h.cue) {
-          speak(policy.cue(h.cue, now));
+          speakFaults(h.faultCues, now);
           warnSound(now);
           if (snapRef.current.shouldCapture(now)) {
             void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: h.cue });
@@ -288,7 +294,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         playOn("repSuccess");
       }
       if (r.cue) {
-        speak(policy.cue(cueSpeech(r.cue, r.highlightJoints), now));
+        speakFaults(r.faultCues, now);
         warnSound(now);
         if (snapRef.current.shouldCapture(now)) {
           void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: r.cue });

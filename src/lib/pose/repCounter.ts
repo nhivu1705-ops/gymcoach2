@@ -5,6 +5,7 @@
 import type { ExerciseConfig, FaultRule } from "./exercises/types";
 import { measureAll } from "./metrics";
 import { JOINT_LABEL, type Joint, type Landmarks, visibleSide } from "./landmarks";
+import { faultCuesOf, type FaultCue } from "./faultCues";
 
 export interface RepCounterOptions {
   /** Hệ số làm mượt EMA cho góc chính, 0..1. Nhỏ hơn thì mượt hơn nhưng trễ hơn. */
@@ -36,8 +37,10 @@ export interface RepFrame {
   activeFaults: string[];
   /** Khớp cần tô đỏ trên khung xương. */
   highlightJoints: Joint[];
-  /** Một câu nhắc sửa form, ưu tiên lỗi nặng. Null khi không có gì cần nhắc. */
+  /** Câu nhắc đầu tiên (lỗi nặng trước). Null khi không có gì cần nhắc. */
   cue: string | null;
+  /** Mọi câu nhắc đang có, lỗi nặng trước. Dùng để đọc hết, không bỏ sót lỗi nào. */
+  faultCues: FaultCue[];
   /** Rep vừa kết thúc ở frame này, nếu có. */
   completedRep: RepSummary | null;
 }
@@ -122,6 +125,7 @@ export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions
           activeFaults: [],
           highlightJoints: [],
           cue: null,
+          faultCues: [],
           completedRep: null,
         };
       }
@@ -147,14 +151,14 @@ export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions
 
       // Lỗi đang diễn ra và câu nhắc (chỉ trong lúc đang trong rep)
       const active = phase === "down" && stats ? triggeredFaults(config.faults, stats) : [];
-      const major = active.filter((f) => f.severity === "major");
-      const minor = active.filter((f) => f.severity === "minor");
       const highlight = new Set<Joint>(active.flatMap((f) => f.highlight));
 
-      let cue: string | null = [...major, ...minor][0]?.cue ?? null;
-      if (!cue && completedRep && !completedRep.reachedGoal) {
-        cue = "Xuống sâu thêm chút để tính là rep chuẩn.";
+      // Đọc hết mọi lỗi đang có, không chỉ lỗi đầu tiên
+      const faultCues = faultCuesOf(active);
+      if (faultCues.length === 0 && completedRep && !completedRep.reachedGoal) {
+        faultCues.push({ id: "depth", severity: "minor", cue: "Xuống sâu thêm chút để tính là rep chuẩn.", joints: [] });
       }
+      const cue = faultCues[0]?.cue ?? null;
 
       return {
         visible: true,
@@ -165,6 +169,7 @@ export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions
         activeFaults: active.map((f) => f.id),
         highlightJoints: [...highlight],
         cue,
+        faultCues,
         completedRep,
       };
     },

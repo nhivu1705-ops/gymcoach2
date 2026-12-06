@@ -24,7 +24,8 @@ export const COUNT_WORD: Record<3 | 2 | 1, string> = { 3: "Ba", 2: "Hai", 1: "M�
 
 export function createSpeechPolicy(opts: { cueCooldownMs?: number } = {}) {
   const cooldown = opts.cueCooldownMs ?? 3000;
-  let lastCueAt = Number.NEGATIVE_INFINITY;
+  // Cooldown tính riêng cho từng lỗi: lỗi A vừa được nhắc không được phép chặn lỗi B
+  const lastCueAt = new Map<string, number>();
   let lastRepHadFault = false;
 
   return {
@@ -32,10 +33,14 @@ export function createSpeechPolicy(opts: { cueCooldownMs?: number } = {}) {
     repCount(validReps: number): Utterance {
       return { kind: "count", text: `Được ${validReps} rep chuẩn` };
     },
-    /** Câu nhắc sửa form, giới hạn mỗi cooldownMs để không bị nói đè. */
-    cue(text: string, t: number): Utterance | null {
-      if (t - lastCueAt < cooldown) return null;
-      lastCueAt = t;
+    /**
+     * Câu nhắc sửa form. Mỗi lỗi (key, mặc định là chính câu nhắc) giới hạn mỗi cooldownMs
+     * để không bị đọc lặp, nhưng các lỗi khác nhau vẫn được đọc ngay.
+     */
+    cue(text: string, t: number, key: string = text): Utterance | null {
+      const last = lastCueAt.get(key) ?? Number.NEGATIVE_INFINITY;
+      if (t - last < cooldown) return null;
+      lastCueAt.set(key, t);
       return { kind: "cue", text };
     },
     /**

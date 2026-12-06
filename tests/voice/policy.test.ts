@@ -2,12 +2,19 @@ import { describe, expect, it } from "vitest";
 import { createSpeechPolicy } from "@/lib/voice/policy";
 
 describe("createSpeechPolicy", () => {
-  it("câu nhắc lỗi bị giới hạn bởi cooldown 3 giây", () => {
+  it("cùng một lỗi bị giới hạn bởi cooldown 3 giây", () => {
     const p = createSpeechPolicy({ cueCooldownMs: 3000 });
-    expect(p.cue("Giữ lưng thẳng", 0)?.text).toBe("Giữ lưng thẳng");
-    expect(p.cue("Giữ lưng thẳng", 1000)).toBeNull();
-    expect(p.cue("Siết bụng", 2999)).toBeNull();
-    expect(p.cue("Siết bụng", 3000)?.text).toBe("Siết bụng");
+    expect(p.cue("Giữ lưng thẳng", 0, "back")?.text).toBe("Giữ lưng thẳng");
+    expect(p.cue("Giữ lưng thẳng", 1000, "back")).toBeNull();
+    expect(p.cue("Giữ lưng thẳng", 2999, "back")).toBeNull();
+    expect(p.cue("Giữ lưng thẳng", 3000, "back")?.text).toBe("Giữ lưng thẳng");
+  });
+
+  it("lỗi khác nhau không chặn nhau, mỗi lỗi có cooldown riêng", () => {
+    const p = createSpeechPolicy({ cueCooldownMs: 3000 });
+    expect(p.cue("Đẩy hông ra sau", 0, "hip")?.text).toBe("Đẩy hông ra sau");
+    expect(p.cue("Siết bụng", 500, "core")?.text).toBe("Siết bụng");
+    expect(p.cue("Đẩy hông ra sau", 1000, "hip")).toBeNull();
   });
 
   it("đọc số rep chuẩn không bị cooldown", () => {

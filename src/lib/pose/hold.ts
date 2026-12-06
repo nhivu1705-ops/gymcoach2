@@ -4,6 +4,7 @@ import type { ExerciseConfig } from "./exercises/types";
 import { measure } from "./metrics";
 import { getJoint, JOINT_LABEL, type Joint, type Landmarks, SIDES, visibleSide } from "./landmarks";
 import type { Point } from "./math";
+import { faultCuesOf, type FaultCue } from "./faultCues";
 
 // Khoảng cách tối đa giữa hai khung (ms). Nếu lớn hơn, coi như mất hình và không cộng giây.
 const MAX_STEP_MS = 500;
@@ -39,6 +40,7 @@ export interface HoldFrame {
   activeFaults: string[];
   highlightJoints: Joint[];
   cue: string | null;
+  faultCues: FaultCue[];
 }
 
 const toSeconds = (ms: number) => Math.floor(ms / 1000);
@@ -66,6 +68,7 @@ export function createHoldCounter(config: ExerciseConfig) {
           activeFaults: [],
           highlightJoints: [],
           cue: null,
+          faultCues: [],
         };
       }
 
@@ -79,12 +82,18 @@ export function createHoldCounter(config: ExerciseConfig) {
       const tooHigh = check !== undefined && checkValue !== null && checkValue > (check?.max ?? Infinity);
       const active = config.faults.filter((f) => (f.when === "above" ? value > f.threshold : value < f.threshold));
       const major = active.filter((f) => f.severity === "major");
-      const minor = active.filter((f) => f.severity === "minor");
 
       if (inPosition) {
         totalMs += dt;
         if (major.length === 0) validMs += dt;
       }
+
+      // Khi đang giữ đúng tư thế: đọc mọi lỗi. Khi lệch quá cao: một câu nhắc hạ hông xuống
+      const faultCues: FaultCue[] = inPosition
+        ? faultCuesOf(active)
+        : tooHigh && check
+          ? [{ id: "too-high", severity: "major", cue: check.tooHighCue, joints: [...check.highlight] }]
+          : [];
 
       return {
         visible: true,
@@ -94,7 +103,8 @@ export function createHoldCounter(config: ExerciseConfig) {
         totalSeconds: toSeconds(totalMs),
         activeFaults: active.map((f) => f.id),
         highlightJoints: [...new Set([...active.flatMap((f) => f.highlight), ...(tooHigh && check ? check.highlight : [])])],
-        cue: inPosition ? (major[0]?.cue ?? minor[0]?.cue ?? null) : tooHigh && check ? check.tooHighCue : null,
+        cue: faultCues[0]?.cue ?? null,
+        faultCues,
       };
     },
   };
