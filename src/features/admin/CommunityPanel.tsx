@@ -84,8 +84,8 @@ export function CommunityPanel() {
             ) : (
               <span className="rounded-full bg-warn/15 px-2.5 py-0.5 font-bold text-warn">Hiện</span>
             )}
-            <span className="rounded-full border border-white/10 px-2.5 py-0.5 font-semibold text-muted">{q.reports} báo cáo</span>
-            {q.tag && <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-muted">{q.tag}</span>}
+            <span className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-muted">{q.reports} báo cáo</span>
+            {q.tag && <span className="rounded-full border border-border px-2.5 py-0.5 text-muted">{q.tag}</span>}
             <span className="text-muted">{q.authorName} · {new Date(q.createdAt).toLocaleString("vi-VN")}</span>
           </div>
           <h2 className="font-black leading-[1.2]">{q.title}</h2>
@@ -96,11 +96,11 @@ export function CommunityPanel() {
                 Hiện lại
               </button>
             ) : (
-              <button type="button" disabled={busyId === q.id} onClick={() => act(q, "hide")} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-text disabled:opacity-40">
+              <button type="button" disabled={busyId === q.id} onClick={() => act(q, "hide")} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-text disabled:opacity-40">
                 Ẩn bài
               </button>
             )}
-            <button type="button" disabled={busyId === q.id} onClick={() => act(q, "clear")} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text disabled:opacity-40">
+            <button type="button" disabled={busyId === q.id} onClick={() => act(q, "clear")} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text disabled:opacity-40">
               Báo cáo sai, xóa báo cáo
             </button>
             <button type="button" disabled={busyId === q.id} onClick={() => act(q, "delete")} className="rounded-full px-4 py-2 text-sm font-bold text-danger hover:bg-danger/10 disabled:opacity-40">

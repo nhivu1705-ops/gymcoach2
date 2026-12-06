@@ -31,7 +31,7 @@ export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId:
         className={
           compact
             ? "relative w-full max-w-[150px]"
-            : "relative w-full max-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
+            : "relative w-full max-w-[220px] overflow-hidden rounded-2xl border border-border bg-surface"
         }
       >
         <svg viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`} className="block w-full" role="img" aria-label={`Minh họa tư thế ${label}`}>

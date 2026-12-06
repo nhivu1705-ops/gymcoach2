@@ -35,7 +35,7 @@ export function PlateCalculator() {
                 role="radio"
                 aria-checked={bar === b}
                 onClick={() => setBar(b)}
-                className={`rounded-xl border px-2 py-3 text-sm font-bold ${bar === b ? "border-text bg-text text-bg" : "border-white/10 text-muted hover:text-text"}`}
+                className={`rounded-xl border px-2 py-3 text-sm font-bold ${bar === b ? "border-text bg-text text-bg" : "border-border text-muted hover:text-text"}`}
               >
                 {b}
               </button>

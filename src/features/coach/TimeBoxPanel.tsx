@@ -50,7 +50,7 @@ export function TimeBoxPanel({ pool, onStart, defaultMinutes }: { pool: readonly
               aria-pressed={active}
               onClick={() => setEnergy(e)}
               className={`rounded-xl border px-2 py-2.5 text-sm font-bold transition-colors ${
-                active ? "border-text bg-text text-bg" : "border-white/10 text-muted hover:border-white/25 hover:text-text"
+                active ? "border-text bg-text text-bg" : "border-border text-muted hover:border-border hover:text-text"
               }`}
             >
               {ENERGY_LABEL[e]}

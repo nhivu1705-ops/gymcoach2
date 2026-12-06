@@ -62,7 +62,7 @@ export function AdminScreen({ tab }: { tab: AdminTab }) {
         title={current.title}
         description={current.description}
         action={
-          <button type="button" onClick={logout} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
+          <button type="button" onClick={logout} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">
             Đăng xuất
           </button>
         }
@@ -77,7 +77,7 @@ export function AdminScreen({ tab }: { tab: AdminTab }) {
                 href={s.href}
                 aria-current={active ? "page" : undefined}
                 className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                  active ? "border-accent bg-accent text-accent-ink" : "border-white/10 text-muted hover:border-accent/50 hover:text-text"
+                  active ? "border-accent bg-accent text-accent-ink" : "border-border text-muted hover:border-accent/50 hover:text-text"
                 }`}
               >
                 {s.label}

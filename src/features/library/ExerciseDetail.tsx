@@ -31,7 +31,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
           {hasFigure ? (
             <PoseFigure exerciseId={exercise.id} label={exercise.nameVi} />
           ) : (
-            <div className="flex h-40 w-40 items-center justify-center rounded-full border border-white/10 text-5xl font-black text-muted">
+            <div className="flex h-40 w-40 items-center justify-center rounded-full border border-border text-5xl font-black text-muted">
               {exercise.nameVi.charAt(0).toUpperCase()}
             </div>
           )}
@@ -41,7 +41,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
           <Card className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-black">Video mẫu</h2>
-              <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-muted">AI mô phỏng</span>
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-semibold text-muted">AI mô phỏng</span>
             </div>
             {demo.src && (
               <video
@@ -59,7 +59,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
                 href={demo.viewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-xl bg-white/5 px-4 py-2.5 text-center text-sm font-bold text-text transition-colors hover:bg-white/10"
+                className="rounded-xl bg-surface-2 px-4 py-2.5 text-center text-sm font-bold text-text transition-colors hover:bg-surface-2"
               >
                 Mở trên Canva
               </a>
@@ -69,11 +69,11 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
 
         <Card className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1 text-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-muted">
               <span aria-hidden className={`h-2 w-2 rounded-full ${exercise.difficulty === "basic" ? "bg-ok" : exercise.difficulty === "intermediate" ? "bg-warn" : "bg-danger"}`} />
               {DIFFICULTY_LABEL[exercise.difficulty]}
             </span>
-            <span className="rounded-full border border-white/10 px-2.5 py-1 text-muted">
+            <span className="rounded-full border border-border px-2.5 py-1 text-muted">
               {exercise.equipment.length ? exercise.equipment.join(", ") : "Không cần dụng cụ"}
             </span>
           </div>
@@ -91,7 +91,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
             Tập ngay với AI
           </Link>
         ) : (
-          <div aria-disabled="true" className="rounded-2xl border border-white/10 bg-card px-5 py-4 text-center text-base font-bold text-muted">
+          <div aria-disabled="true" className="rounded-2xl border border-border bg-card px-5 py-4 text-center text-base font-bold text-muted">
             Sắp hỗ trợ AI
           </div>
         )}

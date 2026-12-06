@@ -36,7 +36,7 @@ export function LibraryBrowser({ exercises }: { exercises: Exercise[] }) {
               aria-pressed={active}
               onClick={() => setGroup(f.value)}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                active ? "border-text bg-text text-bg" : "border-white/10 text-muted hover:border-white/25 hover:text-text"
+                active ? "border-text bg-text text-bg" : "border-border text-muted hover:border-border hover:text-text"
               }`}
             >
               {f.label}
@@ -82,11 +82,11 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
       href={`/library/${e.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_32px_rgba(198,255,0,0.08)]"
     >
-      <div className="relative flex h-40 items-center justify-center overflow-hidden border-b border-white/[0.06] bg-zinc-950 bg-grid">
+      <div className="relative flex h-40 items-center justify-center overflow-hidden border-b border-white/[0.06] bg-surface bg-grid">
         {hasFigure ? (
           <PoseFigure exerciseId={e.id} label={e.nameVi} compact />
         ) : (
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 text-xl font-black text-muted">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border text-xl font-black text-muted">
             {e.nameVi.charAt(0).toUpperCase()}
           </div>
         )}
@@ -111,7 +111,7 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
             <span aria-hidden className={`h-2 w-2 rounded-full ${DIFFICULTY_DOT[e.difficulty]}`} />
             {DIFFICULTY_LABEL[e.difficulty]}
           </span>
-          <span className="rounded-md border border-white/10 px-2 py-0.5">{e.primary[0]}</span>
+          <span className="rounded-md border border-border px-2 py-0.5">{e.primary[0]}</span>
           <span>{e.equipment.length ? e.equipment.join(", ") : "Không cần dụng cụ"}</span>
         </div>
       </div>

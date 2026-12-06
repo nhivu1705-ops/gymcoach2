@@ -112,7 +112,7 @@ export function FoodScanner({ date, onAdd }: Props) {
           </div>
         </div>
 
-        {analysis.note && <p className="rounded-xl border border-white/10 px-3 py-2 text-xs text-muted">{analysis.note}</p>}
+        {analysis.note && <p className="rounded-xl border border-border px-3 py-2 text-xs text-muted">{analysis.note}</p>}
 
         <ul className="flex flex-col gap-1 text-sm">
           {analysis.items.map((it) => (
@@ -135,7 +135,7 @@ export function FoodScanner({ date, onAdd }: Props) {
                   setFactor(f);
                   setKcalEdit(null);
                 }}
-                className={`rounded-xl border py-2.5 text-sm font-bold ${factor === f ? "border-accent bg-accent text-accent-ink" : "border-white/10"}`}
+                className={`rounded-xl border py-2.5 text-sm font-bold ${factor === f ? "border-accent bg-accent text-accent-ink" : "border-border"}`}
               >
                 {f}x
               </button>
@@ -150,7 +150,7 @@ export function FoodScanner({ date, onAdd }: Props) {
             min={0}
             value={kcalEdit ?? finalTotal.kcal}
             onChange={(e) => setKcalEdit(e.target.value === "" ? 0 : Number(e.target.value))}
-            className="rounded-xl border border-white/10 bg-zinc-800 px-3 py-2.5 text-text tabular-nums"
+            className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text tabular-nums"
           />
         </label>
 
@@ -163,7 +163,7 @@ export function FoodScanner({ date, onAdd }: Props) {
               ["F", finalTotal.fat],
             ] as const
           ).map(([k, v]) => (
-            <div key={k} className="rounded-xl border border-white/10 py-2">
+            <div key={k} className="rounded-xl border border-border py-2">
               <div className="text-lg font-black tabular-nums">{v}</div>
               <div className="text-[10px] text-muted">{k === "kcal" ? "kcal" : `${k} g`}</div>
             </div>
@@ -174,7 +174,7 @@ export function FoodScanner({ date, onAdd }: Props) {
           <button type="button" onClick={confirm} className="flex-1 rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink">
             Thêm vào nhật ký hôm nay
           </button>
-          <button type="button" onClick={reset} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-muted">
+          <button type="button" onClick={reset} className="rounded-xl border border-border px-4 py-3 text-sm text-muted">
             Huỷ
           </button>
         </div>

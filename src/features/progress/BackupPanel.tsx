@@ -121,7 +121,7 @@ export function BackupPanel() {
           </ul>
           <p className="text-danger">Thao tác này sẽ thay thế dữ liệu hiện có trên trình duyệt này.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={confirmRestore} className="flex-1 rounded-xl bg-danger px-3 py-2.5 font-bold text-white">
+            <button type="button" onClick={confirmRestore} className="flex-1 rounded-xl bg-danger px-3 py-2.5 font-bold text-text">
               Ghi đè dữ liệu hiện tại
             </button>
             <button type="button" onClick={() => setPending(null)} className="rounded-xl border border-border px-3 py-2.5 text-muted">

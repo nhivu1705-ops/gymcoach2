@@ -9,7 +9,7 @@ const NAMES: Record<Locale, string> = { vi: "VI", en: "EN" };
 export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
   const { locale, setLocale, t } = useLocale();
   return (
-    <div role="group" aria-label={t("lang.label")} className={`inline-flex rounded-full border border-white/10 bg-zinc-900/80 p-0.5 backdrop-blur-xl ${compact ? "text-[11px]" : "text-xs"}`}>
+    <div role="group" aria-label={t("lang.label")} className={`inline-flex rounded-full border border-border bg-surface/80 p-0.5 backdrop-blur-xl ${compact ? "text-[11px]" : "text-xs"}`}>
       {LOCALES.map((code) => {
         const active = code === locale;
         return (

@@ -63,9 +63,9 @@ export function OverviewPanel() {
         <StatTile label="Giới hạn ảnh" value={d?.flags ? (d.flags.photoDailyLimit === 0 ? "Không" : `${d.flags.photoDailyLimit}/ngày`) : "—"} hint="Mỗi người đăng nhập" />
       </div>
       <Card className="flex flex-wrap gap-2">
-        <Link href="/admin/users" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">Người dùng</Link>
-        <Link href="/admin/usage" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">Dùng AI chi tiết</Link>
-        <Link href="/admin/settings" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">Bật/tắt tính năng</Link>
+        <Link href="/admin/users" className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">Người dùng</Link>
+        <Link href="/admin/usage" className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">Dùng AI chi tiết</Link>
+        <Link href="/admin/settings" className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">Bật/tắt tính năng</Link>
       </Card>
     </div>
   );

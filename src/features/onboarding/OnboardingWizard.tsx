@@ -111,7 +111,7 @@ export function OnboardingWizard() {
                 aria-label="Giảm cân nặng 0.5 kg"
                 disabled={data.weightKg <= 20}
                 onClick={() => setData({ ...data, weightKg: Math.max(20, Math.round((data.weightKg - 0.5) * 10) / 10) })}
-                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+                className="h-12 w-12 rounded-full border border-border text-2xl font-bold disabled:opacity-30"
               >
                 −
               </button>
@@ -124,7 +124,7 @@ export function OnboardingWizard() {
                 aria-label="Tăng cân nặng 0.5 kg"
                 disabled={data.weightKg >= 300}
                 onClick={() => setData({ ...data, weightKg: Math.min(300, Math.round((data.weightKg + 0.5) * 10) / 10) })}
-                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+                className="h-12 w-12 rounded-full border border-border text-2xl font-bold disabled:opacity-30"
               >
                 +
               </button>
@@ -149,7 +149,7 @@ export function OnboardingWizard() {
                 aria-label="Giảm số buổi"
                 disabled={data.daysPerWeek <= DAYS_RANGE.min}
                 onClick={() => setData({ ...data, daysPerWeek: Math.max(DAYS_RANGE.min, data.daysPerWeek - 1) })}
-                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+                className="h-12 w-12 rounded-full border border-border text-2xl font-bold disabled:opacity-30"
               >
                 −
               </button>
@@ -159,7 +159,7 @@ export function OnboardingWizard() {
                 aria-label="Tăng số buổi"
                 disabled={data.daysPerWeek >= DAYS_RANGE.max}
                 onClick={() => setData({ ...data, daysPerWeek: Math.min(DAYS_RANGE.max, data.daysPerWeek + 1) })}
-                className="h-12 w-12 rounded-full border border-white/15 text-2xl font-bold disabled:opacity-30"
+                className="h-12 w-12 rounded-full border border-border text-2xl font-bold disabled:opacity-30"
               >
                 +
               </button>
@@ -243,7 +243,7 @@ function Choice<T extends string>({
               aria-checked={active}
               onClick={() => onChange(o.value)}
               className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
-                active ? "border-accent bg-accent/10" : "border-white/10 hover:border-white/25"
+                active ? "border-accent bg-accent/10" : "border-border hover:border-border"
               }`}
             >
               <span className="flex flex-col">
@@ -252,7 +252,7 @@ function Choice<T extends string>({
               </span>
               <span
                 aria-hidden
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${active ? "border-accent bg-accent text-accent-ink" : "border-white/25"}`}
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${active ? "border-accent bg-accent text-accent-ink" : "border-border"}`}
               >
                 {active ? "✓" : ""}
               </span>
@@ -271,7 +271,7 @@ function ToggleChip({ active, onClick, children }: { active: boolean; onClick: (
       aria-pressed={active}
       onClick={onClick}
       className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition-colors ${
-        active ? "border-accent bg-accent/10 text-accent" : "border-white/10 text-muted hover:border-white/25 hover:text-text"
+        active ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:border-border hover:text-text"
       }`}
     >
       {children}

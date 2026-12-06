@@ -127,7 +127,7 @@ export function ProgramApp() {
         description="Chọn mục tiêu, thời gian và dụng cụ, app sẽ xếp lộ trình 4 tuần có tăng dần và một tuần giảm tải. Bài đụng vùng đau sẽ không xuất hiện."
         action={
           program && !showForm ? (
-            <button type="button" onClick={startEditing} className="rounded-full border border-white/10 bg-card px-4 py-2.5 text-sm font-bold text-foreground">
+            <button type="button" onClick={startEditing} className="rounded-full border border-border bg-card px-4 py-2.5 text-sm font-bold text-foreground">
               Tạo lộ trình mới
             </button>
           ) : null
@@ -141,7 +141,7 @@ export function ProgramApp() {
                 <button
                   type="button"
                   onClick={() => setForm(fromOnboarding(onboarding))}
-                  className="w-fit rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground"
+                  className="w-fit rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground"
                 >
                   Điền lại từ bảng hỏi ban đầu
                 </button>
@@ -208,7 +208,7 @@ export function ProgramApp() {
                   Tạo lộ trình 4 tuần
                 </button>
                 {program && (
-                  <button type="button" onClick={() => setEditing(false)} className="rounded-full border border-white/10 px-5 py-3 text-sm font-bold text-muted">
+                  <button type="button" onClick={() => setEditing(false)} className="rounded-full border border-border px-5 py-3 text-sm font-bold text-muted">
                     Huỷ
                   </button>
                 )}
@@ -235,7 +235,7 @@ export function ProgramApp() {
                   role="tab"
                   aria-selected={week === w.index}
                   onClick={() => setWeek(w.index)}
-                  className={`rounded-full px-4 py-2 text-sm font-bold ${week === w.index ? "bg-accent text-accent-ink" : "border border-white/10 bg-card text-muted"}`}
+                  className={`rounded-full px-4 py-2 text-sm font-bold ${week === w.index ? "bg-accent text-accent-ink" : "border border-border bg-card text-muted"}`}
                 >
                   Tuần {w.index + 1}
                   {w.deload ? " · giảm tải" : ""}
@@ -285,11 +285,11 @@ export function ProgramApp() {
                 <div className="flex flex-wrap items-end gap-3">
                   <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                     Buổi đầu tiên
-                    <input type="date" value={calDate} onChange={(e) => setPickedDate(e.target.value)} className="rounded-xl border border-white/10 bg-card px-3 py-2 text-sm text-foreground" />
+                    <input type="date" value={calDate} onChange={(e) => setPickedDate(e.target.value)} className="rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground" />
                   </label>
                   <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
                     Giờ tập
-                    <input type="time" value={calTime} onChange={(e) => setCalTime(e.target.value)} className="rounded-xl border border-white/10 bg-card px-3 py-2 text-sm text-foreground" />
+                    <input type="time" value={calTime} onChange={(e) => setCalTime(e.target.value)} className="rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground" />
                   </label>
                   <button
                     type="button"
@@ -349,7 +349,7 @@ function Choice<T extends string | number>({
           aria-pressed={value === o.value}
           title={o.hint}
           onClick={() => onChange(o.value)}
-          className={`rounded-full px-4 py-2 text-sm font-bold ${value === o.value ? "bg-accent text-accent-ink" : "border border-white/10 bg-card text-muted"}`}
+          className={`rounded-full px-4 py-2 text-sm font-bold ${value === o.value ? "bg-accent text-accent-ink" : "border border-border bg-card text-muted"}`}
         >
           {o.label}
         </button>
@@ -369,7 +369,7 @@ function Toggles<T extends string>({ selected, options, onToggle }: { selected: 
             type="button"
             aria-pressed={on}
             onClick={() => onToggle(o.value)}
-            className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-accent text-accent-ink" : "border border-white/10 bg-card text-muted"}`}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-accent text-accent-ink" : "border border-border bg-card text-muted"}`}
           >
             {o.label}
           </button>

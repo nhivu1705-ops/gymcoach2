@@ -168,13 +168,13 @@ export function ChatApp() {
         title="Chat với PT"
         description="Hỏi về lịch tập, cách sửa khi mệt hoặc đau, và dinh dưỡng cơ bản."
         action={
-          <button type="button" onClick={clear} className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text">
+          <button type="button" onClick={clear} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">
             Xoá hội thoại
           </button>
         }
       />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 md:p-8">
-        <div role="tablist" aria-label="Kiểu trò chuyện" className="grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-surface p-1">
+        <div role="tablist" aria-label="Kiểu trò chuyện" className="grid grid-cols-2 gap-1 rounded-full border border-border bg-surface p-1">
           {([["ai", "Hỏi AI"], ["pt", "Nhắn PT thật"]] as const).map(([key, label]) => (
             <button
               key={key}
@@ -213,7 +213,7 @@ export function ChatApp() {
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             <span>{error}</span>
             {retryText && (
-              <button type="button" onClick={() => send(retryText)} className="rounded-full bg-danger px-3 py-1.5 text-xs font-black text-white">
+              <button type="button" onClick={() => send(retryText)} className="rounded-full bg-danger px-3 py-1.5 text-xs font-black text-text">
                 Thử lại
               </button>
             )}
@@ -222,7 +222,7 @@ export function ChatApp() {
 
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
           {CHIPS.map((c) => (
-            <button key={c} type="button" disabled={busy} onClick={() => send(c)} className="shrink-0 rounded-full border border-white/10 px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-accent/40 hover:text-text disabled:opacity-40">
+            <button key={c} type="button" disabled={busy} onClick={() => send(c)} className="shrink-0 rounded-full border border-border px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-accent/40 hover:text-text disabled:opacity-40">
               {c}
             </button>
           ))}

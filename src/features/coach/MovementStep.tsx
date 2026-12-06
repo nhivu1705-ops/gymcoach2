@@ -74,7 +74,7 @@ export function MovementStep({ eyebrow, title, moves, sfxOn, onDone, onSkip }: P
       </Card>
 
       <div className="flex gap-2">
-        <button type="button" onClick={onSkip} className="flex-1 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-muted">
+        <button type="button" onClick={onSkip} className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted">
           Bỏ qua
         </button>
       </div>

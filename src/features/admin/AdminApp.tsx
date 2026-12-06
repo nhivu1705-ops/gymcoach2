@@ -155,7 +155,7 @@ export function RulesEditor() {
         <button
           type="button"
           onClick={() => setRules([...rules, { id: `rule-${rules.length + 1}`, keywords: ["từ khoá"], answer: "Câu trả lời" }])}
-          className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold"
+          className="rounded-xl border border-border px-4 py-2.5 text-sm font-bold"
         >
           + Thêm quy tắc
         </button>

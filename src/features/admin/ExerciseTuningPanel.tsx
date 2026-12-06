@@ -186,7 +186,7 @@ export function ExerciseTuningPanel() {
                 type="button"
                 disabled={busy !== null || !custom}
                 onClick={() => restoreOne(def)}
-                className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-muted hover:text-text disabled:opacity-40"
+                className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text disabled:opacity-40"
               >
                 Khôi phục mặc định
               </button>

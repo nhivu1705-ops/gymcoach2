@@ -102,7 +102,7 @@ export function ProgressApp() {
                       <span className="text-[11px] text-muted">{d.label}</span>
                       <span
                         className={`flex h-10 w-full items-center justify-center rounded-full border text-sm font-bold transition-colors ${
-                          d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(198,255,0,0.35)]" : "border-white/10 text-muted"
+                          d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(198,255,0,0.35)]" : "border-border text-muted"
                         } ${d.isToday ? "ring-2 ring-accent/50" : ""}`}
                         aria-label={`${d.label} ${d.done ? "đã tập" : "chưa tập"}`}
                       >
@@ -220,7 +220,7 @@ function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi tập gần đây</h3>
         {sessions.length > 0 && (
-          <button type="button" onClick={() => downloadCsv(sessions)} className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-muted hover:text-text">
+          <button type="button" onClick={() => downloadCsv(sessions)} className="rounded-full border border-border px-3 py-1.5 text-xs font-bold text-muted hover:text-text">
             Xuất CSV
           </button>
         )}
@@ -299,7 +299,7 @@ function CopyButton({ text }: { text: string }) {
           setDone(false);
         }
       }}
-      className="mt-3 rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-muted hover:text-text"
+      className="mt-3 rounded-full border border-border px-3 py-1.5 text-xs font-bold text-muted hover:text-text"
     >
       {done ? "Đã sao chép" : "Sao chép tóm tắt"}
     </button>

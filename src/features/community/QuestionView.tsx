@@ -80,7 +80,7 @@ export function QuestionView({ id }: { id: string }) {
             <p className="whitespace-pre-line text-sm leading-relaxed">{a.body}</p>
             <button
               onClick={() => (loggedIn ? helpful(a.id) : setNotice("Đăng nhập để đánh dấu hữu ích."))}
-              className="w-fit rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-muted hover:text-text"
+              className="w-fit rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted hover:text-text"
             >
               Hữu ích · {a.helpful}
             </button>
@@ -94,7 +94,7 @@ export function QuestionView({ id }: { id: string }) {
               onChange={(e) => setAnswer(e.target.value)}
               maxLength={ANSWER_MAX}
               placeholder="Viết câu trả lời…"
-              className="min-h-24 w-full rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50"
+              className="min-h-24 w-full rounded-xl border border-border bg-slate-900/60 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50"
             />
             <button disabled={busy || !answer.trim()} className="w-fit rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-50">
               {busy ? "Đang gửi…" : "Trả lời"}

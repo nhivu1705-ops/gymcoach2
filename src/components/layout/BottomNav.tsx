@@ -19,7 +19,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("nav.aria.main")}
-      className="fixed inset-x-3 z-50 rounded-3xl border border-white/10 bg-zinc-900/70 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-3 z-50 rounded-3xl border border-border bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl md:hidden"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
     >
       <ul className="grid gap-1 p-1.5" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>

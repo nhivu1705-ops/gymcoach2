@@ -116,7 +116,7 @@ export function PtInboxPanel() {
             key={t.email}
             type="button"
             onClick={() => open(t.email)}
-            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors ${selected === t.email ? "border-accent/40 bg-accent/10" : "border-white/[0.06] hover:border-white/15"}`}
+            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors ${selected === t.email ? "border-accent/40 bg-accent/10" : "border-white/[0.06] hover:border-border"}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-sm font-bold">{t.email}</span>

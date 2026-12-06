@@ -57,7 +57,7 @@ export function ShareCardPanel({ sessions, now }: { sessions: readonly SessionRe
         )}
       </div>
       {data && (
-        <canvas ref={canvasRef} aria-label="Xem trước thẻ chia sẻ buổi tập" className="w-40 max-w-full self-center rounded-2xl border border-white/10" />
+        <canvas ref={canvasRef} aria-label="Xem trước thẻ chia sẻ buổi tập" className="w-40 max-w-full self-center rounded-2xl border border-border" />
       )}
     </Card>
   );

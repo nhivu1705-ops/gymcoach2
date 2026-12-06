@@ -68,7 +68,7 @@ export function CommunityApp() {
           <Link key={q.id} href={`/community/view?id=${encodeURIComponent(q.id)}`}>
             <Card className="flex flex-col gap-2 transition-colors hover:border-accent/30">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                {q.tag && <span className="rounded-full border border-white/10 px-2 py-0.5 font-semibold text-text">{q.tag}</span>}
+                {q.tag && <span className="rounded-full border border-border px-2 py-0.5 font-semibold text-text">{q.tag}</span>}
                 <span>{q.authorName}</span>
                 <span aria-hidden>·</span>
                 <span>{q.answers.length} trả lời</span>
@@ -100,7 +100,7 @@ function AskForm({ onPosted }: { onPosted: () => void }) {
     else setError(r.error);
   };
 
-  const field = "w-full rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50";
+  const field = "w-full rounded-xl border border-border bg-slate-900/60 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50";
   return (
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-3">

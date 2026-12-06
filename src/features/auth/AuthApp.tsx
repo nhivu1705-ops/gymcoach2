@@ -11,7 +11,7 @@ const RESULT_TEXT: Record<string, { ok: boolean; text: string }> = {
 };
 
 const FIELD =
-  "w-full rounded-2xl border border-white/10 bg-surface-2 px-4 py-3.5 text-base text-text outline-none transition-colors placeholder:text-muted focus:border-accent";
+  "w-full rounded-2xl border border-border bg-surface-2 px-4 py-3.5 text-base text-text outline-none transition-colors placeholder:text-muted focus:border-accent";
 
 function Logo() {
   return (

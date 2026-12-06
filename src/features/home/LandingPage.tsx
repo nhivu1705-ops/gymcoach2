@@ -30,7 +30,7 @@ export function LandingPage() {
             <Link href="/auth?signup=1" className="rounded-full bg-accent px-6 py-3.5 text-base font-black text-accent-ink shadow-[0_0_30px_rgba(198,255,0,0.3)]">
               {t("landing.start")}
             </Link>
-            <Link href="/auth" className="rounded-full border border-white/15 px-6 py-3.5 text-base font-bold text-text transition-colors hover:border-white/30">
+            <Link href="/auth" className="rounded-full border border-border px-6 py-3.5 text-base font-bold text-text transition-colors hover:border-border">
               {t("landing.login")}
             </Link>
           </div>

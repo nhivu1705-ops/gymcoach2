@@ -2,27 +2,39 @@
 
 /* Design tokens: dark mode thể thao, nền đen sâu, nhấn lime. Đổi màu ở đây, không hard-code trong component. */
 @theme {
-  /* Bộ màu theo kit: lime #C6FF00 làm nhấn chính, xám đen cho nền và thẻ */
-  --color-bg: #111111;
-  --color-surface: #1e1e1e;
-  --color-surface-2: #2c2c2c;
-  --color-card: #1e1e1e;
-  --color-lime-soft: #7ed321;
-  --color-accent-soft: #7ed321;
-  /* Gradient: lime chính, và các gradient nổi bật cho thẻ số liệu */
-  --gradient-lime: linear-gradient(135deg, #c6ff00 0%, #7ed321 100%);
+  /* Bảng màu sáng, xanh lá nhạt theo bản thiết kế "Studio". Muốn quay lại bản tối thì đổi các giá trị ở đây. */
+  --color-bg: #eef5ea;
+  --color-surface: #ffffff;
+  --color-surface-2: #e4efdc;
+  --color-card: #ffffff;
+  --color-border: rgba(31, 74, 53, 0.12);
+  --color-text: #14291f;
+  --color-muted: #5b6f62;
+  /* Màu nhấn dùng cho chữ, icon và trạng thái đang chọn */
+  --color-accent: #2f6b47;
+  --color-accent-soft: #2f6b47;
+  --color-accent-ink: #ffffff;
+  /* Nút kêu gọi hành động (CTA) màu lime nhạt, chữ xanh đậm */
+  --color-cta: #e2f59a;
+  --color-cta-ink: #14291f;
+  /* Nền đậm cho thẻ nổi bật, ví dụ thẻ lộ trình */
+  --color-ink-strong: #1f4a35;
+  --color-lime-soft: #c9e88a;
+  --color-danger: #c2410c;
+  --color-ok: #2f8f5b;
+  --color-warn: #b7791f;
+  /* Gradient giữ nguyên tên để các thẻ số liệu không đổi */
+  --gradient-lime: linear-gradient(135deg, #e2f59a 0%, #c9e88a 100%);
   --gradient-violet: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
   --gradient-blue: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
   --gradient-rose: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-text: #ffffff;
-  --color-muted: #b3b3b3;
-  --color-accent: #c6ff00;
-  --color-accent-ink: #0e0e0e;
-  --color-danger: #ff5c5c;
-  --color-ok: #3ddc84;
-  --color-warn: #ffb347;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Vùng bấm tối thiểu khi đang tập giữa hiệp: tay ướt hoặc đeo găng, nên lớn hơn chuẩn 44px. */
+  --size-tap: 4rem;
+}
+
+@utility tap-target {
+  min-height: var(--size-tap);
 }
 
 html {
@@ -32,8 +44,6 @@ html {
 /* Nền đen sâu với quầng sáng lime rất nhẹ ở đỉnh trang */
 body {
   background-color: var(--color-bg);
-  background-image: radial-gradient(70% 45% at 50% -8%, rgba(198, 255, 0, 0.12), transparent 70%);
-  background-attachment: fixed;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
@@ -71,13 +81,13 @@ body {
 
 /* Bóng phát sáng nhẹ cho thẻ và nút nổi bật */
 .glow-lime {
-  box-shadow: 0 0 36px -8px rgba(198, 255, 0, 0.45);
+  box-shadow: 0 0 36px -8px rgba(47, 107, 71, 0.35);
 }
 
 /* Lưới kỹ thuật mờ dùng làm nền khung minh họa */
 .bg-grid {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(31, 74, 53, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 74, 53, 0.05) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 

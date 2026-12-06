@@ -241,7 +241,7 @@ export function NutritionApp() {
                           {value} / {target} g
                         </span>
                       </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-zinc-800">
+                      <div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
                         <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
                       </div>
                     </div>

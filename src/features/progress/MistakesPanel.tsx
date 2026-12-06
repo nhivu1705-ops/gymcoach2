@@ -68,8 +68,8 @@ export function MistakesPanel() {
 function MistakeThumb({ rec, onOpen }: { rec: MistakeRecord; onOpen: () => void }) {
   const src = useImage(rec.id);
   return (
-    <button type="button" onClick={onOpen} className="flex w-full flex-col overflow-hidden rounded-xl border border-white/10 text-left hover:border-accent/40">
-      <div className="flex aspect-[9/16] items-center justify-center bg-zinc-950">
+    <button type="button" onClick={onOpen} className="flex w-full flex-col overflow-hidden rounded-xl border border-border text-left hover:border-accent/40">
+      <div className="flex aspect-[9/16] items-center justify-center bg-surface">
         {src ? (
           // Ảnh là data URL trên thiết bị, không đi qua bộ tối ưu của Next
           // eslint-disable-next-line @next/next/no-img-element
@@ -96,7 +96,7 @@ function MistakeDetail({ rec, onBack, onRemove, onSaveNote }: { rec: MistakeReco
         ← Quay lại danh sách
       </button>
       <div className="grid gap-4 md:grid-cols-[minmax(0,240px)_1fr]">
-        <div className="flex aspect-[9/16] items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-zinc-950">
+        <div className="flex aspect-[9/16] items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt={`Ảnh lỗi ${EXERCISES[rec.exercise].name}`} className="h-full w-full object-cover" />

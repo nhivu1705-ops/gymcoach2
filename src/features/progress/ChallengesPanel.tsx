@@ -14,7 +14,7 @@ export function ChallengesPanel({ sessions, now }: { sessions: readonly SessionR
           <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Thử thách & huy hiệu</div>
           <p className="mt-1 text-sm text-muted">Mục tiêu ngắn hạn để có lý do quay lại mỗi ngày.</p>
         </div>
-        <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-muted">
+        <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted">
           {badges.length}/{statuses.length} hoàn thành
         </span>
       </div>
