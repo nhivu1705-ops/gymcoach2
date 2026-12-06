@@ -60,4 +60,13 @@ export const EXTRA_FIGURES: Record<string, { up: FigureParams; down: FigureParam
   "rear-delt-fly": { up: { torso: 60, thigh: 180, shank: 180, upperArm: 260, forearm: 260 }, down: { torso: 60, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
   "cossack-squat": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 100, forearm: 90 }, down: { torso: 20, thigh: 100, shank: 200, upperArm: 100, forearm: 90 } },
   "dumbbell-side-bend": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 25, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  // Đợt 5 (gần đúng, chỉ để hình dung)
+  "dumbbell-shrug": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 175, forearm: 175 } },
+  "upright-row": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 35, forearm: 215 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "triceps-kickback": { up: { torso: 60, thigh: 180, shank: 180, upperArm: 190, forearm: 260 }, down: { torso: 60, thigh: 180, shank: 180, upperArm: 180, forearm: 90 } },
+  "dumbbell-pullover": { up: { torso: 90, thigh: 270, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: 90, thigh: 270, shank: 180, upperArm: 300, forearm: 300 } },
+  "incline-dumbbell-fly": { up: { torso: 115, thigh: 250, shank: 180, upperArm: 0, forearm: 0 }, down: { torso: 115, thigh: 250, shank: 180, upperArm: 80, forearm: 75 } },
+  "cuban-press": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 5, forearm: 5 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 90, forearm: 0 } },
+  "zottman-curl": { up: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 45 }, down: { torso: 0, thigh: 180, shank: 180, upperArm: 180, forearm: 180 } },
+  "side-lying-rear-delt-raise": { up: { torso: 90, thigh: 270, shank: 270, upperArm: 60, forearm: 60 }, down: { torso: 90, thigh: 270, shank: 270, upperArm: 120, forearm: 120 } },
 };

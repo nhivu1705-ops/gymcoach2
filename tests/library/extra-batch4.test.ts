@@ -28,3 +28,22 @@ describe("đợt bài IronM thứ 4", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+const BATCH5_IDS = [
+  "dumbbell-shrug", "upright-row", "triceps-kickback", "dumbbell-pullover",
+  "incline-dumbbell-fly", "cuban-press", "zottman-curl", "side-lying-rear-delt-raise",
+];
+
+describe("đợt bài IronM thứ 5", () => {
+  it("mỗi bài mới có mặt, chưa đánh dấu AI, có hướng dẫn và minh họa", () => {
+    for (const id of BATCH5_IDS) {
+      const e = EXERCISES.find((x) => x.id === id);
+      expect(e, id).toBeDefined();
+      if (!e) continue;
+      expect(e.aiSupported, id).toBe(false);
+      expect(e.steps.length, id).toBeGreaterThanOrEqual(2);
+      expect(e.mistakes.length, id).toBeGreaterThanOrEqual(2);
+      expect(FIGURES[id], id).toBeDefined();
+    }
+  });
+});
