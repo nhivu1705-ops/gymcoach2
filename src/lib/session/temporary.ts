@@ -57,3 +57,53 @@ export function trainingLoadOn(today: string, changes: readonly TempChange[]): {
   }
   return { load, kind };
 }
+
+/** Khoá lưu danh sách thay đổi tạm thời trong localStorage. */
+export const TEMP_CHANGES_KEY = "gymcoach.tempchanges.v1";
+/** Giới hạn số thay đổi giữ lại, tránh danh sách phình ra vô hạn. */
+export const MAX_TEMP_CHANGES = 50;
+const TEMP_KINDS: readonly TempKind[] = ["illness", "travel", "deload"];
+
+export const isTempChange = (v: unknown): v is TempChange => {
+  if (typeof v !== "object" || v === null) return false;
+  const c = v as Record<string, unknown>;
+  return (
+    typeof c.kind === "string" &&
+    (TEMP_KINDS as readonly string[]).includes(c.kind) &&
+    typeof c.start === "string" &&
+    typeof c.end === "string" &&
+    isValidChange({ kind: c.kind as TempKind, start: c.start, end: c.end })
+  );
+};
+
+export const isTempChangeList = (v: unknown): v is TempChange[] => Array.isArray(v) && v.every(isTempChange);
+
+/** Thêm một thay đổi hợp lệ, giữ danh sách theo ngày bắt đầu. Thay đổi không hợp lệ thì trả về danh sách cũ. */
+export function addTempChange(list: readonly TempChange[], change: TempChange): TempChange[] {
+  if (!isTempChange(change)) return [...list];
+  return [...list, change].sort((a, b) => a.start.localeCompare(b.start)).slice(-MAX_TEMP_CHANGES);
+}
+
+/** Bỏ thay đổi ở vị trí `index` trong danh sách đã sắp xếp. Chỉ số không hợp lệ thì giữ nguyên. */
+export function removeTempChange(list: readonly TempChange[], index: number): TempChange[] {
+  return list.filter((_, i) => i !== index);
+}
+
+/** Những thay đổi còn hiệu lực hoặc chưa tới hạn, dùng để hiển thị. Hết hạn đã lâu thì ẩn đi. */
+export function upcomingOrActive(today: string, list: readonly TempChange[]): TempChange[] {
+  return list.filter((c) => isValidChange(c) && dayDiff(today, c.end) >= -RECOVERY_DAYS);
+}
+
+/**
+ * Khoá thông báo (i18n) cho hôm nay, hoặc null nếu không có gì cần báo. Ưu tiên ốm, rồi giảm tải, rồi vừa khỏi ốm, rồi công tác.
+ * Chỉ là lời khuyên: không đổi lịch tập.
+ */
+export function tempNoticeKey(today: string, list: readonly TempChange[]): "dash.temp.illness" | "dash.temp.deload" | "dash.temp.recovery" | "dash.temp.travel" | null {
+  const active = (c: TempChange) => isValidChange(c) && dayDiff(c.start, today) >= 0 && dayDiff(today, c.end) >= 0;
+  const { load, kind } = trainingLoadOn(today, list);
+  if (kind === "illness" && load === 0) return "dash.temp.illness";
+  if (kind === "deload") return "dash.temp.deload";
+  if (kind === "illness") return "dash.temp.recovery";
+  if (list.some((c) => c.kind === "travel" && active(c))) return "dash.temp.travel";
+  return null;
+}

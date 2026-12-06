@@ -35,6 +35,7 @@ import { VolumeCard } from "./VolumeCard";
 import { CorrectionsCard } from "./CorrectionsCard";
 import { VoiceSettingsCard } from "./VoiceSettingsCard";
 import { CalendarCard } from "./CalendarCard";
+import { TempChangeCard } from "./TempChangeCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import { sessionsToCsv } from "@/lib/progress/csv";
 import { AccountCard } from "@/features/auth/AccountCard";
@@ -189,6 +190,7 @@ export function ProgressApp() {
 
         <Section id="lich-su" title="Lịch sử" hint="Lịch tập, thành tích và các buổi đã hoàn thành.">
           <CalendarCard sessions={history} todayKey={todayKey} />
+          {todayKey && <TempChangeCard todayKey={todayKey} />}
           <RecordsCard sessions={history} />
           <GoalsCard sessions={history} />
           <VolumeCard sessions={history} todayKey={todayKey} />

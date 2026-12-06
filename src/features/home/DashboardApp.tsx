@@ -18,21 +18,25 @@ import type { DailyPlan } from "@/lib/planner/adaptivePlanner";
 import { EXERCISES } from "@/lib/pose/exercises";
 import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
 import { GOALS } from "@/lib/session/plan";
+import { isTempChangeList, TEMP_CHANGES_KEY, tempNoticeKey, type TempChange } from "@/lib/session/temporary";
 import type { Onboarding } from "@/lib/onboarding/onboarding";
 
 const EMPTY: SessionRecord[] = [];
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
+const NO_CHANGES: TempChange[] = [];
 
 export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
   const { t } = useLocale();
   // Lịch hôm nay lấy từ cùng nguồn với /coach và Chat, nên ba nơi luôn hiện cùng một buổi
   const { todayKey, plan, goal, injuries } = useTodayPlan();
   const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY);
+  const [tempChanges] = useStoredValue<TempChange[]>(TEMP_CHANGES_KEY, isTempChangeList, NO_CHANGES);
 
   if (todayKey === null || plan === null) {
     return <PageHeader eyebrow={t("dash.eyebrow")} title={t("dash.hello")} description={t("dash.loading")} />;
   }
 
+  const tempNotice = tempNoticeKey(todayKey, tempChanges);
   const [y, m, d] = todayKey.split("-").map(Number);
   const now = new Date(y, m - 1, d, 12);
   const stats = dashboardStats(history, now, onboarding.daysPerWeek);
@@ -57,6 +61,12 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
       <div className="flex flex-col gap-10 p-5 md:p-8">
         <TodayPanel />
         <Section id="sec-today" title={t("dash.sec.today")} hint={t("dash.sec.todayHint")}>
+          {/* Thông báo lời khuyên khi có thay đổi tạm thời đang diễn ra. Lịch tập chưa tự đổi theo thông báo này. */}
+          {tempNotice && (
+            <Card className="border-warn/40 bg-warn/10 text-sm font-semibold">
+              <p>{t(tempNotice)}</p>
+            </Card>
+          )}
           <Card className="flex flex-col gap-2 border-accent/30 bg-accent/10">
             <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.signal")}</div>
             <p className="text-base font-semibold text-text">{signal}</p>
