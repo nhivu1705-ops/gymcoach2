@@ -85,3 +85,22 @@ describe("đợt bài IronM thứ 7", () => {
     }
   });
 });
+
+const BATCH8_IDS = [
+  "quad-stretch", "knee-to-chest", "body-up", "kneeling-push-up",
+  "wrist-curl", "split-squat", "calf-stretch", "towel-curl",
+];
+
+describe("đợt bài IronM thứ 8", () => {
+  it("mỗi bài mới có mặt, chưa đánh dấu AI, có hướng dẫn và minh họa", () => {
+    for (const id of BATCH8_IDS) {
+      const e = EXERCISES.find((x) => x.id === id);
+      expect(e, id).toBeDefined();
+      if (!e) continue;
+      expect(e.aiSupported, id).toBe(false);
+      expect(e.steps.length, id).toBeGreaterThanOrEqual(2);
+      expect(e.mistakes.length, id).toBeGreaterThanOrEqual(2);
+      expect(FIGURES[id], id).toBeDefined();
+    }
+  });
+});
