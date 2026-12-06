@@ -4,7 +4,7 @@ import { isLocale, translate } from "@/lib/i18n/i18n";
 
 describe("translate", () => {
   it("trả về chuỗi đúng theo locale", () => {
-    expect(translate("vi", "nav.home")).toBe("Tổng quan");
+    expect(translate("vi", "nav.home")).toBe("Hôm nay");
     expect(translate("en", "nav.home")).toBe("Overview");
   });
 

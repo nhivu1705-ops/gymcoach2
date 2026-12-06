@@ -21,6 +21,8 @@ import { isReminderPref, REMINDER_KEY } from "../reminder/reminder";
 import { DAILY_CONTEXT_KEY, isDailyOverrides } from "../planner/daily-context";
 import { DAILY_VARIANT_KEY, isStoredVariant } from "../planner/today-plan";
 import { isProgram, PROGRAM_KEY } from "../program/program";
+import { DAILY_KEY, isDailyEntryList } from "../daily/entries";
+import { isMoves, MOVES_KEY } from "../daily/schedule";
 
 export const BACKUP_VERSION = 1;
 
@@ -48,6 +50,8 @@ export const BACKUP_KEYS = {
   dailyContext: DAILY_CONTEXT_KEY,
   dailyVariant: DAILY_VARIANT_KEY,
   program: PROGRAM_KEY,
+  daily: DAILY_KEY,
+  moves: MOVES_KEY,
 } as const;
 export type BackupName = keyof typeof BACKUP_KEYS;
 
@@ -103,6 +107,8 @@ const VALIDATORS: Record<BackupName, (v: unknown) => boolean> = {
   dailyContext: (v) => isDailyOverrides(v),
   dailyVariant: (v) => isStoredVariant(v),
   program: (v) => v === null || isProgram(v),
+  daily: (v) => isDailyEntryList(v),
+  moves: (v) => isMoves(v),
 };
 
 /** Đọc toàn bộ dữ liệu hiện có và đóng gói thành một file. */

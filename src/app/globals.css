@@ -2,23 +2,23 @@
 
 /* Design tokens: dark mode thể thao, nền đen sâu, nhấn lime. Đổi màu ở đây, không hard-code trong component. */
 @theme {
-  /* Bảng màu sáng, xanh lá nhạt theo bản thiết kế "Studio". Muốn quay lại bản tối thì đổi các giá trị ở đây. */
-  --color-bg: #eef5ea;
-  --color-surface: #ffffff;
-  --color-surface-2: #e4efdc;
-  --color-card: #ffffff;
+  /* Bảng màu: xanh rêu làm nền và khối đậm, xanh ngọc làm màu nhấn, vàng chanh cho nút kêu gọi. Đổi các giá trị ở đây, không hard-code trong component. */
+  --color-bg: #e8efdc;
+  --color-surface: #f7faf1;
+  --color-surface-2: #dde8cc;
+  --color-card: #fbfdf7;
   --color-border: rgba(31, 74, 53, 0.12);
   --color-text: #14291f;
   --color-muted: #5b6f62;
   /* Màu nhấn dùng cho chữ, icon và trạng thái đang chọn */
-  --color-accent: #2f6b47;
-  --color-accent-soft: #2f6b47;
+  --color-accent: #1d6e63;
+  --color-accent-soft: #1d6e63;
   --color-accent-ink: #ffffff;
   /* Nút kêu gọi hành động (CTA) màu lime nhạt, chữ xanh đậm */
-  --color-cta: #e2f59a;
+  --color-cta: #e5f27c;
   --color-cta-ink: #14291f;
   /* Nền đậm cho thẻ nổi bật, ví dụ thẻ lộ trình */
-  --color-ink-strong: #1f4a35;
+  --color-ink-strong: #2d4a35;
   --color-lime-soft: #c9e88a;
   --color-danger: #c2410c;
   --color-ok: #2f8f5b;

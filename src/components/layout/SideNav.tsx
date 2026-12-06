@@ -18,8 +18,14 @@ export function SideNav() {
   const items = me.state === "admin" ? ADMIN_NAV_ITEMS : NAV_ITEMS;
   return (
     <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:gap-1 md:self-start md:border-r md:border-border md:bg-surface/90 md:p-4 md:backdrop-blur-xl">
-      <div className="mb-6 px-2 text-lg font-black tracking-tight">
-        GYM<span className="text-accent">COACH</span>
+      <div className="mb-6 flex items-center gap-3 px-2">
+        <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-cta text-cta-ink">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+        </span>
+        <div className="leading-none">
+          <div className="text-base font-black tracking-tight">GymCoach</div>
+          <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-muted">Studio</div>
+        </div>
       </div>
       <nav aria-label={t("nav.aria.main")} className="flex flex-col gap-1">
         {items.map((item, i) => {

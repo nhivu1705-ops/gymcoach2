@@ -11,6 +11,7 @@ import { useTodayPlan } from "@/features/planner/useTodayPlan";
 import { dashboardStats, dashboardTip, type DashboardStats } from "@/lib/home/dashboard";
 import { muscleHeatStats } from "@/lib/progress/heatmap";
 import { SorenessCard } from "./SorenessCard";
+import { TodayPanel } from "./TodayPanel";
 import { deloadAdvice } from "@/lib/session/deload";
 import type { DailyPlan } from "@/lib/planner/adaptivePlanner";
 import { EXERCISES } from "@/lib/pose/exercises";
@@ -47,12 +48,13 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
         title={t("dash.title")}
         description={`${onboarding.name ? t("dash.greet", { name: onboarding.name }) : ""}${t("dash.goalLine", { goal: GOALS[goal].label, days: onboarding.daysPerWeek })}`}
         action={
-          <Link href="/coach" className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
-            {t("dash.startWorkout")}
+          <Link href="/lo-trinh" className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-4 text-sm font-bold text-accent">
+            Cá nhân hóa
           </Link>
         }
       />
       <div className="flex flex-col gap-10 p-5 md:p-8">
+        <TodayPanel />
         <Section id="sec-today" title={t("dash.sec.today")} hint={t("dash.sec.todayHint")}>
           <Card className="flex flex-col gap-2 border-accent/30 bg-gradient-to-br from-accent/15 via-zinc-900/70 to-zinc-900/70">
             <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("dash.signal")}</div>
