@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { EXERCISES as LIBRARY_EXERCISES } from "@/data/exercises";
 import { cooldownFor, WARMUP_MOVES } from "@/lib/session/warmup";
@@ -14,7 +15,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { useExerciseTuning } from "./useExerciseTuning";
 import { Card } from "@/components/ui/Card";
-import { buildCustomSets, GOALS, type SetPlan } from "@/lib/session/plan";
+import { buildCustomSets, type SetPlan } from "@/lib/session/plan";
 import { createWorkout, workoutReducer, type Feeling } from "@/lib/session/workout";
 import { saveFeeling } from "@/lib/storage";
 import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
@@ -28,6 +29,7 @@ import { SourcePicker } from "./SourcePicker";
 import { usePoseLandmarker } from "./useMediaPipe";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { LoadingPanel } from "@/components/ui/LoadingPanel";
+import { GOAL_KEY } from "@/features/i18n/labelKeys";
 
 const VOICE_KEY = "gymcoach.voice.v1";
 const SFX_KEY = "gymcoach.sfx.v1";
@@ -39,12 +41,14 @@ const EMPTY_ZONES: InjuryZone[] = [];
 // Điều phối 4 bước của buổi tập: lộ trình → vào vị trí → đang tập → nghỉ & tổng kết
 // Chờ tải tinh chỉnh ngưỡng xong rồi mới dựng buổi tập, để mọi lượt đếm dùng đúng cấu hình
 export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: string }) {
+  const { t } = useLocale();
   const ready = useExerciseTuning();
-  if (!ready) return <LoadingPanel label="Đang chuẩn bị buổi tập…" />;
+  if (!ready) return <LoadingPanel label={t("co.app.preparing")} />;
   return <CoachAppInner {...props} />;
 }
 
 function CoachAppInner({ initialExercise, routineId }: { initialExercise?: ExerciseId; routineId?: string }) {
+  const { t } = useLocale();
   const model = usePoseLandmarker();
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
   const [sfxOn, setSfxOn] = useStoredValue<boolean>(SFX_KEY, isBool, true);
@@ -189,7 +193,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
   if (pending) {
     return (
       <div className="p-5 md:p-8">
-        <MovementStep eyebrow="Khởi động · 2–3 phút" title="Chuẩn bị cơ thể" moves={WARMUP_MOVES} sfxOn={sfxOn} onDone={finishWarmup} onSkip={finishWarmup} />
+        <MovementStep eyebrow={t("co.app.warmupEyebrow")} title={t("co.app.warmupTitle")} moves={WARMUP_MOVES} sfxOn={sfxOn} onDone={finishWarmup} onSkip={finishWarmup} />
       </div>
     );
   }
@@ -197,8 +201,8 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
     return (
       <div className="p-5 md:p-8">
         <MovementStep
-          eyebrow="Giãn cơ · sau buổi tập"
-          title="Thả lỏng cơ bắp"
+          eyebrow={t("co.app.cooldownEyebrow")}
+          title={t("co.app.cooldownTitle")}
           moves={cooldownMoves}
           sfxOn={sfxOn}
           onDone={() => setCooldownDone(true)}
@@ -213,24 +217,24 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
       {state.stage === "plan" && (
         <>
           <PageHeader
-            eyebrow="Lộ trình tuần"
-            title="AI Tập Luyện"
-            description="Chọn mục tiêu, vào vị trí rồi bắt đầu. AI sẽ đếm rep chuẩn và nhắc khi form sai."
+            eyebrow={t("co.app.planEyebrow")}
+            title={t("nav.coach")}
+            description={t("co.app.desc")}
           />
           <div className="p-5 md:p-8">
             {routineId && (
               <Card className="mb-5 flex flex-col gap-3">
                 {routine ? (
                   <>
-                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi của bạn</div>
+                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("co.app.yourWorkout")}</div>
                     <div className="font-bold">{routine.name}</div>
                     <div className="text-sm text-muted">{routine.items.map((i) => EXERCISES[i.exercise].name).join(" → ")}</div>
                     <button type="button" disabled={model.status !== "ready"} onClick={() => beginWith(() => startRoutine(routine))} className="rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
-                      Tập buổi này
+                      {t("co.app.doRoutine")}
                     </button>
                   </>
                 ) : (
-                  <div className="text-sm text-muted">Không tìm thấy buổi tập này trên trình duyệt. Tạo lại trong Thư viện.</div>
+                  <div className="text-sm text-muted">{t("co.app.routineMissing")}</div>
                 )}
               </Card>
             )}
@@ -246,7 +250,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
           <div className="text-sm">
             <span className="font-bold text-accent">{EXERCISES[set.exercise].name}</span>
             <span className="text-muted">
-              {" "}· hiệp {set.setNumber}/{set.setsTotal} · bước {state.cursor + 1}/{state.sets.length}
+              {" "}· {t("co.app.setStep", { n: set.setNumber, total: set.setsTotal, step: state.cursor + 1, steps: state.sets.length })}
             </span>
           </div>
           <button
@@ -257,7 +261,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
             }}
             className="text-sm font-semibold text-muted hover:text-text"
           >
-            Thoát
+            {t("co.app.exit")}
           </button>
         </div>
       )}
@@ -266,13 +270,13 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
         <div className="p-5 md:p-8">
           {model.status !== "ready" ? (
             <div className="mx-auto max-w-md rounded-xl border border-border px-3 py-2 text-sm text-muted">
-              {model.status === "error" ? model.message : "Đang tải mô hình AI…"}
+              {model.status === "error" ? model.message : t("co.app.modelLoading")}
             </div>
           ) : choice === null ? (
             <>
               <div className="mx-auto mb-4 max-w-md text-center">
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Vào vị trí</div>
-                <p className="mt-1 text-sm text-muted">Chọn nguồn hình. Khi thấy đủ toàn thân, AI sẽ đếm ngược 3-2-1.</p>
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("co.app.position")}</div>
+                <p className="mt-1 text-sm text-muted">{t("co.app.positionDesc")}</p>
               </div>
               <SourcePicker onPick={setChoice} />
             </>
@@ -314,7 +318,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
 
       {state.stage === "done" && (
         <>
-          <PageHeader eyebrow="Tổng kết" title="Buổi tập xong" description={`Mục tiêu: ${GOALS[state.goal].label}.`} />
+          <PageHeader eyebrow={t("co.app.summary")} title={t("co.app.doneTitle")} description={t("co.app.goalLine", { goal: t(GOAL_KEY[state.goal].label) })} />
           <div className="p-5 md:p-8">
             <DoneStep
               goal={state.goal}

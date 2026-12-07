@@ -4,10 +4,13 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { EXERCISES } from "@/lib/pose/exercises";
-import { FEELING_LABEL, type Feeling, type SetRecord, topFaults, faultLabel } from "@/lib/session/workout";
-import { attemptUnit, type SetPlan, validUnit } from "@/lib/session/plan";
+import { type Feeling, type SetRecord, topFaults, faultLabel } from "@/lib/session/workout";
+import type { MessageKey } from "@/lib/i18n/i18n";
+import type { SetPlan } from "@/lib/session/plan";
+import { exerciseNameFor } from "@/features/i18n/exerciseName";
 import { parseLoadKg } from "@/lib/session/load";
 import { adviceReason, type LoadAdvice } from "@/lib/progress/load-advice";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 interface Props {
   record: SetRecord;
@@ -23,9 +26,12 @@ interface Props {
 }
 
 const FEELINGS: Feeling[] = ["light", "moderate", "hard"];
+const FEELING_KEY: Record<Feeling, MessageKey> = { light: "pg.feeling.light", moderate: "pg.feeling.moderate", hard: "pg.feeling.hard" };
 
 // Bước 4a: nghỉ giữa hiệp kèm tổng kết hiệp và cảm nhận
 export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, onSkip, advice }: Props) {
+  const { t, locale } = useLocale();
+  const unit = EXERCISES[set.exercise].mode === "hold" ? t("prog.unit.sec") : t("prog.unit.rep");
   // Ô tạ giữ chữ người dùng gõ; chỉ gửi lên khi rời ô để không cập nhật theo từng phím
   const [weightText, setWeightText] = useState(record.weightKg === null || record.weightKg === undefined ? "" : String(record.weightKg));
   const top = topFaults([record], 1)[0];
@@ -37,25 +43,25 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <Card className="flex flex-col gap-3">
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">
-          Xong hiệp {set.setNumber}/{set.setsTotal} · {EXERCISES[set.exercise].name}
+          {t("co.rest.doneSet", { n: set.setNumber, total: set.setsTotal, name: exerciseNameFor(set.exercise, locale) })}
         </div>
         <div className="flex items-end gap-3">
           <div className="text-5xl font-black leading-none">
             {record.validReps}
             <span className="text-2xl text-muted"> / {set.targetReps}</span>
           </div>
-          <div className="pb-1 text-sm text-muted">{validUnit(set.exercise)}</div>
+          <div className="pb-1 text-sm text-muted">{unit}</div>
         </div>
         <div className="text-sm text-muted">
-          Đã thực hiện {record.totalAttempts} {attemptUnit(set.exercise)}.
-          {top ? ` Lỗi hay gặp: ${top.label} (${top.count} lần).` : " Không có lỗi đáng chú ý."}
+          {t("co.rest.done", { n: record.totalAttempts, unit })}
+          {top ? t("co.rest.topFault", { label: top.label, n: top.count }) : t("co.rest.noFault")}
         </div>
-        {top && <div className="text-xs text-muted">Nhắc lại: {faultLabel(record.exercise, top.id)}</div>}
+        {top && <div className="text-xs text-muted">{t("co.rest.remind")} {faultLabel(record.exercise, top.id)}</div>}
       </Card>
 
       {!isLast && (
         <Card className="flex flex-col items-center gap-3 text-center">
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Nghỉ</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("co.rest.label")}</div>
           <ProgressRing value={restLeft} max={set.restSec} size={148} stroke={11}>
             <span className="text-4xl font-black tabular-nums text-accent" aria-live="off">
               {mm}:{ss}
@@ -66,17 +72,17 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
               +15s
             </button>
             <button type="button" onClick={onSkip} className="tap-target flex-1 rounded-full bg-accent px-3 py-2.5 text-sm font-black text-accent-ink">
-              Bỏ qua
+              {t("co.skip")}
             </button>
           </div>
           {next && (
             <div className="text-xs text-muted">
-              Tiếp theo: {EXERCISES[next.exercise].name}, hiệp {next.setNumber}/{next.setsTotal}
+              {t("co.rest.next", { name: exerciseNameFor(next.exercise, locale), n: next.setNumber, total: next.setsTotal })}
             </div>
           )}
           {next && advice && next.setNumber === 1 && (
             <div className="w-full rounded-xl bg-surface-2 p-3 text-left text-sm">
-              <div className="font-bold">Gợi ý tạ cho {EXERCISES[next.exercise].name}: {advice.weightKg} kg</div>
+              <div className="font-bold">{t("co.rest.loadTip", { name: exerciseNameFor(next.exercise, locale), kg: advice.weightKg })}</div>
               <div className="text-xs text-muted">{adviceReason(advice)}</div>
             </div>
           )}
@@ -84,7 +90,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
       )}
 
       <Card className="flex flex-col gap-3">
-        <div className="font-bold">Hiệp này nặng thế nào?</div>
+        <div className="font-bold">{t("co.rest.howHard")}</div>
         <div className="grid grid-cols-3 gap-2">
           {FEELINGS.map((f) => {
             const active = record.feeling === f;
@@ -98,7 +104,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
                   active ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"
                 }`}
               >
-                {FEELING_LABEL[f]}
+                {t(FEELING_KEY[f])}
               </button>
             );
           })}
@@ -107,11 +113,11 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
 
       <Card className="flex flex-col gap-3">
         <div>
-          <div className="font-bold">Tạ và còn dư bao nhiêu rep?</div>
-          <div className="text-xs text-muted">Không bắt buộc. Ghi lại để theo dõi tạ tăng dần qua các buổi.</div>
+          <div className="font-bold">{t("co.rest.loadQ")}</div>
+          <div className="text-xs text-muted">{t("co.rest.optional")}</div>
         </div>
         <label className="flex items-center gap-3">
-          <span className="w-16 text-sm text-muted">Tạ (kg)</span>
+          <span className="w-16 text-sm text-muted">{t("co.rest.weightKg")}</span>
           <input
             type="text"
             inputMode="decimal"
@@ -145,7 +151,7 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
 
       {isLast && (
         <button type="button" onClick={onSkip} className="tap-target rounded-2xl bg-accent px-5 py-4 text-base font-black text-accent-ink">
-          Xem tổng kết buổi tập
+          {t("co.rest.viewSummary")}
         </button>
       )}
     </div>

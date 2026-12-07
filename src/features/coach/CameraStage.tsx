@@ -24,6 +24,8 @@ import { playSfx } from "./sfx";
 import { hapticPattern, type HapticKind } from "@/lib/audio/haptics";
 import { shouldPlayAgain } from "@/lib/audio/sfx-plan";
 import { type Facing, useVideoSource } from "./useVideoSource";
+import { exerciseNameFor } from "@/features/i18n/exerciseName";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 export type SourceChoice = { kind: "camera"; facing: Facing } | { kind: "file"; file: File };
 
@@ -60,6 +62,9 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
   const src = useVideoSource();
   // Giữ màn hình sáng suốt lúc đang vào vị trí và tập; component này chỉ tồn tại trong các giai đoạn đó
   useWakeLock(true);
+  const { t, locale } = useLocale();
+  const noPersonHint = t("co.cam.noPerson");
+  const holdStillHint = t("co.cam.holdStill");
   const { videoRef, kind, error } = src;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
@@ -206,7 +211,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         if (!lm) {
           drawSkeleton(canvas, null, []);
           countdown.update(false, now);
-          pushHud({ ...EMPTY_HUD, hint: "Không thấy người. Đưa toàn thân vào khung hình." }, now);
+          pushHud({ ...EMPTY_HUD, hint: noPersonHint }, now);
           return;
         }
         const cal = checkCalibration(lm, cfg.requiredJoints);
@@ -227,7 +232,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         pushHud(
           {
             ...EMPTY_HUD,
-            hint: cal.ready ? "Giữ yên ở vị trí…" : cal.hint,
+            hint: cal.ready ? holdStillHint : cal.hint,
             countdown: cd.count ?? (cd.phase === "done" ? "start" : null),
           },
           now,
@@ -238,7 +243,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       // stage === "active"
       if (!lm) {
         drawSkeleton(canvas, null, []);
-        pushHud({ ...EMPTY_HUD, hint: "Không thấy người. Đưa toàn thân vào khung hình.", validReps: stats.validReps, totalAttempts: stats.totalAttempts }, now);
+        pushHud({ ...EMPTY_HUD, hint: noPersonHint, validReps: stats.validReps, totalAttempts: stats.totalAttempts }, now);
         return;
       }
       if (hold) {
@@ -323,12 +328,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [landmarker, stage, set, kind, videoRef, restartFile]);
+  }, [landmarker, stage, set, kind, videoRef, restartFile, noPersonHint, holdStillHint, locale]);
 
   const mirrored = choice.kind === "camera" && choice.facing === "user";
   const mirrorStyle = mirrored ? { transform: "scaleX(-1)" } : undefined;
-  const exerciseName = EXERCISES[set.exercise].name;
-
+  
   return (
     <div className="flex flex-col gap-4">
       <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-black shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
@@ -343,7 +347,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
 
         {debugOn && (
           <div className="pointer-events-none absolute left-3 top-14 rounded-lg bg-black/70 px-2 py-1.5 font-mono text-[11px] leading-5 text-accent">
-            {debugRows.length === 0 && <div className="text-muted">Chưa có số đo</div>}
+            {debugRows.length === 0 && <div className="text-muted">{t("co.cam.noData")}</div>}
             {debugRows.map((r) => (
               <div key={r.key}>
                 {r.key}: {r.value}
@@ -362,7 +366,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <div className="rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-text backdrop-blur-md">
-            {exerciseName} · Hiệp {set.setNumber}/{set.setsTotal}
+            {t("co.cam.setLabel", { name: exerciseNameFor(set.exercise, locale), n: set.setNumber, total: set.setsTotal })}
           </div>
           {stage === "active" && (
             <div className="rounded-2xl border border-white/15 bg-black/55 px-3 py-2 text-right backdrop-blur-md">
@@ -396,7 +400,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
 
         {(starting || hud.hint) && (
           <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-black/55 px-3 py-2.5 text-center text-sm text-text backdrop-blur-md">
-            {starting ? "Đang mở nguồn hình…" : hud.hint}
+            {starting ? t("co.cam.opening") : hud.hint}
           </div>
         )}
         {error && (
@@ -427,7 +431,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           onClick={() => setDebugOn((v) => !v)}
           className="rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-semibold text-muted"
         >
-          {debugOn ? "Tắt debug" : "Debug góc"}
+          {debugOn ? t("co.cam.debugOff") : t("co.cam.debugOn")}
         </button>
         {choice.kind === "camera" && (
           <button
@@ -435,7 +439,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
             onClick={() => onChoice({ kind: "camera", facing: choice.facing === "user" ? "environment" : "user" })}
             className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold"
           >
-            Lật camera
+            {t("co.cam.flip")}
           </button>
         )}
         <button
@@ -444,7 +448,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           aria-pressed={sfxOn}
           className="flex-1 rounded-xl border border-white/10 bg-zinc-900/70 px-3 py-2.5 text-sm font-semibold backdrop-blur-sm"
         >
-          {sfxOn ? "Tắt hiệu ứng" : "Bật hiệu ứng"}
+          {sfxOn ? t("co.cam.fxOff") : t("co.cam.fxOn")}
         </button>
         <button
           type="button"
@@ -452,11 +456,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           aria-pressed={voiceOn}
           className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold"
         >
-          {voiceOn ? "Tắt tiếng" : "Bật tiếng"}
+          {voiceOn ? t("co.cam.voiceOff") : t("co.cam.voiceOn")}
         </button>
         {voiceOn && voiceReady === false && (
           <p role="status" className="basis-full text-xs text-warn">
-            Máy chưa có giọng tiếng Việt nên app không đọc được. Hãy cài giọng tiếng Việt trong cài đặt đọc văn bản của máy, hoặc đọc chữ trên màn hình.
+            {t("co.cam.noVoice")}
           </p>
         )}
         <button
@@ -464,7 +468,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           onClick={() => onChoice(null)}
           className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-semibold"
         >
-          Đổi nguồn
+          {t("co.cam.changeSource")}
         </button>
         {stage === "active" && (
           <button
@@ -472,7 +476,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
             onClick={() => onSetDoneRef.current(latestStats.current)}
             className="w-full rounded-full bg-accent px-3 py-3 text-sm font-black text-accent-ink"
           >
-            Kết thúc hiệp
+            {t("co.cam.endSet")}
           </button>
         )}
       </div>

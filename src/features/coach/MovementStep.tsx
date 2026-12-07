@@ -6,6 +6,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { Move } from "@/lib/session/warmup";
 import { PoseFigure } from "@/features/library/PoseFigure";
 import { playSfx } from "./sfx";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 interface Props {
   eyebrow: string;
@@ -21,6 +22,7 @@ interface Props {
  * Mỗi lần chuyển động tác có tiếng bíp (nếu bật âm thanh).
  */
 export function MovementStep({ eyebrow, title, moves, sfxOn, onDone, onSkip }: Props) {
+  const { t } = useLocale();
   const [index, setIndex] = useState(0);
   const [left, setLeft] = useState(moves[0]?.seconds ?? 0);
   const refs = useRef({ index: 0, left: moves[0]?.seconds ?? 0 });
@@ -69,13 +71,13 @@ export function MovementStep({ eyebrow, title, moves, sfxOn, onDone, onSkip }: P
         <p className="text-sm text-muted">{move.cue}</p>
         <ProgressRing value={left} max={move.seconds} size={132} stroke={10}>
           <span className="text-4xl font-black tabular-nums text-accent">{left}</span>
-          <span className="text-[10px] text-muted">giây</span>
+          <span className="text-[10px] text-muted">{t("prog.unit.sec")}</span>
         </ProgressRing>
       </Card>
 
       <div className="flex gap-2">
         <button type="button" onClick={onSkip} className="flex-1 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted">
-          Bỏ qua
+          {t("co.skip")}
         </button>
       </div>
     </div>
