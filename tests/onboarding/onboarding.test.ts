@@ -54,4 +54,10 @@ describe("bảng hỏi ban đầu", () => {
     expect(isOnboarding({ ...body, age: 25.5 })).toBe(false);
     expect(isOnboarding({ ...body, heightCm: 100 })).toBe(false);
   });
+  it("các bước thói quen và mục tiêu bổ sung: giá trị lạ bị từ chối", () => {
+    expect(isOnboarding({ ...valid, sleep: "9" })).toBe(false);
+    expect(isOnboarding({ ...valid, avoidFoods: ["dairy", "beef"] })).toBe(false);
+    expect(isOnboarding({ ...valid, extraGoals: "clothes" })).toBe(false);
+    expect(isOnboarding({ ...valid, lifestyle: "office", sleep: "7-8", water: "mid", avoidFoods: [], pace: "steady", event: "none", extraGoals: ["clothes"] })).toBe(true);
+  });
 });

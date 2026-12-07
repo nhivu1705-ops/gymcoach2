@@ -6,7 +6,21 @@ import { Card } from "@/components/ui/Card";
 import {
   DAYS_RANGE,
   AGE_RANGE,
+  AVOID_FOOD_OPTIONS,
   DEFAULT_ONBOARDING,
+  EVENT_OPTIONS,
+  EXTRA_GOAL_OPTIONS,
+  LIFESTYLE_OPTIONS,
+  PACE_OPTIONS,
+  SLEEP_OPTIONS,
+  WATER_OPTIONS,
+  type AvoidFood,
+  type Event,
+  type ExtraGoal,
+  type Lifestyle,
+  type Pace,
+  type Sleep,
+  type Water,
   EQUIPMENT_LABEL,
   HEIGHT_RANGE,
   LEVEL_LABEL,
@@ -30,9 +44,17 @@ import { DreamChoice } from "./DreamChoice";
 import { PlanBuilding } from "./PlanBuilding";
 
 const GOAL_KEY = "gymcoach.goal.v1";
-const TOTAL_STEPS = 9;
+const TOTAL_STEPS = 16;
 
-// Bảng hỏi 9 bước, lần đầu mở app. Kết quả lưu vào hồ sơ và đặt mục tiêu cho trang Tập.
+const LIFESTYLE_LABEL: Record<Lifestyle, string> = { office: "Làm việc văn phòng", walking: "Đi bộ mỗi ngày", physical: "Làm việc chân tay", home: "Chủ yếu ở nhà" };
+const SLEEP_LABEL: Record<Sleep, string> = { lt5: "Dưới 5 tiếng", "5-6": "5–6 tiếng", "7-8": "7–8 tiếng", gt8: "Trên 8 tiếng" };
+const WATER_LABEL: Record<Water, string> = { low: "Khoảng 2 ly", mid: "2 đến 6 ly", high: "Trên 6 ly" };
+const AVOID_FOOD_LABEL: Record<AvoidFood, string> = { dairy: "Sữa", gluten: "Gluten", eggs: "Trứng", fish: "Cá" };
+const PACE_LABEL: Record<Pace, string> = { steady: "Chậm mà chắc", moderate: "Vừa phải", fast: "Nhanh nhất có thể" };
+const EVENT_LABEL: Record<Event, string> = { none: "Không có sự kiện", trip: "Chuyến đi", wedding: "Đám cưới", beach: "Đi biển", family: "Họp gia đình", party: "Tiệc tùng", other: "Khác" };
+const EXTRA_GOAL_LABEL: Record<ExtraGoal, string> = { clothes: "Mặc vừa quần áo hơn", confidence: "Tự tin hơn", healthier: "Khoẻ mạnh hơn", race: "Chạy đua", other: "Khác" };
+
+// Bảng hỏi 16 bước, lần đầu mở app. Kết quả lưu vào hồ sơ và đặt mục tiêu cho trang Tập.
 export function OnboardingWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -40,7 +62,7 @@ export function OnboardingWizard() {
   const [error, setError] = useState<string | null>(null);
 
   const canContinue =
-    step === 0 ? data.name.trim().length > 0 : step === 3 ? hasBodyInfo(data) : true;
+    step === 0 ? data.name.trim().length > 0 : step === 3 ? hasBodyInfo(data) : step === 9 ? data.lifestyle !== undefined : step === 10 ? data.sleep !== undefined : step === 11 ? data.water !== undefined : step === 12 ? data.avoidFoods !== undefined : step === 13 ? data.pace !== undefined : step === 14 ? data.event !== undefined : step === 15 ? data.extraGoals !== undefined : true;
 
   // Tên đã đăng ký thì điền sẵn, người dùng vẫn sửa được
   useEffect(() => {
@@ -255,6 +277,90 @@ export function OnboardingWizard() {
             options={(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((e) => ({ value: e, label: EQUIPMENT_LABEL[e] }))}
             onChange={(equipment) => setData({ ...data, equipment })}
           />
+        )}
+        {step === 9 && (
+          <Choice<Lifestyle>
+            title="Một ngày của bạn thường thế nào?"
+            value={data.lifestyle ?? ("" as Lifestyle)}
+            options={LIFESTYLE_OPTIONS.map((v) => ({ value: v, label: LIFESTYLE_LABEL[v] }))}
+            onChange={(lifestyle) => setData({ ...data, lifestyle })}
+          />
+        )}
+        {step === 10 && (
+          <Choice<Sleep>
+            title="Bạn ngủ bao lâu mỗi đêm?"
+            value={data.sleep ?? ("" as Sleep)}
+            options={SLEEP_OPTIONS.map((v) => ({ value: v, label: SLEEP_LABEL[v] }))}
+            onChange={(sleep) => setData({ ...data, sleep })}
+          />
+        )}
+        {step === 11 && (
+          <Choice<Water>
+            title="Mỗi ngày bạn uống khoảng bao nhiêu ly nước?"
+            value={data.water ?? ("" as Water)}
+            options={WATER_OPTIONS.map((v) => ({ value: v, label: WATER_LABEL[v] }))}
+            onChange={(water) => setData({ ...data, water })}
+          />
+        )}
+        {step === 12 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-black">Bạn muốn tránh món nào?</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {AVOID_FOOD_OPTIONS.map((f) => {
+                const on = (data.avoidFoods ?? []).includes(f);
+                return (
+                  <ToggleChip
+                    key={f}
+                    active={on}
+                    onClick={() => setData({ ...data, avoidFoods: on ? (data.avoidFoods ?? []).filter((x) => x !== f) : [...(data.avoidFoods ?? []), f] })}
+                  >
+                    {AVOID_FOOD_LABEL[f]}
+                  </ToggleChip>
+                );
+              })}
+            </div>
+            <ToggleChip active={data.avoidFoods !== undefined && data.avoidFoods.length === 0} onClick={() => setData({ ...data, avoidFoods: [] as AvoidFood[] })}>
+              Ăn được tất cả
+            </ToggleChip>
+          </div>
+        )}
+        {step === 13 && (
+          <Choice<Pace>
+            title="Bạn muốn đạt mục tiêu nhanh cỡ nào?"
+            value={data.pace ?? ("" as Pace)}
+            options={PACE_OPTIONS.map((v) => ({ value: v, label: PACE_LABEL[v] }))}
+            onChange={(pace) => setData({ ...data, pace })}
+          />
+        )}
+        {step === 14 && (
+          <Choice<Event>
+            title="Bạn có sự kiện nào cần chuẩn bị không?"
+            value={data.event ?? ("" as Event)}
+            options={EVENT_OPTIONS.map((v) => ({ value: v, label: EVENT_LABEL[v] }))}
+            onChange={(event) => setData({ ...data, event })}
+          />
+        )}
+        {step === 15 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-black">Ngoài mục tiêu chính, bạn còn muốn gì?</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {EXTRA_GOAL_OPTIONS.map((g) => {
+                const on = (data.extraGoals ?? []).includes(g);
+                return (
+                  <ToggleChip
+                    key={g}
+                    active={on}
+                    onClick={() => setData({ ...data, extraGoals: on ? (data.extraGoals ?? []).filter((x) => x !== g) : [...(data.extraGoals ?? []), g] })}
+                  >
+                    {EXTRA_GOAL_LABEL[g]}
+                  </ToggleChip>
+                );
+              })}
+            </div>
+            <ToggleChip active={data.extraGoals !== undefined && data.extraGoals.length === 0} onClick={() => setData({ ...data, extraGoals: [] as ExtraGoal[] })}>
+              Không có thêm
+            </ToggleChip>
+          </div>
         )}
       </Card>
 

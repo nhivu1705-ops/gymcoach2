@@ -19,6 +19,23 @@ export const HEIGHT_RANGE = { min: 120, max: 230 } as const;
 
 export type Sex = "male" | "female";
 
+// Các lựa chọn của bước thói quen, tốc độ, sự kiện và mục tiêu bổ sung. Giá trị giữ ổn định để không hỏng dữ liệu đã lưu.
+export const LIFESTYLE_OPTIONS = ["office", "walking", "physical", "home"] as const;
+export const SLEEP_OPTIONS = ["lt5", "5-6", "7-8", "gt8"] as const;
+export const WATER_OPTIONS = ["low", "mid", "high"] as const;
+export const AVOID_FOOD_OPTIONS = ["dairy", "gluten", "eggs", "fish"] as const;
+export const PACE_OPTIONS = ["steady", "moderate", "fast"] as const;
+export const EVENT_OPTIONS = ["none", "trip", "wedding", "beach", "family", "party", "other"] as const;
+export const EXTRA_GOAL_OPTIONS = ["clothes", "confidence", "healthier", "race", "other"] as const;
+
+export type Lifestyle = (typeof LIFESTYLE_OPTIONS)[number];
+export type Sleep = (typeof SLEEP_OPTIONS)[number];
+export type Water = (typeof WATER_OPTIONS)[number];
+export type AvoidFood = (typeof AVOID_FOOD_OPTIONS)[number];
+export type Pace = (typeof PACE_OPTIONS)[number];
+export type Event = (typeof EVENT_OPTIONS)[number];
+export type ExtraGoal = (typeof EXTRA_GOAL_OPTIONS)[number];
+
 export interface Onboarding {
   name: string;
   goal: Goal;
@@ -27,6 +44,14 @@ export interface Onboarding {
   sex?: Sex;
   age?: number;
   heightCm?: number;
+  /** Các bước thói quen và mục tiêu bổ sung. Đều không bắt buộc khi đọc, dữ liệu cũ vẫn hợp lệ. */
+  lifestyle?: Lifestyle;
+  sleep?: Sleep;
+  water?: Water;
+  avoidFoods?: AvoidFood[];
+  pace?: Pace;
+  event?: Event;
+  extraGoals?: ExtraGoal[];
   level: FitnessLevel;
   daysPerWeek: number;
   /** Thời gian rảnh mỗi buổi, phút. */
@@ -41,6 +66,14 @@ export function hasBodyInfo(o: Onboarding): o is Onboarding & { sex: Sex; age: n
 }
 
 const INJURY_ZONE_IDS: readonly string[] = ["knee", "wrist", "lowerBack", "shoulder"];
+
+/** Trường không bắt buộc: không có thì được, có thì phải nằm trong danh sách. */
+function optionalIn(v: unknown, options: readonly string[]): boolean {
+  return v === undefined || (typeof v === "string" && options.includes(v));
+}
+function optionalList(v: unknown, options: readonly string[]): boolean {
+  return v === undefined || (Array.isArray(v) && v.every((x) => typeof x === "string" && options.includes(x)));
+}
 
 export function isOnboarding(v: unknown): v is Onboarding {
   if (typeof v !== "object" || v === null) return false;
@@ -57,6 +90,13 @@ export function isOnboarding(v: unknown): v is Onboarding {
     (o.sex === undefined || o.sex === "male" || o.sex === "female") &&
     (o.age === undefined || (typeof o.age === "number" && Number.isInteger(o.age) && o.age >= AGE_RANGE.min && o.age <= AGE_RANGE.max)) &&
     (o.heightCm === undefined || (typeof o.heightCm === "number" && o.heightCm >= HEIGHT_RANGE.min && o.heightCm <= HEIGHT_RANGE.max)) &&
+    optionalIn(o.lifestyle, LIFESTYLE_OPTIONS) &&
+    optionalIn(o.sleep, SLEEP_OPTIONS) &&
+    optionalIn(o.water, WATER_OPTIONS) &&
+    optionalList(o.avoidFoods, AVOID_FOOD_OPTIONS) &&
+    optionalIn(o.pace, PACE_OPTIONS) &&
+    optionalIn(o.event, EVENT_OPTIONS) &&
+    optionalList(o.extraGoals, EXTRA_GOAL_OPTIONS) &&
     ["beginner", "intermediate", "advanced"].includes(o.level as string) &&
     typeof o.daysPerWeek === "number" &&
     Number.isInteger(o.daysPerWeek) &&
