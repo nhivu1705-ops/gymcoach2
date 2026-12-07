@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/i18n";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
@@ -8,6 +10,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { EXERCISES } from "@/lib/pose/exercises";
+import { EXERCISES as LIBRARY_EN } from "@/data/exercises";
 import { chartPoints, formatDateTime } from "@/lib/progress/format";
 import {
   currentStreak,
@@ -22,7 +25,6 @@ import {
   weekStatus,
   type SessionRecord,
 } from "@/lib/progress/history";
-import { FEELING_LABEL } from "@/lib/session/workout";
 import { BackupPanel } from "./BackupPanel";
 import { MuscleHeatmap } from "./MuscleHeatmap";
 import { ChallengesPanel } from "./ChallengesPanel";
@@ -39,6 +41,7 @@ import { TempChangeCard } from "./TempChangeCard";
 import { WeeklyReportCard } from "./WeeklyReportCard";
 import { VideoReviewCard } from "./VideoReviewCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
+import type { Feeling } from "@/lib/session/workout";
 import { sessionsToCsv } from "@/lib/progress/csv";
 import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
@@ -48,6 +51,8 @@ const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && 
 const EMPTY: SessionRecord[] = [];
 const CHART_W = 320;
 const CHART_H = 120;
+
+const FEELING_KEY: Record<Feeling, MessageKey> = { light: "pg.feeling.light", moderate: "pg.feeling.moderate", hard: "pg.feeling.hard" };
 
 /** Vùng tô dưới đường biểu đồ: đường gốc cộng hai điểm đáy ở hai đầu. */
 function areaPoints(pts: { x: number; y: number }[]): string {
@@ -64,10 +69,11 @@ const todayKeyClient = () => localDateKey(new Date());
 const todayKeyServer = () => null;
 
 export function ProgressApp() {
+  const { t } = useLocale();
   const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY);
   const todayKey = useSyncExternalStore(subscribeNoop, todayKeyClient, todayKeyServer);
   if (todayKey === null) {
-    return <PageHeader eyebrow="Theo dõi" title="Tiến độ" description="Đang tải lịch sử…" />;
+    return <PageHeader eyebrow={t("pg.header.eyebrow")} title={t("pg.header.title")} description={t("pg.header.loading")} />;
   }
   const [y, m, d] = todayKey.split("-").map(Number);
   const now = new Date(y, m - 1, d, 12);
@@ -81,24 +87,24 @@ export function ProgressApp() {
 
   return (
     <>
-      <PageHeader eyebrow="Theo dõi" title="Tiến độ" description="Từ tổng quan, đến form, lịch sử, cơ thể, rồi cài đặt dữ liệu." />
+      <PageHeader eyebrow={t("pg.header.eyebrow")} title={t("pg.header.title")} description={t("pg.header.desc")} />
       <div className="flex flex-col gap-10 p-5 md:p-8">
-        <Section id="tong-quan" title="Tổng quan" hint="Chuỗi ngày, tuần này và thử thách đang chạy.">
+        <Section id="tong-quan" title={t("pg.sec.overview")} hint={t("pg.sec.overview.hint")}>
           {hasHistory ? (
             <>
               <div className="grid grid-cols-2 gap-3">
                 <Card className="flex flex-col gap-1 border-accent/30 bg-gradient-to-br from-accent/25 via-zinc-900/70 to-zinc-900/70 shadow-[0_0_30px_rgba(198,255,0,0.12)]">
-                  <div className="text-xs font-bold uppercase tracking-wider text-muted">Streak hiện tại</div>
-                  <div className="text-4xl font-black text-accent">{streak}<span className="text-base text-muted"> ngày</span></div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-muted">{t("pg.streak")}</div>
+                  <div className="text-4xl font-black text-accent">{streak}<span className="text-base text-muted"> {t("pg.dayUnit")}</span></div>
                 </Card>
                 <Card className="flex flex-col gap-1">
-                  <div className="text-xs font-bold uppercase tracking-wider text-muted">Kỷ lục</div>
-                  <div className="text-4xl font-black">{best}<span className="text-base text-muted"> ngày</span></div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-muted">{t("pg.best")}</div>
+                  <div className="text-4xl font-black">{best}<span className="text-base text-muted"> {t("pg.dayUnit")}</span></div>
                 </Card>
               </div>
 
               <Card className="flex flex-col gap-3">
-                <div className="font-bold">Tuần này</div>
+                <div className="font-bold">{t("pg.week")}</div>
                 <div className="grid grid-cols-7 gap-1.5">
                   {week.map((d) => (
                     <div key={d.key} className="flex flex-col items-center gap-1">
@@ -107,7 +113,7 @@ export function ProgressApp() {
                         className={`flex h-10 w-full items-center justify-center rounded-full border text-sm font-bold transition-colors ${
                           d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(198,255,0,0.35)]" : "border-border text-muted"
                         } ${d.isToday ? "ring-2 ring-accent/50" : ""}`}
-                        aria-label={`${d.label} ${d.done ? "đã tập" : "chưa tập"}`}
+                        aria-label={`${d.label} ${d.done ? t("pg.week.done") : t("pg.week.notDone")}`}
                       >
                         {d.done ? "✓" : ""}
                       </span>
@@ -123,25 +129,25 @@ export function ProgressApp() {
               <ProgressRing value={0} max={1} size={104} stroke={9}>
                 <span className="text-xl font-black">0</span>
               </ProgressRing>
-              <div className="text-lg font-black">Chưa có buổi tập nào</div>
-              <p className="max-w-xs text-sm text-muted">Hoàn thành một buổi ở AI Tập Luyện để bắt đầu chuỗi ngày và xem tỷ lệ form chuẩn.</p>
+              <div className="text-lg font-black">{t("pg.empty.title")}</div>
+              <p className="max-w-xs text-sm text-muted">{t("pg.empty.desc")}</p>
               <Link href="/coach" className="rounded-full bg-accent px-5 py-3 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.3)]">
-                Bắt đầu tập ngay
+                {t("pg.empty.cta")}
               </Link>
             </Card>
           )}
         </Section>
 
-        <Section id="form" title="Form" hint="Tỷ lệ rep chuẩn qua các buổi, lỗi hay gặp và ảnh chụp lỗi.">
+        <Section id="form" title={t("pg.sec.form")} hint={t("pg.sec.form.hint")}>
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <div className="font-bold">Tỷ lệ rep chuẩn qua các buổi</div>
-              <div className="text-xs text-muted">{series.length} buổi gần nhất</div>
+              <div className="font-bold">{t("pg.chart.title")}</div>
+              <div className="text-xs text-muted">{t("pg.chart.recent", { n: series.length })}</div>
             </div>
             {series.length < 2 ? (
-              <p className="text-sm text-muted">Cần ít nhất 2 buổi để vẽ biểu đồ.</p>
+              <p className="text-sm text-muted">{t("pg.chart.needTwo")}</p>
             ) : (
-              <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} className="h-auto w-full" role="img" aria-label="Biểu đồ tỷ lệ form chuẩn">
+              <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} className="h-auto w-full" role="img" aria-label={t("pg.chart.aria")}>
                 <defs>
                   <linearGradient id="formFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#c6ff00" stopOpacity="0.4" />
@@ -169,9 +175,9 @@ export function ProgressApp() {
           </Card>
 
           <Card className="flex flex-col gap-3">
-            <div className="font-bold">3 lỗi cần cải thiện nhất</div>
+            <div className="font-bold">{t("pg.faults.title")}</div>
             {faults.length === 0 ? (
-              <p className="text-sm text-muted">Chưa có lỗi đáng chú ý.</p>
+              <p className="text-sm text-muted">{t("pg.faults.none")}</p>
             ) : (
               <ol className="flex flex-col gap-2 text-sm">
                 {faults.map((f, i) => (
@@ -179,7 +185,7 @@ export function ProgressApp() {
                     <span>
                       {i + 1}. {EXERCISES[f.exercise].name}: {f.label}
                     </span>
-                    <span className="tabular-nums text-muted">{f.count} lần</span>
+                    <span className="tabular-nums text-muted">{t("pg.faults.count", { n: f.count })}</span>
                   </li>
                 ))}
               </ol>
@@ -191,7 +197,7 @@ export function ProgressApp() {
           <VideoReviewCard />
         </Section>
 
-        <Section id="lich-su" title="Lịch sử" hint="Lịch tập, thành tích và các buổi đã hoàn thành.">
+        <Section id="lich-su" title={t("pg.sec.history")} hint={t("pg.sec.history.hint")}>
           <CalendarCard sessions={history} todayKey={todayKey} />
           {todayKey && <TempChangeCard todayKey={todayKey} />}
           {todayKey && <WeeklyReportCard todayKey={todayKey} history={history} />}
@@ -203,12 +209,12 @@ export function ProgressApp() {
           <RecentSessions sessions={history} />
         </Section>
 
-        <Section id="co-the" title="Cơ thể" hint="Nhóm cơ đã tập trong 7 ngày và số đo cơ thể.">
+        <Section id="co-the" title={t("pg.sec.body")} hint={t("pg.sec.body.hint")}>
           <MuscleHeatmap sessions={history} todayKey={todayKey} />
           <BodyMetrics todayKey={todayKey} />
         </Section>
 
-        <Section id="du-lieu" title="Dữ liệu & cài đặt" hint="Tài khoản, sao lưu, nhắc giờ tập và giọng nói khi tập.">
+        <Section id="du-lieu" title={t("pg.sec.data")} hint={t("pg.sec.data.hint")}>
           <AccountCard />
           <BackupPanel />
           <ReminderCard sessions={history} />
@@ -220,19 +226,20 @@ export function ProgressApp() {
 }
 
 function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
+  const { t, locale } = useLocale();
   const recent = [...sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Buổi tập gần đây</h3>
+        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("pg.recent.title")}</h3>
         {sessions.length > 0 && (
           <button type="button" onClick={() => downloadCsv(sessions)} className="rounded-full border border-border px-3 py-1.5 text-xs font-bold text-muted hover:text-text">
-            Xuất CSV
+            {t("pg.recent.csv")}
           </button>
         )}
       </div>
       {recent.length === 0 ? (
-        <p className="text-sm text-muted">Chưa có buổi nào được ghi lại.</p>
+        <p className="text-sm text-muted">{t("pg.recent.empty")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {recent.map((s) => {
@@ -244,7 +251,7 @@ function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
                     <div>
                       <div className="font-bold">{formatDateTime(s.startedAt)}</div>
                       <div className="text-xs text-muted">
-                        {s.sets.length} hiệp · form {sum.formPct}%
+                        {t("pg.recent.sets", { n: s.sets.length, pct: sum.formPct })}
                       </div>
                     </div>
                     <div className="text-right text-sm font-black tabular-nums">
@@ -256,9 +263,9 @@ function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
                     {s.sets.map((set, i) => (
                       <li key={i} className="flex items-center justify-between gap-3 py-2">
                         <span>
-                          {EXERCISES[set.exercise].name} · hiệp {set.setNumber}
+                          {t("pg.set.label", { name: locale === "en" ? (LIBRARY_EN.find((x) => x.id === set.exercise)?.nameEn ?? EXERCISES[set.exercise].name) : EXERCISES[set.exercise].name, n: set.setNumber })}
                           <span className="block text-xs text-muted">
-                            {set.feeling ? FEELING_LABEL[set.feeling] : "Chưa chọn cảm nhận"}
+                            {set.feeling ? t(FEELING_KEY[set.feeling]) : t("pg.set.noFeeling")}
                             {set.weightKg ? ` · ${set.weightKg} kg` : ""}
                             {set.rir !== null && set.rir !== undefined ? ` · RIR ${set.rir}` : ""}
                           </span>
@@ -292,6 +299,7 @@ function downloadCsv(sessions: readonly SessionRecord[]) {
 
 // Sao chép tóm tắt buổi tập vào bộ nhớ tạm để dán đi nơi khác
 function CopyButton({ text }: { text: string }) {
+  const { t } = useLocale();
   const [done, setDone] = useState(false);
   return (
     <button
@@ -307,7 +315,7 @@ function CopyButton({ text }: { text: string }) {
       }}
       className="mt-3 rounded-full border border-border px-3 py-1.5 text-xs font-bold text-muted hover:text-text"
     >
-      {done ? "Đã sao chép" : "Sao chép tóm tắt"}
+      {done ? t("pg.copy.done") : t("pg.copy.summary")}
     </button>
   );
 }
