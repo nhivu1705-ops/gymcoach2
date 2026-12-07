@@ -4,11 +4,14 @@ import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { monthGrid } from "@/lib/progress/calendar";
 import { trainedDays, type SessionRecord } from "@/lib/progress/history";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/i18n";
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS: MessageKey[] = ["cal.wd.0", "cal.wd.1", "cal.wd.2", "cal.wd.3", "cal.wd.4", "cal.wd.5", "cal.wd.6"];
 
 // Lịch tháng: ngày đã tập được tô lime. Lùi/tiến theo tháng.
 export function CalendarCard({ sessions, todayKey }: { sessions: readonly SessionRecord[]; todayKey: string }) {
+  const { t } = useLocale();
   const [y, m] = todayKey.split("-").map(Number);
   const [view, setView] = useState({ year: y, month: m });
   const trained = useMemo(() => trainedDays(sessions), [sessions]);
@@ -18,21 +21,21 @@ export function CalendarCard({ sessions, todayKey }: { sessions: readonly Sessio
     setView({ year: d.getFullYear(), month: d.getMonth() + 1 });
   };
   const count = weeks.flat().filter((c) => c.trained).length;
-  const label = `Tháng ${view.month}/${view.year}`;
+  const label = t("cal.month", { m: view.month, y: view.year });
 
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => shift(-1)} aria-label="Tháng trước" className="rounded-full border border-white/10 px-3 py-1.5 text-sm font-bold text-muted hover:text-text">‹</button>
+        <button type="button" onClick={() => shift(-1)} aria-label={t("cal.prev")} className="rounded-full border border-white/10 px-3 py-1.5 text-sm font-bold text-muted hover:text-text">‹</button>
         <div className="text-center">
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Lịch tập</div>
-          <div className="font-black">{label} · {count} ngày</div>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("cal.title")}</div>
+          <div className="font-black">{t("cal.summary", { label, n: count })}</div>
         </div>
-        <button type="button" onClick={() => shift(1)} aria-label="Tháng sau" className="rounded-full border border-white/10 px-3 py-1.5 text-sm font-bold text-muted hover:text-text">›</button>
+        <button type="button" onClick={() => shift(1)} aria-label={t("cal.next")} className="rounded-full border border-white/10 px-3 py-1.5 text-sm font-bold text-muted hover:text-text">›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-muted">
         {WEEKDAYS.map((d) => (
-          <span key={d}>{d}</span>
+          <span key={d}>{t(d)}</span>
         ))}
       </div>
       <div className="grid gap-1">
@@ -41,7 +44,7 @@ export function CalendarCard({ sessions, todayKey }: { sessions: readonly Sessio
             {w.map((c, j) => (
               <div
                 key={j}
-                aria-label={c.key ? `${c.key}${c.trained ? ", đã tập" : ""}` : undefined}
+                aria-label={c.key ? (c.trained ? t("cal.trained", { date: c.key }) : c.key) : undefined}
                 className={`flex aspect-square items-center justify-center rounded-xl text-xs font-semibold ${
                   c.key === null
                     ? ""
@@ -56,7 +59,7 @@ export function CalendarCard({ sessions, todayKey }: { sessions: readonly Sessio
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted">Ô lime là ngày đã tập. Ô có viền là hôm nay.</p>
+      <p className="text-xs text-muted">{t("cal.note")}</p>
     </Card>
   );
 }

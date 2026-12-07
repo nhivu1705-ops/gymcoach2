@@ -3,15 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/i18n";
 import { writeJSON } from "@/lib/storage";
 import { localDateKey, trainedDays, type SessionRecord } from "@/lib/progress/history";
 import { DEFAULT_REMINDER, formatTime, isReminderPref, parseTime, REMINDER_KEY, reminderState, type ReminderPref } from "@/lib/reminder/reminder";
 
-const DAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const DAY_KEYS: MessageKey[] = ["rem.day.0", "rem.day.1", "rem.day.2", "rem.day.3", "rem.day.4", "rem.day.5", "rem.day.6"];
 
 // Nhắc giờ tập. Khi đang mở app, tới giờ mà hôm nay chưa tập thì hiện thông báo trong app,
 // và gửi thông báo trình duyệt nếu người dùng đã cho phép. Trình duyệt đóng thì không nhắc được.
 export function ReminderCard({ sessions }: { sessions: readonly SessionRecord[] }) {
+  const { t } = useLocale();
   const [pref, setPref] = useStoredValue<ReminderPref>(REMINDER_KEY, isReminderPref, DEFAULT_REMINDER);
   const [now, setNow] = useState<Date | null>(null);
   // Thẻ chỉ render sau khi trang đã ở trình duyệt (ProgressApp chờ todayKey), nên đọc quyền ngay được
@@ -42,11 +45,11 @@ export function ReminderCard({ sessions }: { sessions: readonly SessionRecord[] 
     if (notifiedFor.current === key) return;
     notifiedFor.current = key;
     try {
-      new Notification("GymCoach", { body: "Đến giờ tập rồi. Mở AI Tập Luyện để bắt đầu." });
+      new Notification("GymCoach", { body: t("rem.notifBody") });
     } catch {
       /* một số trình duyệt di động không cho tạo thông báo từ trang */
     }
-  }, [now, state, perm]);
+  }, [now, state, perm, t]);
 
   const save = (next: ReminderPref) => {
     setPref(next);
@@ -67,13 +70,13 @@ export function ReminderCard({ sessions }: { sessions: readonly SessionRecord[] 
     <Card className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Nhắc giờ tập</div>
-          <p className="mt-1 text-sm text-muted">Chọn giờ và các ngày muốn được nhắc.</p>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("rem.title")}</div>
+          <p className="mt-1 text-sm text-muted">{t("rem.desc")}</p>
         </div>
         <input
           type="checkbox"
           role="switch"
-          aria-label="Bật nhắc giờ tập"
+          aria-label={t("rem.toggleAria")}
           aria-checked={pref.enabled}
           checked={pref.enabled}
           onChange={(e) => save({ ...pref, enabled: e.target.checked })}
@@ -81,13 +84,13 @@ export function ReminderCard({ sessions }: { sessions: readonly SessionRecord[] 
         />
       </div>
 
-      {state === "due" && <p role="status" className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-bold text-accent">Đến giờ tập rồi. Hôm nay bạn chưa có buổi nào.</p>}
-      {state === "waiting" && <p className="text-sm text-muted">Nhắc lúc {formatTime(pref.hour, pref.minute)} hôm nay.</p>}
-      {state === "done" && <p className="text-sm text-ok">Hôm nay bạn đã tập. Giữ nhịp này nhé.</p>}
+      {state === "due" && <p role="status" className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-bold text-accent">{t("rem.due")}</p>}
+      {state === "waiting" && <p className="text-sm text-muted">{t("rem.waiting", { time: formatTime(pref.hour, pref.minute) })}</p>}
+      {state === "done" && <p className="text-sm text-ok">{t("rem.done")}</p>}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-muted">
-          Giờ nhắc
+          {t("rem.time")}
           <input
             type="time"
             value={timeInput ?? formatTime(pref.hour, pref.minute)}
@@ -104,30 +107,30 @@ export function ReminderCard({ sessions }: { sessions: readonly SessionRecord[] 
         </label>
       </div>
 
-      <div role="group" aria-label="Các ngày nhắc" className="flex flex-wrap gap-2">
-        {DAY_LABELS.map((label, d) => {
+      <div role="group" aria-label={t("rem.daysAria")} className="flex flex-wrap gap-2">
+        {DAY_KEYS.map((key, d) => {
           const on = pref.days.includes(d);
           return (
             <button
-              key={label}
+              key={key}
               type="button"
               aria-pressed={on}
               onClick={() => toggleDay(d)}
               className={`rounded-full border px-3 py-1.5 text-xs font-bold ${on ? "border-accent bg-accent text-accent-ink" : "border-white/10 text-muted"}`}
             >
-              {label}
+              {t(key)}
             </button>
           );
         })}
       </div>
 
       <div className="text-xs text-muted">
-        {perm === "unsupported" && "Trình duyệt này không hỗ trợ thông báo. Nhắc vẫn hiện khi bạn mở app."}
-        {perm === "granted" && "Đã cho phép thông báo trình duyệt."}
-        {perm === "denied" && "Thông báo đang bị chặn trong cài đặt trình duyệt. Nhắc vẫn hiện khi bạn mở app."}
+        {perm === "unsupported" && t("rem.perm.unsupported")}
+        {perm === "granted" && t("rem.perm.granted")}
+        {perm === "denied" && t("rem.perm.denied")}
         {perm === "default" && (
           <button type="button" onClick={askPermission} className="font-bold text-accent hover:underline">
-            Cho phép thông báo trình duyệt
+            {t("rem.perm.ask")}
           </button>
         )}
       </div>

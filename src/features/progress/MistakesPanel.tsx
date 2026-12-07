@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { clearImages, deleteImage, getImage } from "@/features/coach/mistakeCapture";
-import { EXERCISES } from "@/lib/pose/exercises";
+import { exerciseNameFor } from "@/features/i18n/exerciseName";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { isMistakeList, MISTAKES_KEY, newestFirst, removeMistake, setNote, type MistakeRecord } from "@/lib/mistakes/mistakes";
 
 const EMPTY: MistakeRecord[] = [];
@@ -17,6 +18,7 @@ function formatTime(iso: string): string {
 
 // Các lỗi form đã chụp: xem lại ảnh, ghi chú cách sửa, hoặc xoá. Ảnh chỉ lưu trên thiết bị này.
 export function MistakesPanel() {
+  const { t } = useLocale();
   const [list, setList] = useStoredValue<MistakeRecord[]>(MISTAKES_KEY, isMistakeList, EMPTY);
   const [openId, setOpenId] = useState<string | null>(null);
   const sorted = useMemo(() => newestFirst(list), [list]);
@@ -28,7 +30,7 @@ export function MistakesPanel() {
     await deleteImage(id).catch(() => {});
   };
   const clearAll = async () => {
-    if (!window.confirm("Xoá toàn bộ lỗi đã chụp và ảnh trên thiết bị này?")) return;
+    if (!window.confirm(t("mis.confirm"))) return;
     setList([]);
     setOpenId(null);
     await clearImages().catch(() => {});
@@ -38,18 +40,18 @@ export function MistakesPanel() {
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Lỗi đã ghi lại</div>
-          <p className="mt-1 text-sm text-muted">Ảnh chụp lúc app nhắc sai form. Chỉ lưu trên thiết bị này, không gửi đi đâu.</p>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("mis.title")}</div>
+          <p className="mt-1 text-sm text-muted">{t("mis.desc")}</p>
         </div>
         {sorted.length > 0 && (
           <button type="button" onClick={clearAll} className="text-xs font-semibold text-danger hover:underline">
-            Xoá tất cả
+            {t("mis.clearAll")}
           </button>
         )}
       </div>
 
       {sorted.length === 0 ? (
-        <p className="text-sm text-muted">Chưa có lỗi nào. Khi app nhắc sửa form trong buổi tập, ảnh sẽ được lưu ở đây.</p>
+        <p className="text-sm text-muted">{t("mis.empty")}</p>
       ) : open ? (
         <MistakeDetail key={open.id} rec={open} onBack={() => setOpenId(null)} onRemove={() => remove(open.id)} onSaveNote={(note) => setList(setNote(list, open.id, note))} />
       ) : (
@@ -66,20 +68,22 @@ export function MistakesPanel() {
 }
 
 function MistakeThumb({ rec, onOpen }: { rec: MistakeRecord; onOpen: () => void }) {
+  const { t, locale } = useLocale();
   const src = useImage(rec.id);
+  const name = exerciseNameFor(rec.exercise, locale);
   return (
     <button type="button" onClick={onOpen} className="flex w-full flex-col overflow-hidden rounded-xl border border-border text-left hover:border-accent/40">
       <div className="flex aspect-[9/16] items-center justify-center bg-surface">
         {src ? (
           // Ảnh là data URL trên thiết bị, không đi qua bộ tối ưu của Next
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={`Lỗi ${EXERCISES[rec.exercise].name}`} className="h-full w-full object-cover" />
+          <img src={src} alt={t("mis.imgAlt", { name })} className="h-full w-full object-cover" />
         ) : (
-          <span className="text-xs text-muted">Đang tải…</span>
+          <span className="text-xs text-muted">{t("mis.loading")}</span>
         )}
       </div>
       <div className="flex flex-col gap-0.5 p-2">
-        <span className="truncate text-xs font-bold">{EXERCISES[rec.exercise].name}</span>
+        <span className="truncate text-xs font-bold">{name}</span>
         <span className="text-[11px] text-muted">{formatTime(rec.at)}</span>
       </div>
     </button>
@@ -87,29 +91,31 @@ function MistakeThumb({ rec, onOpen }: { rec: MistakeRecord; onOpen: () => void 
 }
 
 function MistakeDetail({ rec, onBack, onRemove, onSaveNote }: { rec: MistakeRecord; onBack: () => void; onRemove: () => void; onSaveNote: (n: string) => void }) {
+  const { t, locale } = useLocale();
   const src = useImage(rec.id);
+  const name = exerciseNameFor(rec.exercise, locale);
   const [note, setNoteText] = useState(rec.note);
   const [saved, setSaved] = useState(false);
   return (
     <div className="flex flex-col gap-4">
       <button type="button" onClick={onBack} className="w-fit text-sm font-semibold text-muted hover:text-text">
-        ← Quay lại danh sách
+        {t("mis.back")}
       </button>
       <div className="grid gap-4 md:grid-cols-[minmax(0,240px)_1fr]">
         <div className="flex aspect-[9/16] items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={`Ảnh lỗi ${EXERCISES[rec.exercise].name}`} className="h-full w-full object-cover" />
+            <img src={src} alt={t("mis.imgAltDetail", { name })} className="h-full w-full object-cover" />
           ) : (
-            <span className="text-sm text-muted">Ảnh không còn trên thiết bị này</span>
+            <span className="text-sm text-muted">{t("mis.noImage")}</span>
           )}
         </div>
         <div className="flex flex-col gap-3 text-sm">
-          <div className="font-black">{EXERCISES[rec.exercise].name} · hiệp {rec.setNumber}</div>
+          <div className="font-black">{t("mis.setLabel", { name, n: rec.setNumber })}</div>
           <div className="text-muted">{formatTime(rec.at)}</div>
-          <div className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-text">App đã nhắc: {rec.cue}</div>
+          <div className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-text">{t("mis.cue", { cue: rec.cue })}</div>
           <label className="flex flex-col gap-1.5">
-            <span className="font-bold">Ghi chú của bạn</span>
+            <span className="font-bold">{t("mis.note")}</span>
             <textarea
               value={note}
               maxLength={300}
@@ -118,7 +124,7 @@ function MistakeDetail({ rec, onBack, onRemove, onSaveNote }: { rec: MistakeReco
                 setNoteText(e.target.value);
                 setSaved(false);
               }}
-              placeholder="Ví dụ: lưng cong khi đứng lên, lần sau nhìn gương để giữ thẳng"
+              placeholder={t("mis.notePlaceholder")}
               className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm text-text outline-none focus:border-accent"
             />
           </label>
@@ -131,11 +137,11 @@ function MistakeDetail({ rec, onBack, onRemove, onSaveNote }: { rec: MistakeReco
               }}
               className="rounded-full bg-accent px-4 py-2.5 text-sm font-black text-accent-ink"
             >
-              Lưu ghi chú
+              {t("mis.saveNote")}
             </button>
-            {saved && <span className="text-xs text-ok">Đã lưu</span>}
+            {saved && <span className="text-xs text-ok">{t("mis.saved")}</span>}
             <button type="button" onClick={onRemove} className="ml-auto text-xs font-semibold text-danger hover:underline">
-              Xoá lỗi này
+              {t("mis.remove")}
             </button>
           </div>
         </div>

@@ -3,19 +3,21 @@
 import { Card } from "@/components/ui/Card";
 import { earnedBadges, evaluateChallenges } from "@/lib/progress/challenges";
 import type { SessionRecord } from "@/lib/progress/history";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 export function ChallengesPanel({ sessions, now }: { sessions: readonly SessionRecord[]; now: Date }) {
+  const { t } = useLocale();
   const statuses = evaluateChallenges(sessions, now);
   const badges = earnedBadges(statuses);
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Thử thách & huy hiệu</div>
-          <p className="mt-1 text-sm text-muted">Mục tiêu ngắn hạn để có lý do quay lại mỗi ngày.</p>
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("cha.title")}</div>
+          <p className="mt-1 text-sm text-muted">{t("cha.desc")}</p>
         </div>
         <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted">
-          {badges.length}/{statuses.length} hoàn thành
+          {t("cha.done", { n: badges.length, m: statuses.length })}
         </span>
       </div>
 
