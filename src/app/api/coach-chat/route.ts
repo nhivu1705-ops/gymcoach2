@@ -39,6 +39,8 @@ export async function POST(req: Request) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   const lastUser = parsed.messages[parsed.messages.length - 1]?.text;
+  // Trình duyệt gửi ngôn ngữ đang chọn để AI trả lời cùng ngôn ngữ; không gửi thì mặc định tiếng Việt
+  const lang = (body as { lang?: unknown }).lang === "en" ? "en" : "vi";
 
   // Dấu hiệu nguy hiểm hoặc yêu cầu chẩn đoán: trả mẫu cố định, không để AI tự trả lời.
   // Kiểm tra trước khi cần khoá API để người dùng luôn nhận được hướng dẫn an toàn.
@@ -60,7 +62,7 @@ export async function POST(req: Request) {
   try {
     const reply = await createTextClient(apiKey).reply({
       // Ngữ cảnh người dùng trước, kiến thức PT và danh mục bài sau. Ghép ở đây để không kéo dữ liệu bài tập xuống trình duyệt.
-      system: `${buildSystemPrompt(parsed.context)}\n\n${buildKnowledgeBlock()}`,
+      system: `${buildSystemPrompt(parsed.context, lang)}\n\n${buildKnowledgeBlock()}`,
       messages: parsed.messages,
     });
     if (!reply.trim()) {

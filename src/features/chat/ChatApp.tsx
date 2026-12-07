@@ -24,21 +24,21 @@ import { useStoredValue } from "@/hooks/useStoredValue";
 import { PtChatPanel } from "./PtChatPanel";
 import { MemoryPanel } from "./MemoryPanel";
 import { isMemoryList, MEMORY_KEY, type MemoryNote } from "@/lib/coach-chat/memory";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import { translateApiMessage } from "@/lib/i18n/api-messages";
+import type { MessageKey } from "@/lib/i18n/i18n";
 
 const GOAL_KEY = "gymcoach.goal.v1";
 const CLIENT_TIMEOUT_MS = 30_000;
 const isGoal = (v: unknown): v is Goal => typeof v === "string" && v in GOALS;
-const CHIPS = [
-  "Hôm nay tôi chỉ có 10 phút và hơi mệt",
-  "Điều chỉnh lịch tập tuần này",
-  "Hôm qua ăn dư 400 kcal, bù thế nào?",
-  "Thay bài tập khi đau đầu gối",
-];
+const CHIP_KEYS: MessageKey[] = ["chat.chip.1", "chat.chip.2", "chat.chip.3", "chat.chip.4"];
 
-function greeting(name: string): ChatMessage {
+type Translate = (key: MessageKey, vars?: Record<string, string | number>) => string;
+
+function greeting(name: string, t: Translate): ChatMessage {
   return {
     role: "assistant",
-    text: `Chào ${name || "bạn"}! Hôm nay bạn muốn tập gì? Mình đọc được lịch sử, lỗi form hay gặp và mục tiêu của bạn để gợi ý.`,
+    text: t("chat.greeting", { name: name || t("chat.greeting.fallback") }),
   };
 }
 
@@ -73,6 +73,7 @@ function collectContext(history: readonly SessionRecord[]): CoachContext {
 
 /** Thẻ giải thích những gì AI nhận được. Dòng hiện đúng như gửi đi, tính khi người dùng mở thẻ. */
 function AiContextPanel({ history }: { history: readonly SessionRecord[] }) {
+  const { t } = useLocale();
   const [lines, setLines] = useState<string[] | null>(null);
   return (
     <details
@@ -81,10 +82,10 @@ function AiContextPanel({ history }: { history: readonly SessionRecord[] }) {
         if (e.currentTarget.open) setLines(contextLines(collectContext(history)));
       }}
     >
-      <summary className="cursor-pointer font-bold">AI thấy gì?</summary>
+      <summary className="cursor-pointer font-bold">{t("chat.ai.title")}</summary>
       <div className="mt-3 flex flex-col gap-2 text-muted">
         <p>
-          Mỗi câu hỏi kèm tóm tắt dưới đây, cộng {PT_KNOWLEDGE.length} mục kiến thức PT và danh mục {Object.keys(EXERCISES).length} bài AI của app. Không gửi toàn bộ lịch sử.
+          {t("chat.ai.desc", { pt: PT_KNOWLEDGE.length, n: Object.keys(EXERCISES).length })}
         </p>
         {lines ? (
           <ul className="flex flex-col gap-1 whitespace-pre-wrap font-mono text-xs">
@@ -93,20 +94,21 @@ function AiContextPanel({ history }: { history: readonly SessionRecord[] }) {
             ))}
           </ul>
         ) : (
-          <p className="text-xs">Đang tải…</p>
+          <p className="text-xs">{t("chat.ai.loading")}</p>
         )}
       </div>
     </details>
   );
 }
 
-const LINKS = [
-  { href: "/coach", label: "Vào buổi tập" },
-  { href: "/progress", label: "Xem tiến độ và lỗi" },
-  { href: "/onboarding", label: "Đổi mục tiêu" },
+const LINKS: { href: string; label: MessageKey }[] = [
+  { href: "/coach", label: "chat.link.session" },
+  { href: "/progress", label: "chat.link.progress" },
+  { href: "/onboarding", label: "chat.link.goal" },
 ];
 
 export function ChatApp() {
+  const { t, locale } = useLocale();
   // "ai": hỏi trợ lý AI như trước. "pt": nhắn PT người thật, PT trả lời trong trang admin.
   const [mode, setMode] = useState<"ai" | "pt">("ai");
   const [rules, setRules] = useState<readonly AutoRule[]>(CHAT_RULES);
@@ -115,7 +117,7 @@ export function ChatApp() {
   const [stored, setStored] = useStoredValue<ChatMessage[] | null>(CHAT_HISTORY_KEY, (v): v is ChatMessage[] | null => v === null || isChatMessageList(v), null);
   // Tên đọc qua hook để máy chủ và trình duyệt dựng cùng một nội dung
   const [onboarding] = useStoredValue<Onboarding | null>(ONBOARDING_KEY, (v): v is Onboarding | null => v === null || isOnboarding(v), null);
-  const messages: ChatMessage[] = stored && stored.length ? stored : [greeting(onboarding?.name ?? "")];
+  const messages: ChatMessage[] = stored && stored.length ? stored : [greeting(onboarding?.name ?? "", t)];
   const setMessages = (next: ChatMessage[]) => setStored(next.slice(-40));
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -164,7 +166,7 @@ export function ChatApp() {
         res = await fetch("/api/coach-chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: sendHistory, context: collectContext(history) }),
+          body: JSON.stringify({ messages: sendHistory, context: collectContext(history), lang: locale }),
           signal: controller.signal,
         });
       } finally {
@@ -172,13 +174,13 @@ export function ChatApp() {
       }
       const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) {
-        setError(data.error ?? "Không nhận được trả lời.");
+        setError(data.error ? translateApiMessage(data.error, t) : t("chat.error.noReply"));
         setRetryText(text);
       } else {
         setMessages([...base, { role: "assistant", text: data.reply! }]);
       }
     } catch (err) {
-      setError(err instanceof DOMException && err.name === "AbortError" ? "AI trả lời quá lâu. Bấm Thử lại." : "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.");
+      setError(err instanceof DOMException && err.name === "AbortError" ? t("chat.error.timeout") : t("chat.error.network"));
       setRetryText(text);
     } finally {
       setBusy(false);
@@ -187,7 +189,7 @@ export function ChatApp() {
   };
 
   const clear = () => {
-    const fresh = [greeting(onboarding?.name ?? "")];
+    const fresh = [greeting(onboarding?.name ?? "", t)];
     setMessages(fresh);
     setError(null);
     setRetryText(null);
@@ -198,20 +200,20 @@ export function ChatApp() {
   return (
     <>
       <PageHeader
-        eyebrow="Hỏi PT AI"
-        title="Chat với PT"
-        description="Hỏi về lịch tập, cách sửa khi mệt hoặc đau, và dinh dưỡng cơ bản."
+        eyebrow={t("chat.header.eyebrow")}
+        title={t("chat.header.title")}
+        description={t("chat.header.desc")}
         action={
           <button type="button" onClick={clear} className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">
-            Xoá hội thoại
+            {t("chat.clear")}
           </button>
         }
       />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 md:p-8">
         {mode === "ai" && <AiContextPanel history={history} />}
         {mode === "ai" && <MemoryPanel />}
-        <div role="tablist" aria-label="Kiểu trò chuyện" className="grid grid-cols-2 gap-1 rounded-full border border-border bg-surface p-1">
-          {([["ai", "Hỏi AI"], ["pt", "Nhắn PT thật"]] as const).map(([key, label]) => (
+        <div role="tablist" aria-label={t("chat.tabs.label")} className="grid grid-cols-2 gap-1 rounded-full border border-border bg-surface p-1">
+          {([["ai", "chat.tab.ai"], ["pt", "chat.tab.pt"]] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -220,7 +222,7 @@ export function ChatApp() {
               onClick={() => setMode(key)}
               className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${mode === key ? "bg-accent text-accent-ink" : "text-muted hover:text-text"}`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -229,17 +231,17 @@ export function ChatApp() {
           {messages.map((m, i) => (
             <div key={i} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
               {m.text}
-              {m.auto && <div className="mt-1 text-[10px] font-bold uppercase tracking-wider text-muted">Trả lời tự động</div>}
+              {m.auto && <div className="mt-1 text-[10px] font-bold uppercase tracking-wider text-muted">{t("chat.auto")}</div>}
             </div>
           ))}
-          {busy && <div className="w-fit rounded-2xl bg-surface-2 px-4 py-2.5 text-sm text-muted">Đang trả lời…</div>}
+          {busy && <div className="w-fit rounded-2xl bg-surface-2 px-4 py-2.5 text-sm text-muted">{t("chat.typing")}</div>}
         </div>
 
         {last?.role === "assistant" && !busy && (
           <div className="flex flex-wrap gap-2">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="rounded-full border border-accent/50 px-3.5 py-1.5 text-xs font-bold text-accent hover:bg-accent/10">
-                {l.label}
+                {t(l.label)}
               </Link>
             ))}
           </div>
@@ -250,37 +252,40 @@ export function ChatApp() {
             <span>{error}</span>
             {retryText && (
               <button type="button" onClick={() => send(retryText)} className="rounded-full bg-danger px-3 py-1.5 text-xs font-black text-text">
-                Thử lại
+                {t("chat.retry")}
               </button>
             )}
           </div>
         )}
 
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
-          {CHIPS.map((c) => (
-            <button key={c} type="button" disabled={busy} onClick={() => send(c)} className="shrink-0 rounded-full border border-border px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-accent/40 hover:text-text disabled:opacity-40">
+          {CHIP_KEYS.map((k) => {
+            const c = t(k);
+            return (
+            <button key={k} type="button" disabled={busy} onClick={() => send(c)} className="shrink-0 rounded-full border border-border px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-accent/40 hover:text-text disabled:opacity-40">
               {c}
             </button>
-          ))}
+            );
+          })}
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2">
-          <label className="sr-only" htmlFor="chat-input">Nhập câu hỏi</label>
+          <label className="sr-only" htmlFor="chat-input">{t("chat.input.label")}</label>
           <input
             id="chat-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Nhập câu hỏi..."
+            placeholder={t("chat.input.placeholder")}
             maxLength={800}
             className="min-w-0 flex-1 rounded-full border border-border bg-surface px-5 py-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
           />
           <button type="submit" disabled={busy || input.trim() === ""} className="rounded-full bg-accent px-5 py-3 text-sm font-black text-accent-ink disabled:opacity-40">
-            Gửi
+            {t("chat.send")}
           </button>
         </form>
 
         <p className="text-xs text-muted">
-          Câu hỏi và tóm tắt buổi tập, lỗi form, mục tiêu được gửi tới máy chủ để AI trả lời, không lưu trên máy chủ. Hội thoại chỉ lưu trên thiết bị này. Nếu đau hoặc chóng mặt, dừng tập và gặp bác sĩ.
+          {t("chat.footer")}
         </p>
         </>)}
       </div>

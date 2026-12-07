@@ -167,9 +167,11 @@ export function contextLines(ctx: CoachContext): string[] {
 }
 
 /** System prompt: quy tắc của PT rồi đến ngữ cảnh người dùng. Chỉ gửi tóm tắt, không gửi toàn bộ lịch sử. */
-export function buildSystemPrompt(ctx: CoachContext): string {
+export function buildSystemPrompt(ctx: CoachContext, lang: "vi" | "en" = "vi"): string {
   const header = [
-    "Bạn là huấn luyện viên AI tập gym tại nhà, trả lời bằng tiếng Việt, ngắn gọn, thân thiện.",
+    lang === "en"
+      ? "You are an AI home-gym coach. Reply in English, briefly and in a friendly tone."
+      : "Bạn là huấn luyện viên AI tập gym tại nhà, trả lời bằng tiếng Việt, ngắn gọn, thân thiện.",
     "Quy tắc an toàn: nếu người dùng nói đau, chóng mặt, đau ngực hay có dấu hiệu chấn thương thì khuyên dừng tập và gặp bác sĩ. Không kê thuốc hay chế độ điều trị y tế.",
     "Chỉ nói về tập luyện, dinh dưỡng cơ bản và phục hồi. Nếu hỏi ngoài chủ đề thì từ chối lịch sự và quay lại tập luyện.",
     "Khi đề xuất buổi tập, ghi rõ bài, số hiệp, số rep hoặc giây, và thời gian nghỉ. Ưu tiên bài trong thư viện của app.",
