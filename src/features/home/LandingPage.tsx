@@ -31,6 +31,11 @@ export function LandingPage() {
               {t("landing.browse")}
             </Link>
           </div>
+          <div>
+            <Link href="/library#lib-plan" className="text-sm font-bold text-accent underline underline-offset-4">
+              {t("landing.plan")}
+            </Link>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {JOURNEY.map((j) => (

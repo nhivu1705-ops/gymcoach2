@@ -396,6 +396,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
                     <span className="text-lg text-muted"> / {set.targetReps}</span>
                   </div>
                   <div className="text-[10px] uppercase tracking-wider text-muted">{validUnit(set.exercise)}</div>
+                  <div className="mt-1 max-w-[12rem] text-[10px] leading-snug text-muted">{t("co.hud.rule")}</div>
                 </>
               )}
             </div>

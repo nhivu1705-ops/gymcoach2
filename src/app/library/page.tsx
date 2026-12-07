@@ -11,7 +11,9 @@ export default function LibraryPage() {
     <>
       <LibraryPageHeader aiCount={aiCount} />
       <div className="flex flex-col gap-5 p-5 md:p-8">
-        <BeginnerPlan />
+        <div id="lib-plan" className="scroll-mt-6">
+          <BeginnerPlan />
+        </div>
         <PlateCalculator />
         <LibraryBrowser exercises={EXERCISES} />
         <div id="tu-tao-buoi-tap" className="mt-8 scroll-mt-6">
