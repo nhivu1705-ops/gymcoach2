@@ -4,7 +4,7 @@ import { EXERCISES as LIBRARY } from "@/data/exercises";
 import { EXERCISES, isExerciseEnabled, type ExerciseId } from "../pose/exercises";
 import type { InjuryZone } from "../pose/exercises/types";
 import { CLUSTER_LABEL, CLUSTER_MEMBERS, CLUSTER_ORDER, type Cluster } from "../planner/adaptivePlanner";
-import { type Equipment, type FitnessLevel, MINUTES_OPTIONS } from "../onboarding/onboarding";
+import { type Equipment, type FitnessLevel, MINUTES_OPTIONS, type Onboarding } from "../onboarding/onboarding";
 import { needsGear } from "../session/equipment";
 import { isUnsafeFor, INJURY_ZONES } from "../session/injury";
 import { buildCustomSets, estimateMinutes, GOALS, isHoldExercise, targetOf, type Goal } from "../session/plan";
@@ -175,6 +175,19 @@ function pickDay(input: ProgramInput, clusters: Cluster[], pointers: Map<Cluster
 }
 
 /** Sinh lộ trình 4 tuần. Các buổi giữ nguyên bài qua các tuần để người dùng thấy tiến bộ rõ. */
+/** Điền sẵn form lộ trình từ bảng hỏi: mục tiêu, trình độ, số buổi, thời gian, dụng cụ và vùng đau. */
+export function programInputFromOnboarding(o: Onboarding): ProgramInput {
+  return {
+    goal: o.goal,
+    level: o.level,
+    daysPerWeek: o.daysPerWeek,
+    minutesPerSession: o.minutesPerSession,
+    equipment: o.equipment,
+    injuries: [...o.injuries],
+    focus: [],
+  };
+}
+
 export function buildProgram(input: ProgramInput, id: string, createdAt: string): Program {
   const template = TEMPLATES[input.daysPerWeek] ?? TEMPLATES[3];
   const pointers = new Map<Cluster, number>();

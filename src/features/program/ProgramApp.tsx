@@ -27,6 +27,7 @@ import { GOALS, isHoldExercise, type Goal } from "@/lib/session/plan";
 import { INJURY_LABEL, INJURY_ZONES, toggleZone } from "@/lib/session/injury";
 import {
   buildProgram,
+  programInputFromOnboarding,
   DAYS_PER_WEEK_RANGE,
   isProgram,
   PROGRAM_KEY,
@@ -55,18 +56,6 @@ const DEFAULT_FORM: ProgramInput = {
   injuries: [],
   focus: [],
 };
-
-function fromOnboarding(o: Onboarding): ProgramInput {
-  return {
-    goal: o.goal,
-    level: o.level,
-    daysPerWeek: o.daysPerWeek,
-    minutesPerSession: o.minutesPerSession,
-    equipment: o.equipment,
-    injuries: [...o.injuries],
-    focus: [],
-  };
-}
 
 function setLabel(id: ExerciseId): string {
   return isHoldExercise(id) ? "giây" : "rep";
@@ -99,7 +88,7 @@ export function ProgramApp() {
   const router = useRouter();
 
   const startEditing = () => {
-    setForm(program ? program.input : onboarding ? fromOnboarding(onboarding) : DEFAULT_FORM);
+    setForm(program ? program.input : onboarding ? programInputFromOnboarding(onboarding) : DEFAULT_FORM);
     setEditing(true);
   };
 
@@ -156,7 +145,7 @@ export function ProgramApp() {
               {onboarding && (
                 <button
                   type="button"
-                  onClick={() => setForm(fromOnboarding(onboarding))}
+                  onClick={() => setForm(programInputFromOnboarding(onboarding))}
                   className="w-fit rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground"
                 >
                   Điền lại từ bảng hỏi ban đầu
@@ -283,9 +272,9 @@ export function ProgramApp() {
           <>
             <Card tone="lime">
               <div className="flex flex-col gap-1">
-                <div className="text-xs font-black uppercase tracking-wider text-accent-ink/70">Đang theo</div>
-                <div className="text-lg font-black text-accent-ink">{programLabel(program.input.goal, program.input.daysPerWeek)}</div>
-                <div className="text-sm text-accent-ink/80">
+                <div className="text-xs font-black uppercase tracking-wider text-cta-ink/70">Đang theo</div>
+                <div className="text-lg font-black text-cta-ink">{programLabel(program.input.goal, program.input.daysPerWeek)}</div>
+                <div className="text-sm text-cta-ink/80">
                   {program.input.minutesPerSession} phút · {LEVEL_LABEL[program.input.level]} · {EQUIPMENT_LABEL[program.input.equipment]}
                   {program.input.returnToTraining ? " · quay lại sau nghỉ" : ""}
                 </div>

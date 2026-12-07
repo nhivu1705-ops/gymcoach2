@@ -18,6 +18,9 @@ import {
 import { INJURY_LABEL, INJURY_ZONES, saveInjuries, toggleZone } from "@/lib/session/injury";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { writeJSON } from "@/lib/storage";
+import { buildProgram, programInputFromOnboarding, saveProgram } from "@/lib/program/program";
+import { newRoutineId } from "@/lib/routine/routine";
+import { localDateKey } from "@/lib/progress/history";
 import { DreamChoice } from "./DreamChoice";
 import { PlanBuilding } from "./PlanBuilding";
 
@@ -53,9 +56,15 @@ export function OnboardingWizard() {
     }
     writeJSON(GOAL_KEY, data.goal);
     saveInjuries(data.injuries);
+    // Lộ trình 4 tuần được tạo ngay từ câu trả lời vừa nhập, thay thế lộ trình cũ (nếu có)
+    const program = buildProgram(programInputFromOnboarding(data), newRoutineId(), localDateKey(new Date()));
+    if (!saveProgram(program)) {
+      setError("Không lưu được lộ trình. Trình duyệt có thể đang chặn bộ nhớ, hãy thử lại.");
+      return;
+    }
     setBuilding(true);
   };
-  const goHome = useCallback(() => router.push("/"), [router]);
+  const goPlan = useCallback(() => router.push("/lo-trinh"), [router]);
 
   const next = () => (step === TOTAL_STEPS - 1 ? finish() : setStep((s) => s + 1));
   const back = () => setStep((s) => Math.max(0, s - 1));
@@ -63,7 +72,7 @@ export function OnboardingWizard() {
   if (building) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-5 md:p-8">
-        <PlanBuilding data={data} onDone={goHome} />
+        <PlanBuilding data={data} onDone={goPlan} />
       </div>
     );
   }
