@@ -1,6 +1,6 @@
 // Công cụ thực đơn: đổi lẻ một bữa, tổng calo, yêu thích, tick "đã ăn" theo ngày. Hàm thuần.
 import { DISHES } from "@/data/dishes";
-import { buildMeal, buildSlot, type DayPlan, MAX_SCALE, type Macro, MIN_SCALE, mulberry32, type PlannedMeal, type Slot, SLOT_ORDER, suggestedScale } from "./meal-plan";
+import { buildMeal, buildSlot, type DayPlan, MAX_SCALE, type Macro, MIN_SCALE, mulberry32, pickMeals, type PlannedMeal, type Slot, SLOT_ORDER, slotOptions, suggestedScale } from "./meal-plan";
 import type { StorageLike } from "../storage";
 import { readJSON, writeJSON } from "../storage";
 
@@ -16,10 +16,17 @@ export function totalsOf(meals: readonly PlannedMeal[]): Macro {
 export function rerollSlot(plan: DayPlan, slot: Slot, seed: number): DayPlan {
   const current = plan.meals.find((m) => m.slot === slot);
   const avoid = current ? [current.dishId] : [];
-  const replacement = buildSlot(slot, plan.targetKcal, mulberry32(seed), avoid, plan.meals.map((m) => m.dishId), plan.proteinTarget);
-  const meals = plan.meals.map((m) => (m.slot === slot ? replacement : m));
+  let meals: PlannedMeal[];
+  if (plan.goals) {
+    // Giữ các bữa khác, chọn lại bữa này sao cho tổng đạm và béo của ngày vẫn gần mục tiêu
+    const options = SLOT_ORDER.map((s) => (s === slot ? slotOptions(slot, plan.targetKcal, avoid) : plan.meals.filter((m) => m.slot === s)));
+    meals = pickMeals(options, plan.goals, mulberry32(seed));
+  } else {
+    const replacement = buildSlot(slot, plan.targetKcal, mulberry32(seed), avoid, plan.meals.map((m) => m.dishId));
+    meals = plan.meals.map((m) => (m.slot === slot ? replacement : m));
+  }
   const t = totalsOf(meals);
-  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, proteinTarget: plan.proteinTarget, meals };
+  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, goals: plan.goals, meals };
 }
 
 /** Chỉnh tay: thay món của một bữa bằng món khác cùng bữa. Khẩu phần mặc định theo calo của bữa, hoặc scale được truyền vào. */
@@ -45,7 +52,7 @@ function clampScale(s: number): number {
 function replaceMeal(plan: DayPlan, slot: Slot, meal: PlannedMeal): DayPlan {
   const meals = plan.meals.map((m) => (m.slot === slot ? meal : m));
   const t = totalsOf(meals);
-  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, proteinTarget: plan.proteinTarget, meals };
+  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, goals: plan.goals, meals };
 }
 
 /** Calo đã ăn (các bữa được tick) và tổng calo kế hoạch. */

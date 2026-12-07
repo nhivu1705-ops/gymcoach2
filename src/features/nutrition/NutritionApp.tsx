@@ -82,7 +82,7 @@ export function NutritionApp() {
   const result = useMemo(() => computeTargets(profile), [profile]);
   const plan: DayPlan | null = useMemo(() => {
     if (!result.ok) return null;
-    const start = activeFav ? planFromFavorite(activeFav, result.targets.kcal) : generateDay(result.targets.kcal, mulberry32(seed), avoid, result.targets.protein);
+    const start = activeFav ? planFromFavorite(activeFav, result.targets.kcal) : generateDay(result.targets.kcal, mulberry32(seed), avoid, { protein: result.targets.protein, fat: result.targets.fat });
     const rerolled = rerolls.reduce((p, r) => rerollSlot(p, r.slot, r.seed), start);
     // Chỉnh tay áp sau cùng, để không bị ghi đè khi đổi các bữa khác
     return SLOT_ORDER.reduce((p, slot) => {

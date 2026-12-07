@@ -47,19 +47,25 @@ export interface PlannedMeal extends Macro {
   ingredients: PlannedIngredient[];
 }
 
+/** Mục tiêu đạm và chất béo (g/ngày). Carb không nhắm riêng: với calo và hai chất kia cố định thì carb tự khớp. */
+export interface MacroGoals {
+  protein: number;
+  fat: number;
+}
+
 export interface DayPlan extends Macro {
   targetKcal: number;
   deviationPct: number;
-  /** Mục tiêu protein (g) mà thực đơn đã nhắm tới, nếu có. Giữ lại để đổi lẻ bữa vẫn bám mục tiêu. */
-  proteinTarget?: number;
+  /** Mục tiêu đã nhắm tới, giữ lại để đổi lẻ một bữa vẫn bám đúng mục tiêu. */
+  goals?: MacroGoals;
   meals: PlannedMeal[];
 }
 
 /**
- * Sai số protein tối đa (tỉ lệ so với phần protein của bữa) để một món được coi là "đủ gần" mục tiêu.
+ * Độ lệch (tổng sai số tương đối đạm + béo) được chấp nhận so với tổ hợp tốt nhất.
  * Trong nhóm đủ gần, chọn ngẫu nhiên để thực đơn vẫn đa dạng khi đổi hạt giống.
  */
-const PROTEIN_TOLERANCE = 0.2;
+const GOAL_SLACK = 0.1;
 
 function ingredientMacro(foodId: string, grams: number): Macro {
   const f = FOODS[foodId];
@@ -113,59 +119,68 @@ export function buildMeal(dish: Dish, slot: Slot, scale: number): PlannedMeal {
  * Chọn một món cho mỗi bữa, điều chỉnh khẩu phần theo tỉ lệ calo của bữa đó.
  * avoid: các món vừa xem, cố gắng không lặp lại (nếu còn lựa chọn).
  */
-/** Chọn một món cho một bữa, điều chỉnh khẩu phần theo tỉ lệ calo của bữa đó. */
 export function buildSlot(
   slot: Slot,
   targetKcal: number,
   rng: () => number,
   avoid: readonly string[] = [],
   used: readonly string[] = [],
-  proteinGoal?: number,
 ): PlannedMeal {
-  const pool = DISHES.filter((d) => d.slot === slot && !used.includes(d.id));
-  const basePool0 = pool.length ? pool : DISHES.filter((d) => d.slot === slot);
+  const options = slotOptions(slot, targetKcal, avoid).filter((m) => !used.includes(m.dishId));
+  const list = options.length ? options : slotOptions(slot, targetKcal, avoid);
+  return list[Math.floor(rng() * list.length)];
+}
+
+/** Các phương án cho một bữa, khẩu phần đã chỉnh theo calo của bữa. Ưu tiên món chưa xem gần đây. */
+export function slotOptions(slot: Slot, targetKcal: number, avoid: readonly string[] = []): PlannedMeal[] {
+  const pool = DISHES.filter((d) => d.slot === slot);
   const slotTarget = targetKcal * SLOT_SHARE[slot];
   const needScale = (d: Dish) => slotTarget / Math.max(1, dishKcal(d, 1));
-  const inRange = (d: Dish) => {
-    const k = needScale(d);
-    return k >= MIN_SCALE && k <= MAX_SCALE;
-  };
-  // Ưu tiên món có khẩu phần hợp lý cho mức calo này, và món chưa xem gần đây
-  const feasible = basePool0.filter(inRange);
-  const basePool = feasible.length ? feasible : basePool0;
-  const fresh = basePool.filter((d) => !avoid.includes(d.id));
-  const candidates = fresh.length ? fresh : basePool;
   const scaleOf = (d: Dish) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, needScale(d)));
+  // Ưu tiên món có khẩu phần hợp lý cho mức calo này
+  const feasible = pool.filter((d) => needScale(d) >= MIN_SCALE && needScale(d) <= MAX_SCALE);
+  const basePool = feasible.length ? feasible : pool;
+  const fresh = basePool.filter((d) => !avoid.includes(d.id));
+  return (fresh.length ? fresh : basePool).map((d) => buildMeal(d, slot, scaleOf(d)));
+}
 
-  if (proteinGoal === undefined) {
-    const dish = candidates[Math.floor(rng() * candidates.length)] ?? basePool0[0];
-    return buildMeal(dish, slot, scaleOf(dish));
-  }
+/** Sai số tương đối của tổng đạm và béo so với mục tiêu, cộng lại. */
+function macroError(protein: number, fat: number, goals: MacroGoals): number {
+  return Math.abs(protein - goals.protein) / Math.max(1, goals.protein) + Math.abs(fat - goals.fat) / Math.max(1, goals.fat);
+}
 
-  // Có mục tiêu protein: xếp món theo độ lệch protein so với phần của bữa, rồi chọn ngẫu nhiên trong nhóm đầu.
-  const slotProtein = proteinGoal * SLOT_SHARE[slot];
-  const ranked = candidates
-    .map((d) => {
-      const meal = buildMeal(d, slot, scaleOf(d));
-      return { dish: d, meal, err: Math.abs(meal.protein - slotProtein) };
-    })
-    .sort((a, b) => a.err - b.err);
-  // Nhóm đầu là các món lệch không quá PROTEIN_TOLERANCE so với phần protein của bữa; nếu không có món nào thì lấy món sát nhất.
-  const tolerance = slotProtein * PROTEIN_TOLERANCE;
-  const within = ranked.filter((r) => r.err <= tolerance);
-  const shortlist = within.length ? within : ranked.slice(0, 1);
-  const pick = shortlist[Math.floor(rng() * shortlist.length)] ?? ranked[0];
-  return pick.meal;
+/**
+ * Chọn một phương án cho mỗi bữa để tổng đạm và béo của ngày gần mục tiêu nhất.
+ * Duyệt mọi tổ hợp (số tổ hợp nhỏ), rồi chọn ngẫu nhiên trong nhóm gần nhất để thực đơn vẫn đa dạng.
+ */
+export function pickMeals(options: readonly (readonly PlannedMeal[])[], goals: MacroGoals, rng: () => number): PlannedMeal[] {
+  const scored: { meals: PlannedMeal[]; err: number }[] = [];
+  const walk = (i: number, chosen: PlannedMeal[], protein: number, fat: number) => {
+    if (i === options.length) {
+      scored.push({ meals: chosen, err: macroError(protein, fat, goals) });
+      return;
+    }
+    for (const m of options[i]) walk(i + 1, [...chosen, m], protein + m.protein, fat + m.fat);
+  };
+  walk(0, [], 0, 0);
+  const best = Math.min(...scored.map((s) => s.err));
+  const near = scored.filter((s) => s.err <= best + GOAL_SLACK);
+  return near[Math.floor(rng() * near.length)].meals;
 }
 
 /** Chọn một món cho mỗi bữa, theo đúng thứ tự Sáng-Trưa-Phụ-Tối. */
-export function generateDay(targetKcal: number, rng: () => number, avoid: readonly string[] = [], proteinGoal?: number): DayPlan {
-  const used: string[] = [];
-  const meals: PlannedMeal[] = SLOT_ORDER.map((slot) => {
-    const meal = buildSlot(slot, targetKcal, rng, avoid, used, proteinGoal);
-    used.push(meal.dishId);
-    return meal;
-  });
+export function generateDay(targetKcal: number, rng: () => number, avoid: readonly string[] = [], goals?: MacroGoals): DayPlan {
+  let meals: PlannedMeal[];
+  if (goals) {
+    meals = pickMeals(SLOT_ORDER.map((slot) => slotOptions(slot, targetKcal, avoid)), goals, rng);
+  } else {
+    const used: string[] = [];
+    meals = SLOT_ORDER.map((slot) => {
+      const meal = buildSlot(slot, targetKcal, rng, avoid, used);
+      used.push(meal.dishId);
+      return meal;
+    });
+  }
 
   const total = meals.reduce(
     (s, m) => ({ kcal: s.kcal + m.kcal, protein: s.protein + m.protein, carbs: s.carbs + m.carbs, fat: s.fat + m.fat }),
@@ -175,7 +190,7 @@ export function generateDay(targetKcal: number, rng: () => number, avoid: readon
     ...total,
     targetKcal,
     deviationPct: targetKcal > 0 ? ((total.kcal - targetKcal) / targetKcal) * 100 : 0,
-    proteinTarget: proteinGoal,
+    goals,
     meals,
   };
 }

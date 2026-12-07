@@ -91,36 +91,41 @@ describe("đa dạng thực đơn", () => {
   });
 });
 
-describe("bám mục tiêu protein", () => {
-  // Các mức calo và protein tương ứng với người tập ở nhiều mục tiêu khác nhau.
+describe("bám mục tiêu đạm và béo", () => {
+  // Mục tiêu calo, đạm, béo tương ứng với người tập ở nhiều mức khác nhau.
   const cases = [
-    { kcal: 1800, protein: 110 },
-    { kcal: 2470, protein: 117 },
-    { kcal: 1500, protein: 90 },
+    { kcal: 1800, protein: 110, fat: 54 },
+    { kcal: 2470, protein: 117, fat: 74 },
+    { kcal: 1500, protein: 90, fat: 45 },
+    { kcal: 2900, protein: 150, fat: 85 },
   ];
 
-  it("tổng protein trong ngày sát mục tiêu, và calo vẫn bám mục tiêu", () => {
-    for (const { kcal, protein } of cases) {
-      let withinProtein = 0;
+  it("tổng đạm và béo trong ngày sát mục tiêu, và calo vẫn bám mục tiêu", () => {
+    for (const { kcal, protein, fat } of cases) {
+      let proteinOk = 0;
+      let fatOk = 0;
       const seeds = 60;
       for (let seed = 1; seed <= seeds; seed++) {
-        const day = generateDay(kcal, mulberry32(seed), [], protein);
+        const day = generateDay(kcal, mulberry32(seed), [], { protein, fat });
         expect(Math.abs(day.deviationPct), `kcal ${kcal}, seed ${seed}`).toBeLessThan(8);
-        if (Math.abs(day.protein - protein) / protein <= 0.15) withinProtein++;
+        if (Math.abs(day.protein - protein) / protein <= 0.15) proteinOk++;
+        if (Math.abs(day.fat - fat) / fat <= 0.2) fatOk++;
       }
-      expect(withinProtein / seeds, `protein ${protein} at kcal ${kcal}`).toBeGreaterThanOrEqual(0.7);
+      expect(proteinOk / seeds, `protein ${protein} at kcal ${kcal}`).toBeGreaterThanOrEqual(0.7);
+      expect(fatOk / seeds, `fat ${fat} at kcal ${kcal}`).toBeGreaterThanOrEqual(0.7);
     }
   });
 
-  it("giữ mục tiêu protein khi đổi lẻ một bữa", () => {
-    const day = generateDay(2470, mulberry32(5), [], 117);
-    expect(day.proteinTarget).toBe(117);
+  it("giữ mục tiêu khi đổi lẻ một bữa", () => {
+    const goals = { protein: 117, fat: 74 };
+    const day = generateDay(2470, mulberry32(5), [], goals);
+    expect(day.goals).toEqual(goals);
     const next = rerollSlot(day, "dinner", 9);
-    expect(next.proteinTarget).toBe(117);
+    expect(next.goals).toEqual(goals);
   });
 
-  it("không đặt mục tiêu protein thì hành vi cũ không đổi", () => {
+  it("không đặt mục tiêu thì hành vi cũ không đổi", () => {
     const a = generateDay(2200, mulberry32(42));
-    expect(a.proteinTarget).toBeUndefined();
+    expect(a.goals).toBeUndefined();
   });
 });
