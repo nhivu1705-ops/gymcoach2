@@ -36,6 +36,21 @@ export const EXERCISE_REGIONS: Record<ExerciseId, readonly RegionId[]> = {
   "lying-leg-raise": ["core"],
   "high-knees": ["core", "legs"],
   "jumping-jack": ["legs", "arms"],
+  "single-leg-squat": ["legs", "hips"],
+  "reverse-lunge": ["legs", "hips"],
+  "split-squat": ["legs", "hips"],
+  "single-leg-bridge": ["hips", "back"],
+  "single-leg-rdl": ["back", "hips"],
+  "decline-push-up": ["chest", "arms"],
+  "close-grip-push-up": ["arms", "chest"],
+  "kneeling-push-up": ["chest", "arms"],
+  "hammer-curl": ["arms"],
+  "concentration-curl": ["arms"],
+  "zottman-curl": ["arms"],
+  "front-raise": ["arms"],
+  "dumbbell-row": ["back", "arms"],
+  "dumbbell-floor-press": ["chest", "arms"],
+  "side-plank": ["core"],
 };
 
 export type HeatLevel = "untrained" | "low" | "high";

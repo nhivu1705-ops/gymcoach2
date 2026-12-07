@@ -22,6 +22,9 @@ describe("dữ liệu thư viện", () => {
         "lying-leg-raise", "overhead-press", "plank", "pushup", "romanian-deadlift", "side-leg-raise", "squat",
         "sumo-squat", "wall-sit", "chair-squat", "tricep-dip",
         "crunch", "step-up", "pike-pushup",
+        "single-leg-squat", "reverse-lunge", "split-squat", "single-leg-bridge", "single-leg-rdl",
+        "decline-push-up", "close-grip-push-up", "kneeling-push-up", "hammer-curl", "concentration-curl",
+        "zottman-curl", "front-raise", "dumbbell-row", "dumbbell-floor-press", "side-plank",
       ].sort(),
     );
     for (const id of ai) expect(id in AI_EXERCISES).toBe(true);

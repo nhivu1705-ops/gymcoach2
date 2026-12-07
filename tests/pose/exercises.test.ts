@@ -3,6 +3,13 @@ import { EXERCISES, getExercise, validateExercise, type ExerciseConfig } from "@
 import { SQUAT } from "@/lib/pose/exercises/squat";
 import { PUSHUP } from "@/lib/pose/exercises/pushup";
 
+// Mọi cấu hình đăng ký phải hợp lệ, không chỉ squat và push-up
+it("tất cả cấu hình đã đăng ký đều hợp lệ", () => {
+  for (const cfg of Object.values(EXERCISES)) {
+    expect(validateExercise(cfg), cfg.id).toEqual([]);
+  }
+});
+
 describe("cấu hình bài tập", () => {
   it("squat và push-up hợp lệ", () => {
     expect(validateExercise(SQUAT)).toEqual([]);
@@ -12,7 +19,7 @@ describe("cấu hình bài tập", () => {
   it("mã bài tập duy nhất và tra cứu được", () => {
     expect(getExercise("squat").name).toBe("Squat");
     expect(getExercise("pushup").name).toBe("Push-up");
-    expect(Object.keys(EXERCISES)).toHaveLength(21);
+    expect(Object.keys(EXERCISES)).toHaveLength(36);
   });
 
   it("phát hiện cấu hình sai: thiếu primary, ngưỡng đảo, lỗi trỏ tới chỉ số không có", () => {

@@ -21,6 +21,21 @@ import { TRICEP_DIP } from "./tricep-dip";
 import { CRUNCH } from "./crunch";
 import { STEP_UP } from "./step-up";
 import { PIKE_PUSHUP } from "./pike-pushup";
+import { SINGLE_LEG_SQUAT } from "./single-leg-squat";
+import { REVERSE_LUNGE } from "./reverse-lunge";
+import { SPLIT_SQUAT } from "./split-squat";
+import { SINGLE_LEG_BRIDGE } from "./single-leg-bridge";
+import { SINGLE_LEG_RDL } from "./single-leg-rdl";
+import { DECLINE_PUSH_UP } from "./decline-push-up";
+import { CLOSE_GRIP_PUSH_UP } from "./close-grip-push-up";
+import { KNEELING_PUSH_UP } from "./kneeling-push-up";
+import { HAMMER_CURL } from "./hammer-curl";
+import { CONCENTRATION_CURL } from "./concentration-curl";
+import { ZOTTMAN_CURL } from "./zottman-curl";
+import { FRONT_RAISE } from "./front-raise";
+import { DUMBBELL_ROW } from "./dumbbell-row";
+import { DUMBBELL_FLOOR_PRESS } from "./dumbbell-floor-press";
+import { SIDE_PLANK } from "./side-plank";
 
 
 export type { ExerciseConfig, FaultRule, Severity } from "./types";
@@ -53,6 +68,21 @@ export const BASE_EXERCISES = {
   crunch: CRUNCH,
   "step-up": STEP_UP,
   "pike-pushup": PIKE_PUSHUP,
+  "single-leg-squat": SINGLE_LEG_SQUAT,
+  "reverse-lunge": REVERSE_LUNGE,
+  "split-squat": SPLIT_SQUAT,
+  "single-leg-bridge": SINGLE_LEG_BRIDGE,
+  "single-leg-rdl": SINGLE_LEG_RDL,
+  "decline-push-up": DECLINE_PUSH_UP,
+  "close-grip-push-up": CLOSE_GRIP_PUSH_UP,
+  "kneeling-push-up": KNEELING_PUSH_UP,
+  "hammer-curl": HAMMER_CURL,
+  "concentration-curl": CONCENTRATION_CURL,
+  "zottman-curl": ZOTTMAN_CURL,
+  "front-raise": FRONT_RAISE,
+  "dumbbell-row": DUMBBELL_ROW,
+  "dumbbell-floor-press": DUMBBELL_FLOOR_PRESS,
+  "side-plank": SIDE_PLANK,
 } satisfies Record<string, ExerciseConfig>;
 
 export type ExerciseId = keyof typeof BASE_EXERCISES;

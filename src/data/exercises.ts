@@ -100,7 +100,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "dumbbell-row", nameVi: "Kéo tạ đơn", nameEn: "One-arm dumbbell row", group: "chest_back", primary: ["Xô lưng", "Lưng giữa"], secondary: ["Cơ hai đầu"],
-    difficulty: "intermediate", equipment: ["Tạ đơn"], aiSupported: false,
+    difficulty: "intermediate", equipment: ["Tạ đơn"], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ cả người từ vai đến cổ chân.",
     summary: "Bài kéo cơ lưng cần một tạ đơn và một ghế.",
     steps: ["Một tay và một gối chống lên ghế, lưng song song sàn.", "Kéo tạ lên sát hông, khuỷu đi gần thân.", "Hạ tạ xuống chậm và duỗi tay hết cỡ."],
@@ -108,7 +108,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "dumbbell-floor-press", nameVi: "Đẩy ngực tạ đơn", nameEn: "Dumbbell floor press", group: "chest_back", primary: ["Ngực"], secondary: ["Cơ tam đầu", "Vai"],
-    difficulty: "intermediate", equipment: ["Tạ đơn"], aiSupported: false,
+    difficulty: "intermediate", equipment: ["Tạ đơn"], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang khi nằm, thấy rõ cánh tay và thân.",
     summary: "Đẩy ngực với tạ đơn, nằm trên sàn để bảo vệ khớp vai.",
     steps: ["Nằm ngửa, hai tạ đặt hai bên ngực, lòng bàn tay hướng vào trong.", "Đẩy tạ lên thẳng phía trên ngực.", "Hạ tạ chậm đến khi khuỷu chạm sàn."],
