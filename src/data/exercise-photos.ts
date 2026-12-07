@@ -22,4 +22,13 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "donkey-kick": "/exercises/donkey-kick.webp",
   "side-leg-raise": "/exercises/side-leg-raise.webp",
   "sumo-squat": "/exercises/sumo-squat.webp",
+  "lying-leg-raise": "/exercises/lying-leg-raise.webp",
+  "high-knees": "/exercises/high-knees.webp",
+  "cat-cow": "/exercises/cat-cow.webp",
+  "child-pose": "/exercises/child-pose.webp",
+  "downward-dog": "/exercises/downward-dog.webp",
+  "cobra": "/exercises/cobra.webp",
+  "tree-pose": "/exercises/tree-pose.webp",
+  "pigeon-pose": "/exercises/pigeon-pose.webp",
+  "seated-forward-fold": "/exercises/seated-forward-fold.webp",
 };
