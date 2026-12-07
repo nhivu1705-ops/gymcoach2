@@ -27,6 +27,9 @@ export function LandingPage() {
             <Link href="/auth" className="tap-target inline-flex items-center rounded-full border border-border px-6 text-base font-bold text-text">
               {t("landing.login")}
             </Link>
+            <Link href="/library" className="tap-target inline-flex items-center rounded-full px-6 text-base font-bold text-muted underline underline-offset-4">
+              {t("landing.browse")}
+            </Link>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
