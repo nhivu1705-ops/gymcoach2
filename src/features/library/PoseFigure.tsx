@@ -16,6 +16,9 @@ const BONES: ReadonlyArray<readonly [Joint, Joint, number]> = [
 const HEAD_RADIUS = 9;
 // Màu theo token của nền sáng (xem globals.css): thân đậm, đường đất và lưới xanh rêu nhạt.
 const BODY = "#14291f";
+// Quần áo tách màu để người đọc phân biệt thân, tay và chân khi hình nhỏ.
+const SHIRT = "#1d6e63";
+const ARM = "#3f6b5a";
 const DUR = "2.4s";
 const LIME = "#1d6e63";
 
@@ -52,18 +55,25 @@ export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId:
           <rect width={CANVAS.width} height={CANVAS.height} fill="url(#pose-grid)" />
           <rect width={CANVAS.width} height={CANVAS.height} fill="url(#pose-glow)" />
           <line x1="10" y1={CANVAS.ground} x2={CANVAS.width - 10} y2={CANVAS.ground} stroke={LIME} strokeOpacity="0.35" strokeWidth="2" />
+          <ellipse cx={CANVAS.width / 2} cy={CANVAS.ground + 3} rx="46" ry="5" fill="#14291f" fillOpacity="0.14" />
           {BONES.map(([a, b, width]) => (
-            <line key={`${a}-${b}`} x1={up[a].x} y1={up[a].y} x2={up[b].x} y2={up[b].y} stroke={BODY} strokeWidth={width} strokeLinecap="round">
+            <line key={`${a}-${b}`} x1={up[a].x} y1={up[a].y} x2={up[b].x} y2={up[b].y} stroke={a === "neck" && b === "hip" ? SHIRT : a === "neck" || a === "elbow" ? ARM : BODY} strokeWidth={width} strokeLinecap="round">
               {anim("x1", up[a].x, down[a].x)}
               {anim("y1", up[a].y, down[a].y)}
               {anim("x2", up[b].x, down[b].x)}
               {anim("y2", up[b].y, down[b].y)}
             </line>
           ))}
-          <circle cx={up.head.x} cy={up.head.y} r={HEAD_RADIUS} fill={BODY}>
+          <circle cx={up.head.x} cy={up.head.y} r={HEAD_RADIUS} fill={BODY} stroke={LIME} strokeOpacity="0.5" strokeWidth="2">
             {anim("cx", up.head.x, down.head.x)}
             {anim("cy", up.head.y, down.head.y)}
           </circle>
+          {(["knee", "elbow"] as const).map((j) => (
+            <circle key={j} cx={up[j].x} cy={up[j].y} r="3.5" fill={LIME}>
+              {anim("cx", up[j].x, down[j].x)}
+              {anim("cy", up[j].y, down[j].y)}
+            </circle>
+          ))}
           {(["hand", "foot"] as const).map((j) => (
             <circle key={j} cx={up[j].x} cy={up[j].y} r="4.5" fill={BODY}>
               {anim("cx", up[j].x, down[j].x)}
