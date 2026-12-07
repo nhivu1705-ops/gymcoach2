@@ -7,7 +7,6 @@ import { FIGURES } from "@/data/figures";
 import { EXERCISES as AI_EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { GOALS, HOLD_TARGET_SEC, isHoldExercise } from "@/lib/session/plan";
 import { PoseFigure } from "./PoseFigure";
-import { EXERCISE_PHOTOS } from "@/data/exercise-photos";
 import type { Exercise } from "@/types/exercise";
 import { ACE_EXERCISE_LIBRARY_URL } from "@/data/guide-links";
 import { useLocale } from "@/features/i18n/LocaleProvider";
@@ -35,13 +34,6 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-5 lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col gap-5">
-        {EXERCISE_PHOTOS[exercise.id] && (
-          <Card className="overflow-hidden p-0">
-            {/* Ảnh tĩnh đã nén sẵn trong public/, không đi qua bộ tối ưu của Next nên dùng img thường. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={EXERCISE_PHOTOS[exercise.id]} alt={t("lib.pose.aria", { label: exercise.nameVi })} className="block w-full" />
-          </Card>
-        )}
         <Card className="bg-grid flex flex-col items-center gap-3 overflow-hidden p-6">
           {hasFigure ? (
             <PoseFigure exerciseId={exercise.id} label={exercise.nameVi} />
