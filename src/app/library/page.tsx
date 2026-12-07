@@ -3,6 +3,7 @@ import { LibraryBrowser } from "@/features/library/LibraryBrowser";
 import { RoutineBuilder } from "@/features/routine/RoutineBuilder";
 import { EXERCISES } from "@/data/exercises";
 import { PlateCalculator } from "@/features/library/PlateCalculator";
+import { BeginnerPlan } from "@/features/library/BeginnerPlan";
 
 export default function LibraryPage() {
   const aiCount = EXERCISES.filter((e) => e.aiSupported).length;
@@ -10,6 +11,7 @@ export default function LibraryPage() {
     <>
       <LibraryPageHeader aiCount={aiCount} />
       <div className="flex flex-col gap-5 p-5 md:p-8">
+        <BeginnerPlan />
         <PlateCalculator />
         <LibraryBrowser exercises={EXERCISES} />
         <div id="tu-tao-buoi-tap" className="mt-8 scroll-mt-6">
