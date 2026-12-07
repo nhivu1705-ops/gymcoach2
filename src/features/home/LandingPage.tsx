@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { PoseFigure } from "@/features/library/PoseFigure";
 import { useLocale } from "@/features/i18n/LocaleProvider";
+import { LIBRARY_BANNER_SRC } from "@/data/library-banner";
 
 // Hành trình 4 bước: khách chỉ cần biết bước tiếp theo, không phải xem hết tính năng.
 const JOURNEY = [
@@ -36,6 +37,10 @@ export function LandingPage() {
           ))}
         </div>
       </section>
+
+      {/* Ảnh trang trí, alt rỗng vì không mang thông tin. Dùng img thường vì ảnh tĩnh đã nén trong public/. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={LIBRARY_BANNER_SRC} alt="" className="block w-full rounded-3xl border border-border object-cover" />
 
       <ol className="grid gap-4 md:grid-cols-4">
         {JOURNEY.map((j, i) => (
