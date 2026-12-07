@@ -5,15 +5,19 @@ import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import {
   DAYS_RANGE,
+  AGE_RANGE,
   DEFAULT_ONBOARDING,
   EQUIPMENT_LABEL,
+  HEIGHT_RANGE,
   LEVEL_LABEL,
   MINUTES_OPTIONS,
   NAME_MAX,
+  hasBodyInfo,
   saveOnboarding,
   type Equipment,
   type FitnessLevel,
   type Onboarding,
+  type Sex,
 } from "@/lib/onboarding/onboarding";
 import { INJURY_LABEL, INJURY_ZONES, saveInjuries, toggleZone } from "@/lib/session/injury";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
@@ -25,16 +29,17 @@ import { DreamChoice } from "./DreamChoice";
 import { PlanBuilding } from "./PlanBuilding";
 
 const GOAL_KEY = "gymcoach.goal.v1";
-const TOTAL_STEPS = 8;
+const TOTAL_STEPS = 9;
 
-// Bảng hỏi 8 bước, lần đầu mở app. Kết quả lưu vào hồ sơ và đặt mục tiêu cho trang Tập.
+// Bảng hỏi 9 bước, lần đầu mở app. Kết quả lưu vào hồ sơ và đặt mục tiêu cho trang Tập.
 export function OnboardingWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<Onboarding>(DEFAULT_ONBOARDING);
   const [error, setError] = useState<string | null>(null);
 
-  const canContinue = step !== 0 || data.name.trim().length > 0;
+  const canContinue =
+    step === 0 ? data.name.trim().length > 0 : step === 3 ? hasBodyInfo(data) : true;
 
   // Tên đã đăng ký thì điền sẵn, người dùng vẫn sửa được
   useEffect(() => {
@@ -142,6 +147,43 @@ export function OnboardingWizard() {
           </div>
         )}
         {step === 3 && (
+          <div className="flex flex-col gap-5">
+            <h2 className="text-xl font-black">Thông tin cơ thể để tính calo</h2>
+            <div role="radiogroup" aria-label="Giới tính" className="grid grid-cols-2 gap-2">
+              {(["female", "male"] as Sex[]).map((sx) => (
+                <ToggleChip key={sx} active={data.sex === sx} onClick={() => setData({ ...data, sex: sx })}>
+                  {sx === "female" ? "Nữ" : "Nam"}
+                </ToggleChip>
+              ))}
+            </div>
+            <label className="flex flex-col gap-2 text-sm">
+              <span className="text-muted">Tuổi ({AGE_RANGE.min}–{AGE_RANGE.max})</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={AGE_RANGE.min}
+                max={AGE_RANGE.max}
+                value={data.age ?? ""}
+                onChange={(e) => setData({ ...data, age: e.target.value === "" ? undefined : Number(e.target.value) })}
+                className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-base text-text outline-none focus:border-accent"
+              />
+            </label>
+            <label className="flex flex-col gap-2 text-sm">
+              <span className="text-muted">Chiều cao, cm ({HEIGHT_RANGE.min}–{HEIGHT_RANGE.max})</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={HEIGHT_RANGE.min}
+                max={HEIGHT_RANGE.max}
+                value={data.heightCm ?? ""}
+                onChange={(e) => setData({ ...data, heightCm: e.target.value === "" ? undefined : Number(e.target.value) })}
+                className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-base text-text outline-none focus:border-accent"
+              />
+            </label>
+            <p className="text-center text-sm text-muted">Chỉ dùng để tính nhu cầu calo, không chia sẻ ra ngoài.</p>
+          </div>
+        )}
+        {step === 4 && (
           <Choice<FitnessLevel>
             title="Bạn đã tập được bao lâu?"
             value={data.level}
@@ -149,7 +191,7 @@ export function OnboardingWizard() {
             onChange={(level) => setData({ ...data, level })}
           />
         )}
-        {step === 4 && (
+        {step === 5 && (
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-black">Một tuần bạn muốn tập mấy buổi?</h2>
             <div className="flex items-center justify-center gap-6">
@@ -176,7 +218,7 @@ export function OnboardingWizard() {
             <p className="text-center text-sm text-muted">buổi mỗi tuần. Người mới nên bắt đầu từ 3 buổi.</p>
           </div>
         )}
-        {step === 5 && (
+        {step === 6 && (
           <Choice<string>
             title="Mỗi buổi bạn rảnh khoảng bao lâu?"
             value={String(data.minutesPerSession)}
@@ -184,7 +226,7 @@ export function OnboardingWizard() {
             onChange={(v) => setData({ ...data, minutesPerSession: Number(v) })}
           />
         )}
-        {step === 6 && (
+        {step === 7 && (
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-black">Có vùng nào đang đau hoặc cần chú ý không?</h2>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -202,7 +244,7 @@ export function OnboardingWizard() {
             </ToggleChip>
           </div>
         )}
-        {step === 7 && (
+        {step === 8 && (
           <Choice<Equipment>
             title="Bạn tập ở đâu?"
             value={data.equipment}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_ONBOARDING, isOnboarding, loadOnboarding, saveOnboarding, ONBOARDING_KEY } from "@/lib/onboarding/onboarding";
+import { DEFAULT_ONBOARDING, hasBodyInfo, isOnboarding, loadOnboarding, saveOnboarding, ONBOARDING_KEY } from "@/lib/onboarding/onboarding";
 import type { StorageLike } from "@/lib/storage";
 
 function memory(): StorageLike & { data: Map<string, string> } {
@@ -40,5 +40,18 @@ describe("bảng hỏi ban đầu", () => {
     const store = memory();
     store.setItem(ONBOARDING_KEY, "{hỏng");
     expect(loadOnboarding(store)).toBeNull();
+  });
+  it("dữ liệu cũ không có giới tính, tuổi, chiều cao vẫn hợp lệ", () => {
+    expect(isOnboarding(valid)).toBe(true);
+    expect(hasBodyInfo(valid)).toBe(false);
+  });
+  it("thông tin cơ thể, nếu có, phải nằm trong khoảng cho phép", () => {
+    const body = { ...valid, sex: "female" as const, age: 25, heightCm: 160 };
+    expect(isOnboarding(body)).toBe(true);
+    expect(hasBodyInfo(body)).toBe(true);
+    expect(isOnboarding({ ...body, sex: "other" })).toBe(false);
+    expect(isOnboarding({ ...body, age: 13 })).toBe(false);
+    expect(isOnboarding({ ...body, age: 25.5 })).toBe(false);
+    expect(isOnboarding({ ...body, heightCm: 100 })).toBe(false);
   });
 });

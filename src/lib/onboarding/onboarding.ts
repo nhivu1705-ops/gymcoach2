@@ -14,17 +14,30 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = { floor: "Chỉ có th
 export const DAYS_RANGE = { min: 1, max: 7 } as const;
 export const MINUTES_OPTIONS = [7, 15, 25, 45] as const;
 export const NAME_MAX = 30;
+export const AGE_RANGE = { min: 14, max: 90 } as const;
+export const HEIGHT_RANGE = { min: 120, max: 230 } as const;
+
+export type Sex = "male" | "female";
 
 export interface Onboarding {
   name: string;
   goal: Goal;
   weightKg: number;
+  /** Thêm sau v2 nên không bắt buộc khi đọc: dữ liệu cũ vẫn hợp lệ. Bước "Thông tin cơ thể" luôn điền đủ ba trường. */
+  sex?: Sex;
+  age?: number;
+  heightCm?: number;
   level: FitnessLevel;
   daysPerWeek: number;
   /** Thời gian rảnh mỗi buổi, phút. */
   minutesPerSession: number;
   injuries: InjuryZone[];
   equipment: Equipment;
+}
+
+/** Đủ ba trường thông tin cơ thể để tính calo. Dùng cho bước hỏi và kiểm tra nút Tiếp tục. */
+export function hasBodyInfo(o: Onboarding): o is Onboarding & { sex: Sex; age: number; heightCm: number } {
+  return o.sex !== undefined && o.age !== undefined && o.heightCm !== undefined;
 }
 
 const INJURY_ZONE_IDS: readonly string[] = ["knee", "wrist", "lowerBack", "shoulder"];
@@ -41,6 +54,9 @@ export function isOnboarding(v: unknown): v is Onboarding {
     typeof o.weightKg === "number" &&
     o.weightKg >= 20 &&
     o.weightKg <= 300 &&
+    (o.sex === undefined || o.sex === "male" || o.sex === "female") &&
+    (o.age === undefined || (typeof o.age === "number" && Number.isInteger(o.age) && o.age >= AGE_RANGE.min && o.age <= AGE_RANGE.max)) &&
+    (o.heightCm === undefined || (typeof o.heightCm === "number" && o.heightCm >= HEIGHT_RANGE.min && o.heightCm <= HEIGHT_RANGE.max)) &&
     ["beginner", "intermediate", "advanced"].includes(o.level as string) &&
     typeof o.daysPerWeek === "number" &&
     Number.isInteger(o.daysPerWeek) &&
