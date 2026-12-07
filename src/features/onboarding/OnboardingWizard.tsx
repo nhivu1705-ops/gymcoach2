@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import {
   DAYS_RANGE,
@@ -19,6 +19,7 @@ import { INJURY_LABEL, INJURY_ZONES, saveInjuries, toggleZone } from "@/lib/sess
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { writeJSON } from "@/lib/storage";
 import { DreamChoice } from "./DreamChoice";
+import { PlanBuilding } from "./PlanBuilding";
 
 const GOAL_KEY = "gymcoach.goal.v1";
 const TOTAL_STEPS = 8;
@@ -42,6 +43,9 @@ export function OnboardingWizard() {
       .catch(() => {});
   }, []);
 
+  const [building, setBuilding] = useState(false);
+
+  // Lưu xong thì hiện màn chờ ngắn, rồi mới sang trang chủ
   const finish = () => {
     if (!saveOnboarding(data)) {
       setError("Không lưu được. Trình duyệt có thể đang chặn bộ nhớ, hãy thử lại.");
@@ -49,11 +53,20 @@ export function OnboardingWizard() {
     }
     writeJSON(GOAL_KEY, data.goal);
     saveInjuries(data.injuries);
-    router.push("/");
+    setBuilding(true);
   };
+  const goHome = useCallback(() => router.push("/"), [router]);
 
   const next = () => (step === TOTAL_STEPS - 1 ? finish() : setStep((s) => s + 1));
   const back = () => setStep((s) => Math.max(0, s - 1));
+
+  if (building) {
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-5 md:p-8">
+        <PlanBuilding data={data} onDone={goHome} />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-5 md:p-8">
