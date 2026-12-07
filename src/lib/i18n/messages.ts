@@ -847,6 +847,7 @@ export const VI = {
   "plate.none": "không có đĩa",
   "plate.result": "Mỗi bên: {plates} kg. Đặt được {achieved} kg{short}.",
   "plate.short": ", thiếu {n} kg vì không đủ đĩa nhỏ",
+  "lib.youtube": "Xem video hướng dẫn trên YouTube",
 } as const;
 
 export type MessageKey = keyof typeof VI;
@@ -1699,4 +1700,5 @@ export const EN: Record<MessageKey, string> = {
   "plate.none": "no plates",
   "plate.result": "Each side: {plates} kg. Achieved {achieved} kg{short}.",
   "plate.short": ", short by {n} kg because there aren't enough small plates",
+  "lib.youtube": "Watch a tutorial on YouTube",
 };
