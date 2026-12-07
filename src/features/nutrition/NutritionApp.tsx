@@ -3,6 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { NUTRITION_PROFILE_KEY } from "@/lib/onboarding/nutrition-profile";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { computeTargets, FREQUENCY_LABEL, GOAL_RULES, type Goal, type Profile, type Sex, type TrainingFrequency } from "@/lib/nutrition/tdee";
@@ -26,7 +27,7 @@ import { WaterTracker } from "./WaterTracker";
 import { GroceryCard } from "./GroceryCard";
 import { entriesOn, FOOD_LOG_KEY, type FoodLogEntry, isFoodLog, removeEntry, totalOf } from "@/lib/nutrition/food-log";
 
-const PROFILE_KEY = "gymcoach.profile.v1";
+const PROFILE_KEY = NUTRITION_PROFILE_KEY;
 const DEFAULT_PROFILE: Profile = { sex: "male", age: 25, heightCm: 170, weightKg: 65, frequency: "3-4", goal: "maintain" };
 const EMPTY_FAVS: FavoritePlan[] = [];
 const EMPTY_LOG: FoodLogEntry[] = [];

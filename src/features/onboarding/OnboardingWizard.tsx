@@ -24,6 +24,7 @@ import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { writeJSON } from "@/lib/storage";
 import { buildProgram, programInputFromOnboarding, saveProgram } from "@/lib/program/program";
 import { newRoutineId } from "@/lib/routine/routine";
+import { NUTRITION_PROFILE_KEY, nutritionProfileFromOnboarding } from "@/lib/onboarding/nutrition-profile";
 import { localDateKey } from "@/lib/progress/history";
 import { DreamChoice } from "./DreamChoice";
 import { PlanBuilding } from "./PlanBuilding";
@@ -61,6 +62,9 @@ export function OnboardingWizard() {
     }
     writeJSON(GOAL_KEY, data.goal);
     saveInjuries(data.injuries);
+    // Hồ sơ dinh dưỡng chỉ có khi đã điền thông tin cơ thể; bảng hỏi cũ thì bỏ qua
+    const nutrition = nutritionProfileFromOnboarding(data);
+    if (nutrition) writeJSON(NUTRITION_PROFILE_KEY, nutrition);
     // Lộ trình 4 tuần được tạo ngay từ câu trả lời vừa nhập, thay thế lộ trình cũ (nếu có)
     const program = buildProgram(programInputFromOnboarding(data), newRoutineId(), localDateKey(new Date()));
     if (!saveProgram(program)) {
