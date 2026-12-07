@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISHES } from "@/data/dishes";
 import { FOODS } from "@/data/foods";
 import { dishIdsOf, generateDay, mulberry32, SLOT_ORDER } from "@/lib/nutrition/meal-plan";
+import { rerollSlot } from "@/lib/nutrition/plan-tools";
 
 describe("dữ liệu món ăn", () => {
   it("mọi nguyên liệu đều có trong bảng thực phẩm", () => {
@@ -87,5 +88,39 @@ describe("đa dạng thực đơn", () => {
       }
       expect(proteins.size, slot).toBeGreaterThanOrEqual(4);
     }
+  });
+});
+
+describe("bám mục tiêu protein", () => {
+  // Các mức calo và protein tương ứng với người tập ở nhiều mục tiêu khác nhau.
+  const cases = [
+    { kcal: 1800, protein: 110 },
+    { kcal: 2470, protein: 117 },
+    { kcal: 1500, protein: 90 },
+  ];
+
+  it("tổng protein trong ngày sát mục tiêu, và calo vẫn bám mục tiêu", () => {
+    for (const { kcal, protein } of cases) {
+      let withinProtein = 0;
+      const seeds = 60;
+      for (let seed = 1; seed <= seeds; seed++) {
+        const day = generateDay(kcal, mulberry32(seed), [], protein);
+        expect(Math.abs(day.deviationPct), `kcal ${kcal}, seed ${seed}`).toBeLessThan(8);
+        if (Math.abs(day.protein - protein) / protein <= 0.15) withinProtein++;
+      }
+      expect(withinProtein / seeds, `protein ${protein} at kcal ${kcal}`).toBeGreaterThanOrEqual(0.7);
+    }
+  });
+
+  it("giữ mục tiêu protein khi đổi lẻ một bữa", () => {
+    const day = generateDay(2470, mulberry32(5), [], 117);
+    expect(day.proteinTarget).toBe(117);
+    const next = rerollSlot(day, "dinner", 9);
+    expect(next.proteinTarget).toBe(117);
+  });
+
+  it("không đặt mục tiêu protein thì hành vi cũ không đổi", () => {
+    const a = generateDay(2200, mulberry32(42));
+    expect(a.proteinTarget).toBeUndefined();
   });
 });

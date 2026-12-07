@@ -16,10 +16,10 @@ export function totalsOf(meals: readonly PlannedMeal[]): Macro {
 export function rerollSlot(plan: DayPlan, slot: Slot, seed: number): DayPlan {
   const current = plan.meals.find((m) => m.slot === slot);
   const avoid = current ? [current.dishId] : [];
-  const replacement = buildSlot(slot, plan.targetKcal, mulberry32(seed), avoid, plan.meals.map((m) => m.dishId));
+  const replacement = buildSlot(slot, plan.targetKcal, mulberry32(seed), avoid, plan.meals.map((m) => m.dishId), plan.proteinTarget);
   const meals = plan.meals.map((m) => (m.slot === slot ? replacement : m));
   const t = totalsOf(meals);
-  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, meals };
+  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, proteinTarget: plan.proteinTarget, meals };
 }
 
 /** Chỉnh tay: thay món của một bữa bằng món khác cùng bữa. Khẩu phần mặc định theo calo của bữa, hoặc scale được truyền vào. */
@@ -45,7 +45,7 @@ function clampScale(s: number): number {
 function replaceMeal(plan: DayPlan, slot: Slot, meal: PlannedMeal): DayPlan {
   const meals = plan.meals.map((m) => (m.slot === slot ? meal : m));
   const t = totalsOf(meals);
-  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, meals };
+  return { ...t, targetKcal: plan.targetKcal, deviationPct: ((t.kcal - plan.targetKcal) / plan.targetKcal) * 100, proteinTarget: plan.proteinTarget, meals };
 }
 
 /** Calo đã ăn (các bữa được tick) và tổng calo kế hoạch. */

@@ -50,8 +50,16 @@ export interface PlannedMeal extends Macro {
 export interface DayPlan extends Macro {
   targetKcal: number;
   deviationPct: number;
+  /** Mục tiêu protein (g) mà thực đơn đã nhắm tới, nếu có. Giữ lại để đổi lẻ bữa vẫn bám mục tiêu. */
+  proteinTarget?: number;
   meals: PlannedMeal[];
 }
+
+/**
+ * Sai số protein tối đa (tỉ lệ so với phần protein của bữa) để một món được coi là "đủ gần" mục tiêu.
+ * Trong nhóm đủ gần, chọn ngẫu nhiên để thực đơn vẫn đa dạng khi đổi hạt giống.
+ */
+const PROTEIN_TOLERANCE = 0.2;
 
 function ingredientMacro(foodId: string, grams: number): Macro {
   const f = FOODS[foodId];
@@ -112,6 +120,7 @@ export function buildSlot(
   rng: () => number,
   avoid: readonly string[] = [],
   used: readonly string[] = [],
+  proteinGoal?: number,
 ): PlannedMeal {
   const pool = DISHES.filter((d) => d.slot === slot && !used.includes(d.id));
   const basePool0 = pool.length ? pool : DISHES.filter((d) => d.slot === slot);
@@ -126,16 +135,34 @@ export function buildSlot(
   const basePool = feasible.length ? feasible : basePool0;
   const fresh = basePool.filter((d) => !avoid.includes(d.id));
   const candidates = fresh.length ? fresh : basePool;
-  const dish = candidates[Math.floor(rng() * candidates.length)] ?? basePool0[0];
-  const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, needScale(dish)));
-  return buildMeal(dish, slot, scale);
+  const scaleOf = (d: Dish) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, needScale(d)));
+
+  if (proteinGoal === undefined) {
+    const dish = candidates[Math.floor(rng() * candidates.length)] ?? basePool0[0];
+    return buildMeal(dish, slot, scaleOf(dish));
+  }
+
+  // Có mục tiêu protein: xếp món theo độ lệch protein so với phần của bữa, rồi chọn ngẫu nhiên trong nhóm đầu.
+  const slotProtein = proteinGoal * SLOT_SHARE[slot];
+  const ranked = candidates
+    .map((d) => {
+      const meal = buildMeal(d, slot, scaleOf(d));
+      return { dish: d, meal, err: Math.abs(meal.protein - slotProtein) };
+    })
+    .sort((a, b) => a.err - b.err);
+  // Nhóm đầu là các món lệch không quá PROTEIN_TOLERANCE so với phần protein của bữa; nếu không có món nào thì lấy món sát nhất.
+  const tolerance = slotProtein * PROTEIN_TOLERANCE;
+  const within = ranked.filter((r) => r.err <= tolerance);
+  const shortlist = within.length ? within : ranked.slice(0, 1);
+  const pick = shortlist[Math.floor(rng() * shortlist.length)] ?? ranked[0];
+  return pick.meal;
 }
 
 /** Chọn một món cho mỗi bữa, theo đúng thứ tự Sáng-Trưa-Phụ-Tối. */
-export function generateDay(targetKcal: number, rng: () => number, avoid: readonly string[] = []): DayPlan {
+export function generateDay(targetKcal: number, rng: () => number, avoid: readonly string[] = [], proteinGoal?: number): DayPlan {
   const used: string[] = [];
   const meals: PlannedMeal[] = SLOT_ORDER.map((slot) => {
-    const meal = buildSlot(slot, targetKcal, rng, avoid, used);
+    const meal = buildSlot(slot, targetKcal, rng, avoid, used, proteinGoal);
     used.push(meal.dishId);
     return meal;
   });
@@ -148,6 +175,7 @@ export function generateDay(targetKcal: number, rng: () => number, avoid: readon
     ...total,
     targetKcal,
     deviationPct: targetKcal > 0 ? ((total.kcal - targetKcal) / targetKcal) * 100 : 0,
+    proteinTarget: proteinGoal,
     meals,
   };
 }

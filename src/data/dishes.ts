@@ -41,4 +41,8 @@ export const DISHES: Dish[] = [
   { id: "yogurt-almonds", name: "Sữa chua & hạnh nhân", slot: "snack", how: "Ăn sữa chua không đường với một nắm hạnh nhân nhỏ.", ingredients: [{ foodId: "yogurt", grams: 150 }, { foodId: "almonds", grams: 15 }] },
   { id: "banana-yogurt", name: "Chuối & sữa chua", slot: "snack", how: "Ăn chuối cùng sữa chua không đường.", ingredients: [{ foodId: "banana", grams: 120 }, { foodId: "yogurt", grams: 150 }] },
   { id: "apple-almonds", name: "Táo & hạnh nhân", slot: "snack", how: "Ăn táo cùng một nắm hạnh nhân nhỏ.", ingredients: [{ foodId: "apple", grams: 150 }, { foodId: "almonds", grams: 20 }] },
+  // Các món ít đạm (chủ yếu tinh bột, rau, trái cây): cần để thực đơn đạt được mục tiêu protein khi mục tiêu calo thấp.
+  { id: "bread-banana", name: "Bánh mì nguyên cám & chuối", slot: "breakfast", how: "Nướng bánh mì nguyên cám, ăn cùng chuối chín.", ingredients: [{ foodId: "bread", grams: 80 }, { foodId: "banana", grams: 120 }] },
+  { id: "rice-sweetpotato-morningglory", name: "Cơm trắng, khoai lang & rau muống xào", slot: "lunch", how: "Xào rau muống với ít dầu oliu và tỏi, ăn cùng cơm trắng và khoai lang luộc.", ingredients: [{ foodId: "whiteRice", grams: 200 }, { foodId: "sweetPotato", grams: 150 }, { foodId: "morningGlory", grams: 150 }, { foodId: "oil", grams: 10 }] },
+  { id: "sweetpotato-pumpkin-spinach", name: "Khoai lang, bí đỏ & cải bó xôi", slot: "dinner", how: "Luộc khoai lang và bí đỏ, xào cải bó xôi với ít dầu oliu.", ingredients: [{ foodId: "sweetPotato", grams: 200 }, { foodId: "pumpkin", grams: 200 }, { foodId: "spinach", grams: 100 }, { foodId: "oil", grams: 10 }] },
 ];
