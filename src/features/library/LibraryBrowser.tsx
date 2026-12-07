@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { GROUP_FILTERS } from "@/data/exercises";
 import { FIGURES } from "@/data/figures";
 import { PoseFigure } from "./PoseFigure";
+import { EXERCISE_PHOTOS } from "@/data/exercise-photos";
 import { filterExercises } from "@/lib/library/filter";
 import type { Exercise, MuscleGroup } from "@/types/exercise";
 import { useLocale } from "@/features/i18n/LocaleProvider";
@@ -87,7 +88,11 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-card bg-gradient-to-b from-white/[0.04] to-transparent transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_32px_rgba(198,255,0,0.08)]"
     >
       <div className="relative flex h-40 items-center justify-center overflow-hidden border-b border-white/[0.06] bg-surface bg-grid">
-        {hasFigure ? (
+        {EXERCISE_PHOTOS[e.id] ? (
+          // Ảnh tĩnh đã nén trong public/, dùng img thường. Alt rỗng vì tên bài đã hiện ngay dưới.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={EXERCISE_PHOTOS[e.id]} alt="" className="h-full w-full object-cover" />
+        ) : hasFigure ? (
           <PoseFigure exerciseId={e.id} label={e.nameVi} compact />
         ) : (
           <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border text-xl font-black text-muted">
