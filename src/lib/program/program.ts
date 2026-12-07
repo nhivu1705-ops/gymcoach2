@@ -4,7 +4,7 @@ import { EXERCISES as LIBRARY } from "@/data/exercises";
 import { EXERCISES, isExerciseEnabled, type ExerciseId } from "../pose/exercises";
 import type { InjuryZone } from "../pose/exercises/types";
 import { CLUSTER_LABEL, CLUSTER_MEMBERS, CLUSTER_ORDER, type Cluster } from "../planner/adaptivePlanner";
-import { type Equipment, type FitnessLevel, MINUTES_OPTIONS, type Onboarding } from "../onboarding/onboarding";
+import { type Equipment, type FitnessLevel, MINUTES_OPTIONS, type Onboarding, PACE_OPTIONS, type Pace } from "../onboarding/onboarding";
 import { needsGear } from "../session/equipment";
 import { isUnsafeFor, INJURY_ZONES } from "../session/injury";
 import { buildCustomSets, estimateMinutes, GOALS, isHoldExercise, targetOf, type Goal } from "../session/plan";
@@ -35,7 +35,14 @@ export interface ProgramInput {
   returnToTraining?: boolean;
   /** Ưu tiên bài ít va đập: bỏ bài nhảy và chạy, thường đặt khi BMI từ thừa cân trở lên. Thiếu trường nghĩa là không. */
   lowImpact?: boolean;
+  /** Tốc độ đạt mục tiêu: chậm thì không tăng rep ở tuần 3, nhanh thì tăng gấp đôi. Thiếu trường nghĩa là vừa phải. */
+  pace?: Pace;
+  /** Ngủ dưới 5 tiếng: tuần 1 chỉ làm một nửa số hiệp để không quá sức. Thiếu trường nghĩa là không. */
+  gentleStart?: boolean;
 }
+
+/** Hệ số nhân phần tăng ở tuần 3 theo tốc độ đã chọn. */
+const PACE_PEAK_MULT: Record<Pace, number> = { steady: 0, moderate: 1, fast: 2 };
 
 /** Bài có va đập mạnh lên khớp, bỏ khi chọn ít va đập. */
 export const IMPACT_IDS: readonly string[] = ["jumping-jack", "high-knees", "burpee", "mountain-climber"];
@@ -100,11 +107,12 @@ export function usableExercises(cluster: Cluster, input: Pick<ProgramInput, "lev
 }
 
 /** Số hiệp và rep của một bài trong tuần `week` (0-based). Chỉ đổi theo tuần, không đổi theo buổi. */
-export function weekParams(goal: Goal, id: ExerciseId, week: number, eased = false): { sets: number; target: number } {
+export function weekParams(goal: Goal, id: ExerciseId, week: number, eased = false, pace: Pace = "moderate"): { sets: number; target: number } {
   const base = GOALS[goal].sets;
   const baseTarget = targetOf(goal, id);
   const hold = isHoldExercise(id);
-  const peakTarget = baseTarget + (hold ? PEAK_EXTRA_HOLD_SEC : PEAK_EXTRA_REPS);
+  const mult = PACE_PEAK_MULT[pace];
+  const peakTarget = baseTarget + (hold ? PEAK_EXTRA_HOLD_SEC : PEAK_EXTRA_REPS) * mult;
   // Quay lại sau nghỉ: tuần đầu một nửa số hiệp (tối thiểu 1), rep giữ nguyên để cơ thể làm quen lại
   if (week === 0) return eased ? { sets: Math.max(1, Math.ceil(base / 2)), target: baseTarget } : { sets: base, target: baseTarget };
   if (week === 1) return { sets: Math.min(MAX_SETS, base + 1), target: baseTarget };
@@ -112,9 +120,9 @@ export function weekParams(goal: Goal, id: ExerciseId, week: number, eased = fal
   return { sets: Math.max(1, Math.ceil(base / 2)), target: baseTarget };
 }
 
-function itemsFor(goal: Goal, exercises: readonly ExerciseId[], week: number, eased = false): ProgramItem[] {
+function itemsFor(goal: Goal, exercises: readonly ExerciseId[], week: number, eased = false, pace: Pace = "moderate"): ProgramItem[] {
   return exercises.map((exercise) => {
-    const p = weekParams(goal, exercise, week, eased);
+    const p = weekParams(goal, exercise, week, eased, pace);
     return { exercise, sets: p.sets, target: p.target, restSec: GOALS[goal].restSec };
   });
 }
@@ -164,7 +172,7 @@ function pickDay(input: ProgramInput, clusters: Cluster[], pointers: Map<Cluster
         perCluster.set(c, capFor(c));
         continue;
       }
-      if (minutesOf(itemsFor(input.goal, [...chosen, pick], peakWeek)) > input.minutesPerSession) return chosen;
+      if (minutesOf(itemsFor(input.goal, [...chosen, pick], peakWeek, false, input.pace ?? "moderate")) > input.minutesPerSession) return chosen;
       chosen.push(pick);
       perCluster.set(c, n + 1);
       pointers.set(c, ptr + 1);
@@ -185,6 +193,8 @@ export function programInputFromOnboarding(o: Onboarding): ProgramInput {
     equipment: o.equipment,
     injuries: [...o.injuries],
     focus: [],
+    pace: o.pace,
+    gentleStart: o.sleep === "lt5" ? true : undefined,
   };
 }
 
@@ -199,12 +209,13 @@ export function buildProgram(input: ProgramInput, id: string, createdAt: string)
     return { label, exercises };
   });
 
-  const eased = input.returnToTraining === true;
+  const eased = input.returnToTraining === true || input.gentleStart === true;
+  const pace = input.pace ?? "moderate";
   const weeks: ProgramWeek[] = Array.from({ length: PROGRAM_WEEKS }, (_, w) => ({
     index: w,
     deload: w === PROGRAM_WEEKS - 1,
     days: baseDays.map((d) => {
-      const items = itemsFor(input.goal, d.exercises, w, eased);
+      const items = itemsFor(input.goal, d.exercises, w, eased, pace);
       return { label: d.label, items, estimatedMinutes: minutesOf(items) };
     }),
   }));
@@ -239,7 +250,9 @@ function isInput(v: unknown): v is ProgramInput {
     v.injuries.every((z) => typeof z === "string" && (INJURY_ZONES as readonly string[]).includes(z)) &&
     Array.isArray(v.focus) &&
     v.focus.every(isCluster) &&
-    (v.returnToTraining === undefined || typeof v.returnToTraining === "boolean")
+    (v.returnToTraining === undefined || typeof v.returnToTraining === "boolean") &&
+    (v.gentleStart === undefined || typeof v.gentleStart === "boolean") &&
+    (v.pace === undefined || (PACE_OPTIONS as readonly string[]).includes(v.pace as string))
   );
 }
 
