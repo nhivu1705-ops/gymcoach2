@@ -4,6 +4,7 @@ import type { MessageKey } from "./messages";
 
 const API_MESSAGE_KEY: Record<string, MessageKey> = {
   "Chưa đăng nhập.": "api.auth",
+  "Hôm nay bạn đã hết lượt chat với PT. Thử lại vào ngày mai.": "api.chatLimit",
   "Dữ liệu không đúng định dạng.": "api.badFormat",
   "Dữ liệu gửi lên không đúng định dạng JSON.": "api.badJson",
   "Thiếu người nhận.": "api.missingRecipient",

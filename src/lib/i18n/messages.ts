@@ -693,6 +693,7 @@ export const VI = {
   "cor.drill": "Bài sửa: <b>{drill}</b>. {why}",
   "cor.practice": "Tập {drill}",
   "prog.faults.count": "{n} lần",
+  "api.chatLimit": "Hôm nay bạn đã hết lượt chat với PT. Thử lại vào ngày mai.",
 } as const;
 
 export type MessageKey = keyof typeof VI;
@@ -1391,4 +1392,5 @@ export const EN: Record<MessageKey, string> = {
   "cor.drill": "Fix with: <b>{drill}</b>. {why}",
   "cor.practice": "Practice {drill}",
   "prog.faults.count": "{n} times",
+  "api.chatLimit": "You've used today's chat limit with the coach. Try again tomorrow.",
 };

@@ -4,6 +4,9 @@ import { normalizeVi } from "@/lib/coach-chat/auto-reply";
 import { createTextClient, geminiErrorMessage } from "@/lib/coach-chat/gemini-text";
 import { kv, kvReady } from "@/lib/server/kv";
 import { loadFlags } from "@/lib/server/flags";
+import { sessionEmail } from "@/lib/server/session";
+import { hitRateLimit } from "@/lib/server/rate-limit";
+import { ANON_CHAT_DAILY_LIMIT, USER_CHAT_DAILY_LIMIT, clientAddress, rateKey } from "@/lib/rate-limit/limit";
 import { buildKnowledgeBlock } from "@/lib/coach-chat/pt-knowledge";
 import { renderSafetyReply, screenMessage } from "@/lib/safety/screen";
 
@@ -29,6 +32,15 @@ export async function POST(req: Request) {
   if (!(await loadFlags()).chatEnabled) {
     return NextResponse.json({ error: "Chat với PT đang tạm tắt. Thử lại sau." }, { status: 503 });
   }
+  // Chặn lạm dụng hạn mức Gemini: khách tính theo IP, người đăng nhập tính theo tài khoản
+  const email = sessionEmail(req);
+  const who = email ? `user:${email}` : `ip:${clientAddress(req.headers.get("x-forwarded-for"), req.headers.get("x-real-ip"))}`;
+  const limit = email ? USER_CHAT_DAILY_LIMIT : ANON_CHAT_DAILY_LIMIT;
+  const dayKey = new Date().toISOString().slice(0, 10);
+  if (!(await hitRateLimit(rateKey("chat", who, dayKey), limit))) {
+    return NextResponse.json({ error: "Hôm nay bạn đã hết lượt chat với PT. Thử lại vào ngày mai." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await req.json();
