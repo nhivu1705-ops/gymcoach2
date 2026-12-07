@@ -15,19 +15,13 @@ import {
   type FitnessLevel,
   type Onboarding,
 } from "@/lib/onboarding/onboarding";
-import { GOALS, type Goal } from "@/lib/session/plan";
 import { INJURY_LABEL, INJURY_ZONES, saveInjuries, toggleZone } from "@/lib/session/injury";
 import type { InjuryZone } from "@/lib/pose/exercises/types";
 import { writeJSON } from "@/lib/storage";
+import { DreamChoice } from "./DreamChoice";
 
 const GOAL_KEY = "gymcoach.goal.v1";
 const TOTAL_STEPS = 8;
-
-const GOAL_HINT: Record<Goal, string> = {
-  muscle: "Tập nặng hơn, nghỉ dài để hồi sức",
-  fatloss: "Nhiều rep hơn, nghỉ ngắn để giữ nhịp",
-  base: "Làm quen kỹ thuật, nhịp vừa phải",
-};
 
 // Bảng hỏi 8 bước, lần đầu mở app. Kết quả lưu vào hồ sơ và đặt mục tiêu cho trang Tập.
 export function OnboardingWizard() {
@@ -94,14 +88,7 @@ export function OnboardingWizard() {
             </label>
           </div>
         )}
-        {step === 1 && (
-          <Choice<Goal>
-            title="Mục tiêu của bạn là gì?"
-            value={data.goal}
-            options={(Object.keys(GOALS) as Goal[]).map((g) => ({ value: g, label: GOALS[g].label, hint: GOAL_HINT[g] }))}
-            onChange={(goal) => setData({ ...data, goal })}
-          />
-        )}
+        {step === 1 && <DreamChoice value={data.goal} onChange={(goal) => setData({ ...data, goal })} />}
         {step === 2 && (
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-black">Cân nặng hiện tại của bạn?</h2>
