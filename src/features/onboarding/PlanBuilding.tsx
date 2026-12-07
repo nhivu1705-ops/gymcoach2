@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { planStages } from "@/lib/onboarding/plan-stages";
 import type { Onboarding } from "@/lib/onboarding/onboarding";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 const DURATION_MS = 3200;
 const TICK_MS = 40;
@@ -10,8 +11,9 @@ const RING = 2 * Math.PI * 44;
 
 // Màn chờ ngắn sau bảng hỏi: vòng tiến độ và các dòng trạng thái lấy từ câu trả lời của người dùng.
 export function PlanBuilding({ data, onDone }: { data: Onboarding; onDone: () => void }) {
+  const { t, locale } = useLocale();
   const [pct, setPct] = useState(0);
-  const lines = planStages(data);
+  const lines = planStages(data, locale);
 
   useEffect(() => {
     const started = Date.now();
@@ -48,7 +50,7 @@ export function PlanBuilding({ data, onDone }: { data: Onboarding; onDone: () =>
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-3xl font-black">{pct}%</span>
       </div>
-      <p className="text-lg font-bold">Đang tạo kế hoạch tập của bạn</p>
+      <p className="text-lg font-bold">{t("ob.plan.title")}</p>
       <ul className="flex w-full max-w-xs flex-col gap-2 text-left text-sm">
         {lines.slice(0, shown).map((l) => (
           <li key={l} className="flex items-center gap-2">
@@ -58,7 +60,7 @@ export function PlanBuilding({ data, onDone }: { data: Onboarding; onDone: () =>
         ))}
       </ul>
       <button type="button" onClick={onDone} className="text-xs font-semibold text-muted underline-offset-4 hover:underline">
-        Bỏ qua
+        {t("ob.plan.skip")}
       </button>
     </div>
   );

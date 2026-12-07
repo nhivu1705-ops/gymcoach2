@@ -2,13 +2,23 @@
 
 import { BUILD_SHAPE, DREAM_OPTIONS, type Build } from "@/lib/onboarding/dream";
 import type { Goal } from "@/lib/session/plan";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/i18n";
+
+// Nhãn hiển thị theo ngôn ngữ; lib/onboarding/dream giữ bản tiếng Việt làm mặc định.
+const DREAM_KEY: Record<Goal, { label: MessageKey; hint: MessageKey }> = {
+  fatloss: { label: "ob.dream.fatloss.label", hint: "ob.dream.fatloss.hint" },
+  base: { label: "ob.dream.base.label", hint: "ob.dream.base.hint" },
+  muscle: { label: "ob.dream.muscle.label", hint: "ob.dream.muscle.hint" },
+};
 
 // Ba thẻ hình dáng vẽ bằng SVG (không dùng ảnh ngoài). Chọn thẻ nào thì đặt mục tiêu tương ứng.
 export function DreamChoice({ value, onChange }: { value: Goal; onChange: (g: Goal) => void }) {
+  const { t } = useLocale();
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-black">Vóc dáng mơ ước của bạn là gì?</h2>
-      <div role="radiogroup" aria-label="Vóc dáng mơ ước" className="grid grid-cols-3 gap-2">
+      <h2 className="text-xl font-black">{t("ob.dream.title")}</h2>
+      <div role="radiogroup" aria-label={t("ob.dream.title")} className="grid grid-cols-3 gap-2">
         {DREAM_OPTIONS.map((o) => {
           const active = o.goal === value;
           return (
@@ -23,8 +33,8 @@ export function DreamChoice({ value, onChange }: { value: Goal; onChange: (g: Go
               }`}
             >
               <BodyFigure build={o.build} className="h-28 w-auto" />
-              <span className="text-sm font-bold leading-tight text-text">{o.label}</span>
-              <span className="text-[11px] leading-snug text-muted">{o.hint}</span>
+              <span className="text-sm font-bold leading-tight text-text">{t(DREAM_KEY[o.goal].label)}</span>
+              <span className="text-[11px] leading-snug text-muted">{t(DREAM_KEY[o.goal].hint)}</span>
             </button>
           );
         })}
