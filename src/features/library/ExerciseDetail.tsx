@@ -1,6 +1,7 @@
+"use client";
+
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
-import { DIFFICULTY_LABEL } from "@/data/exercises";
 import { demoVideoFor } from "@/data/demo-videos";
 import { FIGURES } from "@/data/figures";
 import { EXERCISES as AI_EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
@@ -8,6 +9,8 @@ import { GOALS, HOLD_TARGET_SEC, isHoldExercise } from "@/lib/session/plan";
 import { PoseFigure } from "./PoseFigure";
 import type { Exercise } from "@/types/exercise";
 import { ACE_EXERCISE_LIBRARY_URL } from "@/data/guide-links";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import { DIFFICULTY_KEY } from "@/features/i18n/labelKeys";
 
 // Liều gợi ý theo mục tiêu nền tảng, dùng chung cho mọi bài
 function prescriptionOf(exercise: Exercise) {
@@ -16,12 +19,14 @@ function prescriptionOf(exercise: Exercise) {
   return {
     sets: base.sets,
     value: isHold ? HOLD_TARGET_SEC.base : base.targetReps,
-    unit: isHold ? "giây" : "rep",
+    isHold,
     restSec: base.restSec,
   };
 }
 
 export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
+  const { t, locale } = useLocale();
+  const exerciseName = locale === "en" ? exercise.nameEn : exercise.nameVi;
   const rx = prescriptionOf(exercise);
   const hasFigure = exercise.id in FIGURES;
   const demo = demoVideoFor(exercise.id);
@@ -41,8 +46,8 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         {demo && (
           <Card className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-black">Video mẫu</h2>
-              <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-semibold text-muted">AI mô phỏng</span>
+              <h2 className="text-sm font-black">{t("lib.demo.title")}</h2>
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-semibold text-muted">{t("lib.demo.badge")}</span>
             </div>
             {demo.src && (
               <video
@@ -50,7 +55,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
                 controls
                 playsInline
                 preload="metadata"
-                aria-label={`Video mẫu bài ${exercise.nameVi}`}
+                aria-label={t("lib.demo.aria", { name: exerciseName })}
                 className="w-full rounded-xl bg-black"
               />
             )}
@@ -62,7 +67,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
                 rel="noopener noreferrer"
                 className="rounded-xl bg-surface-2 px-4 py-2.5 text-center text-sm font-bold text-text transition-colors hover:bg-surface-2"
               >
-                Mở trên Canva
+                {t("lib.demo.canva")}
               </a>
             )}
           </Card>
@@ -72,39 +77,39 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-muted">
               <span aria-hidden className={`h-2 w-2 rounded-full ${exercise.difficulty === "basic" ? "bg-ok" : exercise.difficulty === "intermediate" ? "bg-warn" : "bg-danger"}`} />
-              {DIFFICULTY_LABEL[exercise.difficulty]}
+              {t(DIFFICULTY_KEY[exercise.difficulty])}
             </span>
             <span className="rounded-full border border-border px-2.5 py-1 text-muted">
-              {exercise.equipment.length ? exercise.equipment.join(", ") : "Không cần dụng cụ"}
+              {exercise.equipment.length ? exercise.equipment.join(", ") : t("lib.noEquip")}
             </span>
           </div>
           <p className="text-sm text-muted">{exercise.summary}</p>
           <div className="grid grid-cols-3 gap-2">
-            <Stat label="Hiệp" value={`${rx.sets}`} />
-            <Stat label={rx.unit === "rep" ? "Rep" : "Giữ"} value={`${rx.value}${rx.unit === "giây" ? "s" : ""}`} />
-            <Stat label="Nghỉ" value={`${rx.restSec}s`} />
+            <Stat label={t("lib.stat.sets")} value={`${rx.sets}`} />
+            <Stat label={rx.isHold ? t("lib.stat.hold") : t("lib.stat.reps")} value={`${rx.value}${rx.isHold ? "s" : ""}`} />
+            <Stat label={t("lib.stat.rest")} value={`${rx.restSec}s`} />
           </div>
-          <p className="text-xs text-muted">Liều gợi ý cho mục tiêu Nền tảng. Đổi mục tiêu ở trang Tập để xem liều khác.</p>
+          <p className="text-xs text-muted">{t("lib.rx.note")}</p>
         </Card>
 
         {exercise.aiSupported ? (
           <Link href={`/coach?exercise=${exercise.id}`} className="rounded-2xl bg-accent px-5 py-4 text-center text-base font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
-            Tập ngay với AI
+            {t("lib.aiNow")}
           </Link>
         ) : (
           <div aria-disabled="true" className="rounded-2xl border border-border bg-card px-5 py-4 text-center text-base font-bold text-muted">
-            Sắp hỗ trợ AI
+            {t("lib.soon")}
           </div>
         )}
 
         <Link href="/library" className="text-center text-sm font-semibold text-muted hover:text-text">
-          ← Quay lại thư viện
+          {t("lib.back")}
         </Link>
       </div>
 
       <div className="flex flex-col gap-5">
         <Card className="flex flex-col gap-4">
-          <h2 className="font-black">Cách thực hiện</h2>
+          <h2 className="font-black">{t("lib.howTo")}</h2>
           <ol className="flex flex-col gap-3">
             {exercise.steps.map((s, i) => (
               <li key={s} className="flex gap-3 text-sm">
@@ -116,7 +121,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         </Card>
 
         <Card className="flex flex-col gap-3 border-danger/30">
-          <h2 className="font-black text-danger">Lỗi thường gặp</h2>
+          <h2 className="font-black text-danger">{t("lib.mistakes")}</h2>
           <ul className="flex flex-col gap-2 text-sm">
             {exercise.mistakes.map((m) => (
               <li key={m} className="flex gap-2">
@@ -128,19 +133,19 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         </Card>
 
         <Card className="flex flex-col gap-2 text-sm">
-          <h2 className="font-black">Tra cứu thêm</h2>
+          <h2 className="font-black">{t("lib.more")}</h2>
           <a href={ACE_EXERCISE_LIBRARY_URL} target="_blank" rel="noopener noreferrer" className="w-fit font-semibold text-accent hover:underline">
-            Tra cứu ảnh kỹ thuật trong thư viện ACE (tiếng Anh)
+            {t("lib.aceLink")}
           </a>
         </Card>
 
         <Card className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-muted">Cơ chính</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">{t("lib.primary")}</div>
             <div className="mt-1">{exercise.primary.join(", ")}</div>
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-muted">Cơ phụ</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">{t("lib.secondary")}</div>
             <div className="mt-1">{exercise.secondary.join(", ")}</div>
           </div>
         </Card>

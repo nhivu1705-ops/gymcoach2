@@ -1,5 +1,8 @@
+"use client";
+
 import { buildFigure, CANVAS, type Joint } from "@/lib/library/figure";
 import { FIGURES } from "@/data/figures";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 
 // Các đoạn cơ thể nối giữa hai khớp, kèm độ dày (đơn vị khung 200×200) để trông như người thay vì que xương.
 // Độ dày gần đúng: thân lớn nhất, đùi dày hơn cẳng chân, tay mảnh hơn chân.
@@ -22,6 +25,7 @@ function anim(attr: string, a: number, b: number) {
 
 /** Minh họa tư thế động trên nền lưới kỹ thuật: hai pha lặp lại, các khớp chính sáng lime. */
 export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId: string; label: string; compact?: boolean }) {
+  const { t } = useLocale();
   const phases = FIGURES[exerciseId];
   if (!phases) return null;
   const up = buildFigure(phases.up);
@@ -35,7 +39,7 @@ export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId:
             : "relative w-full max-w-[220px] overflow-hidden rounded-2xl border border-border bg-surface"
         }
       >
-        <svg viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`} className="block w-full" role="img" aria-label={`Minh họa tư thế ${label}`}>
+        <svg viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`} className="block w-full" role="img" aria-label={t("lib.pose.aria", { label })}>
           <defs>
             <pattern id="pose-grid" width="16" height="16" patternUnits="userSpaceOnUse">
               <path d="M16 0H0V16" fill="none" stroke="#1d4a35" strokeOpacity="0.08" />
@@ -68,7 +72,7 @@ export function PoseFigure({ exerciseId, label, compact = false }: { exerciseId:
           ))}
         </svg>
       </div>
-      {!compact && <figcaption className="text-xs text-muted">Minh họa tự động từ thông số tư thế: hai pha lặp lại, chỉ mang tính tham khảo.</figcaption>}
+      {!compact && <figcaption className="text-xs text-muted">{t("lib.pose.caption")}</figcaption>}
     </figure>
   );
 }

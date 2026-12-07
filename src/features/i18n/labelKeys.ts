@@ -16,3 +16,21 @@ export const INJURY_MSG_KEY: Record<InjuryZone, MessageKey> = {
   lowerBack: "ob.injury.lowerBack",
   shoulder: "ob.injury.shoulder",
 };
+
+// Nhóm cơ và cấp độ của bài tập trong thư viện (giá trị lấy từ data/exercises)
+export const GROUP_KEY: Record<string, MessageKey> = {
+  all: "lib.group.all",
+  arms: "lib.group.arms",
+  hips: "lib.group.hips",
+  legs: "lib.group.legs",
+  chest_back: "lib.group.chest_back",
+  core: "lib.group.core",
+  fullbody: "lib.group.fullbody",
+  yoga: "lib.group.yoga",
+};
+
+export const DIFFICULTY_KEY: Record<"basic" | "intermediate" | "advanced", MessageKey> = {
+  basic: "lib.diff.basic",
+  intermediate: "lib.diff.intermediate",
+  advanced: "lib.diff.advanced",
+};

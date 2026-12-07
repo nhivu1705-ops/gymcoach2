@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { ExerciseHeader } from "@/features/library/LibraryHeader";
 import { EXERCISES } from "@/data/exercises";
 import { ExerciseDetail } from "@/features/library/ExerciseDetail";
 
@@ -24,11 +24,7 @@ async function ExerciseContent({ params }: { params: Promise<{ id: string }> }) 
   if (!exercise) notFound();
   return (
     <>
-      <PageHeader
-        eyebrow="Chi tiết bài tập"
-        title={exercise.nameVi}
-        description={exercise.nameEn.trim().toLowerCase() !== exercise.nameVi.trim().toLowerCase() ? exercise.nameEn : undefined}
-      />
+      <ExerciseHeader exercise={exercise} />
       <div className="p-5 md:p-8">
         <ExerciseDetail exercise={exercise} />
       </div>

@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { DIFFICULTY_LABEL, GROUP_FILTERS } from "@/data/exercises";
+import { GROUP_FILTERS } from "@/data/exercises";
 import { FIGURES } from "@/data/figures";
 import { PoseFigure } from "./PoseFigure";
 import { filterExercises } from "@/lib/library/filter";
 import type { Exercise, MuscleGroup } from "@/types/exercise";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import { DIFFICULTY_KEY, GROUP_KEY } from "@/features/i18n/labelKeys";
 
 export function LibraryBrowser({ exercises }: { exercises: Exercise[] }) {
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<MuscleGroup | "all">("all");
   const results = useMemo(() => filterExercises(exercises, { query, group }), [exercises, query, group]);
@@ -16,17 +19,17 @@ export function LibraryBrowser({ exercises }: { exercises: Exercise[] }) {
   return (
     <div className="flex flex-col gap-4">
       <label className="block">
-        <span className="sr-only">Tìm bài tập</span>
+        <span className="sr-only">{t("lib.search.label")}</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo tên hoặc nhóm cơ, ví dụ: chống đẩy, plank"
+          placeholder={t("lib.search.placeholder")}
           className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
         />
       </label>
 
-      <div role="group" aria-label="Lọc theo nhóm cơ" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div role="group" aria-label={t("lib.filter.aria")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {GROUP_FILTERS.map((f) => {
           const active = f.value === group;
           return (
@@ -39,19 +42,19 @@ export function LibraryBrowser({ exercises }: { exercises: Exercise[] }) {
                 active ? "border-text bg-text text-bg" : "border-border text-muted hover:border-border hover:text-text"
               }`}
             >
-              {f.label}
+              {t(GROUP_KEY[f.value])}
             </button>
           );
         })}
       </div>
 
       <p className="text-sm text-muted" aria-live="polite">
-        {results.length} bài tập
+        {t("lib.count", { n: results.length })}
       </p>
 
       {results.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
-          Không có bài nào khớp. Thử từ khoá khác hoặc chọn &quot;Tất cả&quot;.
+          {t("lib.empty")}
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -74,6 +77,7 @@ const DIFFICULTY_DOT: Record<Exercise["difficulty"], string> = {
 };
 
 function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
+  const { t } = useLocale();
   // Chỉ hiện tên tiếng Anh khi khác tên tiếng Việt, tránh lặp "Squat / Squat"
   const showEn = e.nameEn.trim().toLowerCase() !== e.nameVi.trim().toLowerCase();
   const hasFigure = e.id in FIGURES;
@@ -109,10 +113,10 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className={`h-2 w-2 rounded-full ${DIFFICULTY_DOT[e.difficulty]}`} />
-            {DIFFICULTY_LABEL[e.difficulty]}
+            {t(DIFFICULTY_KEY[e.difficulty])}
           </span>
           <span className="rounded-md border border-border px-2 py-0.5">{e.primary[0]}</span>
-          <span>{e.equipment.length ? e.equipment.join(", ") : "Không cần dụng cụ"}</span>
+          <span>{e.equipment.length ? e.equipment.join(", ") : t("lib.noEquip")}</span>
         </div>
       </div>
     </Link>
