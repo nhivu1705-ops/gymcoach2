@@ -7,7 +7,7 @@ import { NUTRITION_PROFILE_KEY } from "@/lib/onboarding/nutrition-profile";
 import { Card } from "@/components/ui/Card";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { computeTargets, FREQUENCY_LABEL, GOAL_RULES, type Goal, type Profile, type Sex, type TrainingFrequency } from "@/lib/nutrition/tdee";
-import { dishIdsOf, generateDay, mulberry32, SLOT_LABEL, SLOT_ORDER, type DayPlan, type Slot } from "@/lib/nutrition/meal-plan";
+import { DISHES, dishIdsOf, generateDay, MAX_SCALE, MIN_SCALE, mulberry32, SLOT_LABEL, SLOT_ORDER, suggestedScale, type DayPlan, type PlannedMeal, type Slot } from "@/lib/nutrition/meal-plan";
 import {
   EATEN_KEY,
   eatenProgress,
@@ -18,6 +18,8 @@ import {
   isFavoriteList,
   planFromFavorite,
   rerollSlot,
+  setSlotDish,
+  setSlotScale,
 } from "@/lib/nutrition/plan-tools";
 import { localDateKey } from "@/lib/progress/history";
 import { ProgressRing } from "@/components/ui/ProgressRing";
@@ -57,6 +59,12 @@ const todayClient = () => localDateKey(new Date());
 const todayServer = () => null;
 
 type Reroll = { slot: Slot; seed: number };
+/** Chỉnh tay của người dùng cho một bữa: món (nếu đổi) và khẩu phần. */
+interface ManualEdit {
+  dishId?: string;
+  scale?: number;
+}
+
 const randomSeed = () => Math.floor(Math.random() * 2_000_000_000) + 1;
 
 export function NutritionApp() {
@@ -68,14 +76,22 @@ export function NutritionApp() {
   const [avoid, setAvoid] = useState<string[]>([]);
   const [rerolls, setRerolls] = useState<Reroll[]>([]);
   const [activeFav, setActiveFav] = useState<FavoritePlan | null>(null);
+  const [manual, setManual] = useState<Partial<Record<Slot, ManualEdit>>>({});
   const [foodLog, setFoodLog] = useStoredValue<FoodLogEntry[]>(FOOD_LOG_KEY, isFoodLog, EMPTY_LOG);
 
   const result = useMemo(() => computeTargets(profile), [profile]);
   const plan: DayPlan | null = useMemo(() => {
     if (!result.ok) return null;
     const start = activeFav ? planFromFavorite(activeFav, result.targets.kcal) : generateDay(result.targets.kcal, mulberry32(seed), avoid);
-    return rerolls.reduce((p, r) => rerollSlot(p, r.slot, r.seed), start);
-  }, [result, seed, avoid, rerolls, activeFav]);
+    const rerolled = rerolls.reduce((p, r) => rerollSlot(p, r.slot, r.seed), start);
+    // Chỉnh tay áp sau cùng, để không bị ghi đè khi đổi các bữa khác
+    return SLOT_ORDER.reduce((p, slot) => {
+      const e = manual[slot];
+      if (!e) return p;
+      if (e.dishId) return setSlotDish(p, slot, e.dishId, e.scale);
+      return e.scale !== undefined ? setSlotScale(p, slot, e.scale) : p;
+    }, rerolled);
+  }, [result, seed, avoid, rerolls, activeFav, manual]);
 
   const update = (patch: Partial<Profile>) => setProfile({ ...profile, ...patch });
 
@@ -84,8 +100,23 @@ export function NutritionApp() {
     setSeed(randomSeed());
     setRerolls([]);
     setActiveFav(null);
+    setManual({});
   };
-  const rerollOne = (slot: Slot) => setRerolls([...rerolls, { slot, seed: randomSeed() }]);
+  const rerollOne = (slot: Slot) => {
+    setRerolls([...rerolls, { slot, seed: randomSeed() }]);
+    setManual((cur) => omitSlot(cur, slot));
+  };
+  const pickDish = (slot: Slot, dishId: string) => {
+    if (!result.ok) return;
+    const dish = DISHES.find((d) => d.id === dishId);
+    if (!dish) return;
+    setManual({ ...manual, [slot]: { dishId, scale: suggestedScale(dish, slot, result.targets.kcal) } });
+  };
+  const changeScale = (slot: Slot, current: PlannedMeal, delta: number) => {
+    const scale = Math.round(Math.min(MAX_SCALE, Math.max(MIN_SCALE, current.scale + delta)) * 10) / 10;
+    setManual({ ...manual, [slot]: { dishId: current.dishId, scale } });
+  };
+  const resetSlot = (slot: Slot) => setManual((cur) => omitSlot(cur, slot));
 
   const eatenSlots: Slot[] = todayKey && eaten && eaten.date === todayKey ? eaten.slots : [];
   // Món chụp ảnh trong ngày, cộng vào tổng đã ăn cùng các bữa đã tick
@@ -305,6 +336,36 @@ export function NutritionApp() {
                       ))}
                     </ul>
                     <p className="text-xs text-muted">{m.how}</p>
+                    <details className="rounded-xl border border-border px-3 py-2 text-sm">
+                      <summary className="cursor-pointer font-bold">Chỉnh thủ công</summary>
+                      <div className="mt-3 flex flex-col gap-3">
+                        <label className="flex flex-col gap-1">
+                          <span className="text-xs text-muted">Món</span>
+                          <select
+                            value={m.dishId}
+                            onChange={(e) => pickDish(m.slot, e.target.value)}
+                            className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text"
+                          >
+                            {DISHES.filter((d) => d.slot === m.slot).map((d) => (
+                              <option key={d.id} value={d.id}>{d.name}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-xs text-muted">Khẩu phần</span>
+                          <div className="flex items-center gap-3">
+                            <button type="button" aria-label="Giảm khẩu phần" disabled={m.scale <= MIN_SCALE} onClick={() => changeScale(m.slot, m, -0.1)} className="h-9 w-9 rounded-full border border-border font-bold disabled:opacity-30">−</button>
+                            <span className="min-w-14 text-center font-black tabular-nums">×{m.scale.toFixed(1)}</span>
+                            <button type="button" aria-label="Tăng khẩu phần" disabled={m.scale >= MAX_SCALE} onClick={() => changeScale(m.slot, m, 0.1)} className="h-9 w-9 rounded-full border border-border font-bold disabled:opacity-30">+</button>
+                          </div>
+                        </div>
+                        {manual[m.slot] && (
+                          <button type="button" onClick={() => resetSlot(m.slot)} className="self-start text-xs font-bold text-accent hover:underline">
+                            Về gợi ý ban đầu
+                          </button>
+                        )}
+                      </div>
+                    </details>
                     <div className="flex gap-2">
                       <button type="button" aria-pressed={done} onClick={() => toggleEaten(m.slot)} disabled={!todayKey} className={`flex-1 rounded-xl border px-3 py-2.5 text-sm font-bold disabled:opacity-40 ${done ? "border-accent bg-accent text-accent-ink" : "border-border"}`}>
                         {done ? "✓ Đã ăn" : "Đánh dấu đã ăn"}
@@ -325,6 +386,12 @@ export function NutritionApp() {
       </div>
     </>
   );
+}
+
+function omitSlot(cur: Partial<Record<Slot, ManualEdit>>, slot: Slot): Partial<Record<Slot, ManualEdit>> {
+  const next = { ...cur };
+  delete next[slot];
+  return next;
 }
 
 function Choice({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {

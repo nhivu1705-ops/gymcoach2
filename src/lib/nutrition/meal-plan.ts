@@ -10,8 +10,8 @@ export const SLOT_LABEL: Record<Slot, string> = { breakfast: "Sáng", lunch: "Tr
 export const SLOT_SHARE: Record<Slot, number> = { breakfast: 0.25, lunch: 0.35, snack: 0.1, dinner: 0.3 };
 
 // Khoảng điều chỉnh khẩu phần, tránh món quá nhỏ hoặc quá to
-const MIN_SCALE = 0.5;
-const MAX_SCALE = 2.5;
+export const MIN_SCALE = 0.5;
+export const MAX_SCALE = 2.5;
 
 /** Bộ sinh số giả ngẫu nhiên có hạt giống (mulberry32): cùng hạt giống thì cùng kết quả. */
 export function mulberry32(seed: number): () => number {
@@ -69,6 +69,12 @@ const roundGrams = (g: number) => Math.max(5, Math.round(g / 5) * 5);
 
 export function dishKcal(dish: Dish, scale = 1): number {
   return dish.ingredients.reduce((s, i) => s + ingredientMacro(i.foodId, i.grams * scale).kcal, 0);
+}
+
+/** Khẩu phần gợi ý để món này đạt đúng phần calo của bữa, nằm trong khoảng cho phép. */
+export function suggestedScale(dish: Dish, slot: Slot, targetKcal: number): number {
+  const scale = (targetKcal * SLOT_SHARE[slot]) / Math.max(1, dishKcal(dish, 1));
+  return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 }
 
 export function buildMeal(dish: Dish, slot: Slot, scale: number): PlannedMeal {
