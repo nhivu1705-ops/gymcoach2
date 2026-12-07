@@ -125,7 +125,7 @@ export const RESPONSE_JSON_SCHEMA = {
   required: ["dishName", "items", "total", "confidence", "note"],
 };
 
-export const FOOD_PROMPT = `Bạn là chuyên gia dinh dưỡng, am hiểu ẩm thực Việt Nam và thực đơn tập gym.
+const FOOD_PROMPT_VI = `Bạn là chuyên gia dinh dưỡng, am hiểu ẩm thực Việt Nam và thực đơn tập gym.
 Nhìn ảnh món ăn, nhận diện món chính và từng thành phần nhìn thấy (ví dụ: cơm trắng, ức gà áp chảo, rau cải luộc).
 Với mỗi thành phần, ước lượng khối lượng (gram) theo khẩu phần thông thường và calo, protein, carbs, fat (gram).
 Tính tổng cho cả món. Đánh giá độ tự tin: high nếu rõ ràng, medium nếu đoán được, low nếu ảnh mờ hoặc khó đoán.
@@ -134,3 +134,10 @@ Khẩu phần tham chiếu để ước lượng khối lượng: một chén c�
 Tên mỗi thành phần viết rõ, không kèm mô tả dài, ví dụ "ức gà", "cơm trắng", "rau muống", "trứng gà", để hệ thống đối chiếu được với bảng dinh dưỡng.
 Phân biệt rõ món chiên, xào, kho nhiều dầu với món luộc, hấp, và ghi vào note nếu có thể có nhiều dầu mỡ.
 Chỉ trả về JSON đúng theo schema, không kèm chữ nào khác. Nếu ảnh không phải đồ ăn, đặt confidence là low và ghi chú rõ trong note.`;
+
+/** Prompt cho model. Với giao diện tiếng Anh, tên món và ghi chú viết bằng tiếng Anh; tên thành phần vẫn tiếng Việt để đối chiếu bảng dinh dưỡng. */
+export function foodPrompt(lang: "vi" | "en"): string {
+  if (lang === "vi") return FOOD_PROMPT_VI;
+  return `${FOOD_PROMPT_VI}
+Viết dishName và note bằng tiếng Anh. Giữ tên từng thành phần bằng tiếng Việt như hướng dẫn trên để đối chiếu với bảng dinh dưỡng.`;
+}

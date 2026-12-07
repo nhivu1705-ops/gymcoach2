@@ -1,0 +1,44 @@
+// Thông báo lỗi do máy chủ trả về bằng tiếng Việt. Giao diện tra bảng này để hiện đúng ngôn ngữ;
+// chuỗi không có trong bảng thì hiện nguyên văn.
+import type { MessageKey } from "./messages";
+
+const API_MESSAGE_KEY: Record<string, MessageKey> = {
+  "Chưa đăng nhập.": "api.auth",
+  "Dữ liệu không đúng định dạng.": "api.badFormat",
+  "Dữ liệu gửi lên không đúng định dạng JSON.": "api.badJson",
+  "Thiếu người nhận.": "api.missingRecipient",
+  "Dữ liệu không đầy đủ.": "api.missingFields",
+  "Không tìm thấy lời mời này.": "api.inviteNotFound",
+  "Không cập nhật được lời mời.": "api.respondFail",
+  "Không gửi được lời mời.": "api.sendFail",
+  "Không tải được dữ liệu.": "api.loadFail",
+  "Không lưu được hồ sơ.": "api.saveFail",
+  "Không thể mời chính mình.": "api.self",
+  "Bật tìm bạn tập trước khi gửi lời mời.": "api.needOptIn",
+  "Người này hiện không phù hợp để ghép.": "api.notMatch",
+  "Hai bạn đã là bạn tập.": "api.already",
+  "Bạn đã gửi lời mời rồi.": "api.pending",
+  "Tính năng chụp ảnh đang tạm tắt. Bạn vẫn có thể nhập món bằng tay.": "api.photoOff",
+  "Đăng nhập để dùng chụp ảnh tính calo. Bạn vẫn có thể nhập món bằng tay.": "api.photoLogin",
+  "Chưa cấu hình GEMINI_API_KEY trên máy chủ. Trên Vercel: Settings → Environment Variables, thêm GEMINI_API_KEY. Khi chạy local: tạo file .env.local (xem .env.example).": "api.noAiKey",
+  "Thiếu ảnh món ăn.": "api.noImage",
+  "Ảnh quá lớn. Hãy thử ảnh khác hoặc chụp gần hơn.": "api.tooLarge",
+  "Chỉ nhận ảnh JPEG, PNG hoặc WebP.": "api.badMime",
+  "Không gọi được dịch vụ AI. Thử lại sau ít phút.": "api.aiDown",
+  "AI trả về kết quả không đọc được. Thử lại với ảnh rõ hơn.": "api.aiBad",
+  "Kết quả AI không hợp lệ.": "api.aiInvalid",
+  "Thiếu tên món hợp lệ.": "api.noDish",
+  "Có thành phần thiếu tên.": "api.noIngredientName",
+  "Mức độ tự tin không hợp lệ.": "api.badConfidence",
+};
+
+/** Khoá dịch của một thông báo lỗi từ máy chủ, hoặc null nếu chưa có trong bảng. */
+export function apiMessageKey(message: string): MessageKey | null {
+  return API_MESSAGE_KEY[message] ?? null;
+}
+
+/** Thông báo lỗi hiển thị cho người dùng: đã dịch nếu có khoá, còn lại giữ nguyên. */
+export function translateApiMessage(message: string, t: (key: MessageKey) => string): string {
+  const key = apiMessageKey(message);
+  return key ? t(key) : message;
+}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useLocale } from "@/features/i18n/LocaleProvider";
+import { translateApiMessage } from "@/lib/i18n/api-messages";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { GOALS, type Goal } from "@/lib/session/plan";
 import type { FitnessLevel } from "@/lib/onboarding/onboarding";
@@ -50,7 +51,7 @@ export function BuddyApp() {
       .then((d) => {
         // Lỗi (chưa đăng nhập, chưa kết nối kho dữ liệu) trả về { error } không có danh sách, không được gán vào data
         if (d.error || !Array.isArray(d.inbox)) {
-          setMsg(d.error ?? t("buddy.loadError"));
+          setMsg(d.error ? translateApiMessage(d.error, t) : t("buddy.loadError"));
           return;
         }
         setData(d);
@@ -71,20 +72,20 @@ export function BuddyApp() {
     setMsg(null);
     const r = await fetch("/api/buddy", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ optIn, goal, level, area }) });
     const d = (await r.json()) as { error?: string };
-    setMsg(d.error ?? t("buddy.saved"));
+    setMsg(d.error ? translateApiMessage(d.error, t) : t("buddy.saved"));
     if (!d.error) load();
   };
 
   const send = async (email: string) => {
     const r = await fetch("/api/buddy/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: email }) });
     const d = (await r.json()) as { error?: string };
-    setMsg(d.error ?? t("buddy.sent"));
+    setMsg(d.error ? translateApiMessage(d.error, t) : t("buddy.sent"));
   };
 
   const respond = async (from: string, accept: boolean) => {
     const r = await fetch("/api/buddy/respond", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from, accept }) });
     const d = (await r.json()) as { error?: string };
-    setMsg(d.error ?? (accept ? t("buddy.accepted") : t("buddy.declined")));
+    setMsg(d.error ? translateApiMessage(d.error, t) : accept ? t("buddy.accepted") : t("buddy.declined"));
     if (!d.error) load();
   };
 

@@ -59,6 +59,7 @@ export async function POST(req: Request) {
   const result = await analyzeFoodImage(createGeminiClient(apiKey), {
     imageBase64: obj.imageBase64,
     mimeType: obj.mimeType,
+    lang: obj.lang,
   });
   await trackDay({ photos: 1, photoMs: Date.now() - started, ...(result.ok ? {} : { photoErrors: 1 }) });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });

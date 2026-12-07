@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustToKcal, FOOD_PROMPT, RESPONSE_JSON_SCHEMA, scaleMacro, sumMacros, validateAnalysis } from "@/lib/nutrition/food";
+import { adjustToKcal, foodPrompt, RESPONSE_JSON_SCHEMA, scaleMacro, sumMacros, validateAnalysis } from "@/lib/nutrition/food";
 import { analyzeFoodImage, MODEL_ID, type ModelClient } from "@/lib/nutrition/gemini";
 import { entriesOn, isFoodLog, removeEntry, totalOf, type FoodLogEntry } from "@/lib/nutrition/food-log";
 import type { StorageLike } from "@/lib/storage";
@@ -96,7 +96,8 @@ describe("gọi phân tích (mock model)", () => {
     expect(c.calls).toBe(0);
   });
   it("prompt và schema yêu cầu trả đúng các trường cần thiết", () => {
-    expect(FOOD_PROMPT).toContain("JSON");
+    expect(foodPrompt("vi")).toContain("JSON");
+    expect(foodPrompt("en")).toContain("tiếng Anh");
     expect(RESPONSE_JSON_SCHEMA.required).toEqual(["dishName", "items", "total", "confidence", "note"]);
   });
 });

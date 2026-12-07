@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { translateApiMessage } from "@/lib/i18n/api-messages";
 import { FACTORS, type FoodAnalysis, scaleMacro, adjustToKcal, type Macro } from "@/lib/nutrition/food";
 import { type SourcedItem, reconcileItems, rescaleItem, totalOf } from "@/lib/nutrition/food-match";
 import type { FoodLogEntry } from "@/lib/nutrition/food-log";
@@ -29,7 +30,7 @@ const toScan = (a: FoodAnalysis): Scan => {
 
 // Chụp hoặc chọn ảnh món ăn → AI ước lượng calo và macros → xác nhận rồi thêm vào nhật ký
 export function FoodScanner({ date, onAdd }: Props) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -58,11 +59,11 @@ export function FoodScanner({ date, onAdd }: Props) {
       const res = await fetch("/api/analyze-food", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: compressed.dataUrl.split(",")[1], mimeType: "image/jpeg" }),
+        body: JSON.stringify({ imageBase64: compressed.dataUrl.split(",")[1], mimeType: "image/jpeg", lang: locale }),
       });
       const data = (await res.json().catch(() => ({}))) as FoodAnalysis & { error?: string };
       if (!res.ok) {
-        setError(data.error ?? t("scan.errorAnalyze"));
+        setError(data.error ? translateApiMessage(data.error, t) : t("scan.errorAnalyze"));
         setPhase("idle");
         return;
       }

@@ -1,5 +1,5 @@
 // Lớp phân tích ảnh món ăn. Không import SDK ở đây, nên test được bằng mock.
-import { FOOD_PROMPT, RESPONSE_JSON_SCHEMA, validateAnalysis, type FoodAnalysis } from "./food";
+import { foodPrompt, RESPONSE_JSON_SCHEMA, validateAnalysis, type FoodAnalysis } from "./food";
 
 export interface ModelClient {
   /** Gửi ảnh + prompt, trả về chuỗi JSON thô do model sinh ra. */
@@ -17,7 +17,7 @@ export type AnalyzeResult =
 
 export async function analyzeFoodImage(
   client: ModelClient,
-  input: { imageBase64: unknown; mimeType: unknown },
+  input: { imageBase64: unknown; mimeType: unknown; lang?: unknown },
 ): Promise<AnalyzeResult> {
   if (typeof input.imageBase64 !== "string" || input.imageBase64.length === 0) {
     return { ok: false, status: 400, error: "Thiếu ảnh món ăn." };
@@ -33,7 +33,7 @@ export async function analyzeFoodImage(
   try {
     text = await client.generate({
       model: MODEL_ID,
-      prompt: FOOD_PROMPT,
+      prompt: foodPrompt(input.lang === "en" ? "en" : "vi"),
       schema: RESPONSE_JSON_SCHEMA,
       imageBase64: input.imageBase64,
       mimeType: input.mimeType as string,
