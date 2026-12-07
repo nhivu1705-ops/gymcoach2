@@ -44,6 +44,11 @@ export function BuddyApp() {
     fetch("/api/buddy", { cache: "no-store" })
       .then((r) => r.json() as Promise<Payload>)
       .then((d) => {
+        // Lỗi (chưa đăng nhập, chưa kết nối kho dữ liệu) trả về { error } không có danh sách, không được gán vào data
+        if (d.error || !Array.isArray(d.inbox)) {
+          setMsg(d.error ?? "Không tải được dữ liệu.");
+          return;
+        }
         setData(d);
         if (d.profile) {
           setOptIn(d.profile.optIn);
