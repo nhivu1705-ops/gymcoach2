@@ -24,6 +24,7 @@ import type { DailyPlan } from "@/lib/planner/adaptivePlanner";
 import type { SetPlan } from "@/lib/session/plan";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { GOAL_KEY, INJURY_MSG_KEY } from "@/features/i18n/labelKeys";
+import { tutorialUrl } from "@/lib/library/youtube";
 
 export interface QuickWorkout {
   exercise: ExerciseId;
@@ -197,6 +198,11 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, con
                     <div className="min-w-0">
                       <div className="font-bold">{EXERCISES[id].name}</div>
                       {tip && <div className="mt-1 text-xs text-accent/90">📷 {tip}</div>}
+                      {LIBRARY.find((e) => e.id === id) && (
+                        <a href={tutorialUrl(LIBRARY.find((e) => e.id === id)!)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-accent underline underline-offset-2">
+                          {t("co.video")}
+                        </a>
+                      )}
                       <div className="text-sm text-muted">
                         {t("co.plan.setsLine", { sets: it.setsEach, reps: it.targetReps, unit: EXERCISES[id].mode === "hold" ? t("prog.unit.sec") : t("prog.unit.rep"), rest: it.restSec })}
                       </div>

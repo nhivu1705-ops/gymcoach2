@@ -26,6 +26,8 @@ import { shouldPlayAgain } from "@/lib/audio/sfx-plan";
 import { type Facing, useVideoSource } from "./useVideoSource";
 import { exerciseNameFor } from "@/features/i18n/exerciseName";
 import { useLocale } from "@/features/i18n/LocaleProvider";
+import { tutorialUrl } from "@/lib/library/youtube";
+import { EXERCISES as LIBRARY } from "@/data/exercises";
 
 export type SourceChoice = { kind: "camera"; facing: Facing } | { kind: "file"; file: File };
 
@@ -368,6 +370,16 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           <div className="rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-text backdrop-blur-md">
             {t("co.cam.setLabel", { name: exerciseNameFor(set.exercise, locale), n: set.setNumber, total: set.setsTotal })}
           </div>
+          {LIBRARY.find((e) => e.id === set.exercise) && (
+            <a
+              href={tutorialUrl(LIBRARY.find((e) => e.id === set.exercise)!)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pointer-events-auto rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-accent backdrop-blur-md"
+            >
+              {t("co.video")}
+            </a>
+          )}
           {stage === "active" && (
             <div className="rounded-2xl border border-white/15 bg-black/55 px-3 py-2 text-right backdrop-blur-md">
               {EXERCISES[set.exercise].mode === "hold" ? (

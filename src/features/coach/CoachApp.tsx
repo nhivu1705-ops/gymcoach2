@@ -307,6 +307,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
             set={set}
             next={nextSet}
             advice={nextSet && nextSet.setNumber === 1 ? loadAdvice(history, nextSet.exercise, nextSet.targetReps) : null}
+            voiceOn={voiceOn}
             restLeft={state.restLeft}
             onFeel={onFeel}
             onLoad={(weightKg, rir) => dispatch({ type: "LOAD", weightKg, rir })}

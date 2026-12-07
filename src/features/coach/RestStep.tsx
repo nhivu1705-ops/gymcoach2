@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { EXERCISES } from "@/lib/pose/exercises";
@@ -11,6 +11,9 @@ import { exerciseNameFor } from "@/features/i18n/exerciseName";
 import { parseLoadKg } from "@/lib/session/load";
 import { adviceReason, type LoadAdvice } from "@/lib/progress/load-advice";
 import { useLocale } from "@/features/i18n/LocaleProvider";
+import { speakVi } from "./speech";
+import { fetchSetTip, speakAi } from "./remoteVoice";
+import type { SetTipFacts } from "@/lib/voice/tip";
 
 interface Props {
   record: SetRecord;
@@ -23,18 +26,41 @@ interface Props {
   onSkip: () => void;
   /** Gợi ý tạ cho bài tiếp theo, chỉ hiện khi bài đó bắt đầu từ hiệp 1. */
   advice: LoadAdvice | null;
+  /** Bật tiếng thì đọc nhận xét của AI sau hiệp */
+  voiceOn: boolean;
 }
 
 const FEELINGS: Feeling[] = ["light", "moderate", "hard"];
 const FEELING_KEY: Record<Feeling, MessageKey> = { light: "pg.feeling.light", moderate: "pg.feeling.moderate", hard: "pg.feeling.hard" };
 
 // Bước 4a: nghỉ giữa hiệp kèm tổng kết hiệp và cảm nhận
-export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, onSkip, advice }: Props) {
+export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, onSkip, advice, voiceOn }: Props) {
   const { t, locale } = useLocale();
   const unit = EXERCISES[set.exercise].mode === "hold" ? t("prog.unit.sec") : t("prog.unit.rep");
   // Ô tạ giữ chữ người dùng gõ; chỉ gửi lên khi rời ô để không cập nhật theo từng phím
   const [weightText, setWeightText] = useState(record.weightKg === null || record.weightKg === undefined ? "" : String(record.weightKg));
   const top = topFaults([record], 1)[0];
+
+  // Nhận xét hiệp bằng AI rồi đọc to khi bật tiếng. Chỉ dùng số liệu đã có lúc nghỉ, không phụ thuộc
+  // cảm nhận hay tạ người dùng chọn sau đó, nên effect không chạy lại khi họ bấm nút.
+  const topLabel = top?.label ?? null;
+  const exerciseLabel = EXERCISES[set.exercise].name;
+  const unitLabel: SetTipFacts["unit"] = EXERCISES[set.exercise].mode === "hold" ? "giây" : "rep";
+  const validReps = record.validReps;
+  const totalAttempts = record.totalAttempts;
+  useEffect(() => {
+    if (!voiceOn) return;
+    let cancelled = false;
+    void (async () => {
+      const text = await fetchSetTip({ exercise: exerciseLabel, unit: unitLabel, validReps, totalAttempts, feeling: null, topFault: topLabel });
+      if (!text || cancelled) return;
+      const ok = await speakAi(text);
+      if (!ok && !cancelled) speakVi(text, { interrupt: true });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [voiceOn, exerciseLabel, unitLabel, validReps, totalAttempts, topLabel]);
   const mm = Math.floor(restLeft / 60);
   const ss = String(restLeft % 60).padStart(2, "0");
   const isLast = next === null;

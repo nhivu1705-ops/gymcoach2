@@ -11,6 +11,7 @@ import type { Exercise } from "@/types/exercise";
 import { ACE_EXERCISE_LIBRARY_URL } from "@/data/guide-links";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { DIFFICULTY_KEY } from "@/features/i18n/labelKeys";
+import { tutorialUrl } from "@/lib/library/youtube";
 
 // Liều gợi ý theo mục tiêu nền tảng, dùng chung cho mọi bài
 function prescriptionOf(exercise: Exercise) {
@@ -91,6 +92,15 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
           </div>
           <p className="text-xs text-muted">{t("lib.rx.note")}</p>
         </Card>
+
+        <a
+          href={tutorialUrl(exercise)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-2xl border border-border bg-card px-5 py-3 text-center text-sm font-bold text-text transition-colors hover:border-accent"
+        >
+          {t("lib.youtube")}
+        </a>
 
         {exercise.aiSupported ? (
           <Link href={`/coach?exercise=${exercise.id}`} className="rounded-2xl bg-accent px-5 py-4 text-center text-base font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
