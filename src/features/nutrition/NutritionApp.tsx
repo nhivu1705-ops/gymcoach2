@@ -87,7 +87,7 @@ const randomSeed = () => Math.floor(Math.random() * 2_000_000_000) + 1;
 const signed = (n: number) => `${n > 0 ? "+" : ""}${Math.round(n)}`;
 
 export function NutritionApp() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [profile, setProfile] = useStoredValue<Profile>(PROFILE_KEY, isProfile, DEFAULT_PROFILE);
   const [favorites, setFavorites] = useStoredValue<FavoritePlan[]>(FAVORITES_KEY, isFavoriteList, EMPTY_FAVS);
   const [eaten, setEaten] = useStoredValue<EatenDay | null>(EATEN_KEY, isEatenDay, null);
@@ -279,7 +279,7 @@ export function NutritionApp() {
         </section>
 
         <section className="flex flex-col gap-4">
-          <GroceryCard kcal={result.ok ? result.targets.kcal : null} />
+          <GroceryCard kcal={result.ok ? result.targets.kcal : null} goals={result.ok ? { protein: result.targets.protein, fat: result.targets.fat } : undefined} />
           <WaterTracker weightKg={profile.weightKg} todayKey={todayKey} />
           {plan && result.ok ? (
             <>
@@ -356,7 +356,7 @@ export function NutritionApp() {
                     <div className="flex items-baseline justify-between gap-3">
                       <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-muted">{t(SLOT_KEY[m.slot])}</div>
-                        <div className="font-bold">{m.dishName}</div>
+                        <div className="font-bold">{locale === "en" ? m.dishNameEn : m.dishName}</div>
                       </div>
                       <div className="text-right text-sm">
                         <div className="font-black tabular-nums">{m.kcal} kcal</div>
@@ -366,12 +366,12 @@ export function NutritionApp() {
                     <ul className="flex flex-col gap-1 text-sm">
                       {m.ingredients.map((i) => (
                         <li key={i.foodId} className="flex justify-between gap-3 border-b border-border/60 pb-1 last:border-0">
-                          <span>{i.name}</span>
+                          <span>{locale === "en" ? i.nameEn : i.name}</span>
                           <span className="tabular-nums text-muted">{i.grams} g · {Math.round(i.kcal)} kcal</span>
                         </li>
                       ))}
                     </ul>
-                    <p className="text-xs text-muted">{m.how}</p>
+                    <p className="text-xs text-muted">{locale === "en" ? m.howEn : m.how}</p>
                     <details className="rounded-xl border border-border px-3 py-2 text-sm">
                       <summary className="cursor-pointer font-bold">{t("nutrition.manual")}</summary>
                       <div className="mt-3 flex flex-col gap-3">
@@ -383,7 +383,7 @@ export function NutritionApp() {
                             className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-text"
                           >
                             {DISHES.filter((d) => d.slot === m.slot).map((d) => (
-                              <option key={d.id} value={d.id}>{d.name}</option>
+                              <option key={d.id} value={d.id}>{locale === "en" ? (d.nameEn ?? d.name) : d.name}</option>
                             ))}
                           </select>
                         </label>

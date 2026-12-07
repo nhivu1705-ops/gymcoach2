@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { FACTORS, type FoodAnalysis, scaleMacro, adjustToKcal, type Macro } from "@/lib/nutrition/food";
 import { type SourcedItem, reconcileItems, rescaleItem, totalOf } from "@/lib/nutrition/food-match";
 import type { FoodLogEntry } from "@/lib/nutrition/food-log";
@@ -15,6 +17,8 @@ interface Props {
 
 type Phase = "idle" | "working" | "review";
 
+const CONF_KEY: Record<string, MessageKey> = { high: "scan.conf.high", medium: "scan.conf.medium", low: "scan.conf.low" };
+
 /** Kết quả đã đối chiếu với bảng nội bộ; mỗi món biết nguồn số liệu của nó. */
 type Scan = Omit<FoodAnalysis, "items"> & { items: SourcedItem[] };
 
@@ -25,6 +29,7 @@ const toScan = (a: FoodAnalysis): Scan => {
 
 // Chụp hoặc chọn ảnh món ăn → AI ước lượng calo và macros → xác nhận rồi thêm vào nhật ký
 export function FoodScanner({ date, onAdd }: Props) {
+  const { t } = useLocale();
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -46,10 +51,10 @@ export function FoodScanner({ date, onAdd }: Props) {
     setError(null);
     setPhase("working");
     try {
-      setStatus("Đang nén ảnh…");
+      setStatus(t("scan.compressing"));
       const compressed = await compressImage(file);
       setImage(compressed);
-      setStatus("Đang phân tích món ăn…");
+      setStatus(t("scan.analyzing"));
       const res = await fetch("/api/analyze-food", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -57,14 +62,14 @@ export function FoodScanner({ date, onAdd }: Props) {
       });
       const data = (await res.json().catch(() => ({}))) as FoodAnalysis & { error?: string };
       if (!res.ok) {
-        setError(data.error ?? "Không phân tích được ảnh. Thử lại sau.");
+        setError(data.error ?? t("scan.errorAnalyze"));
         setPhase("idle");
         return;
       }
       setAnalysis(toScan(data));
       setPhase("review");
     } catch {
-      setError("Không đọc được ảnh hoặc mất kết nối. Thử lại.");
+      setError(t("scan.errorNetwork"));
       setPhase("idle");
     }
   };
@@ -101,7 +106,7 @@ export function FoodScanner({ date, onAdd }: Props) {
           <div className="absolute inset-2 rounded-full border-2 border-accent border-t-transparent animate-spin" />
         </div>
         <div className="font-bold">{status}</div>
-        <p className="text-sm text-muted">Thường mất vài giây. Đừng đóng trang.</p>
+        <p className="text-sm text-muted">{t("scan.wait")}</p>
       </Card>
     );
   }
@@ -111,12 +116,12 @@ export function FoodScanner({ date, onAdd }: Props) {
       <Card className="flex flex-col gap-4">
         <div className="flex gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image.thumb} alt="Ảnh món ăn vừa chụp" className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+          <img src={image.thumb} alt={t("scan.photoAlt")} className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
           <div className="min-w-0">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Kết quả AI</div>
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("scan.result")}</div>
             <div className="text-lg font-black leading-tight">{analysis.dishName}</div>
             <div className="mt-1 text-xs text-muted">
-              Độ tự tin: {analysis.confidence === "high" ? "cao" : analysis.confidence === "medium" ? "trung bình" : "thấp"}
+              {t("scan.confidence", { level: t(CONF_KEY[analysis.confidence] ?? "scan.conf.low") })}
             </div>
           </div>
         </div>
@@ -128,7 +133,7 @@ export function FoodScanner({ date, onAdd }: Props) {
             <li key={`${it.name}-${idx}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-1 last:border-0">
               <span className="min-w-0">
                 {it.name}
-                <span className="ml-1 text-[10px] text-muted">{it.source === "table" ? "(theo bảng dinh dưỡng)" : "(AI ước lượng)"}</span>
+                <span className="ml-1 text-[10px] text-muted">{it.source === "table" ? t("scan.src.table") : t("scan.src.ai")}</span>
               </span>
               <span className="flex items-center gap-2">
                 <label className="flex items-center gap-1 text-xs text-muted">
@@ -136,7 +141,7 @@ export function FoodScanner({ date, onAdd }: Props) {
                     type="number"
                     min={1}
                     max={2000}
-                    aria-label={`Khối lượng ${it.name} (g)`}
+                    aria-label={t("scan.gramsAria", { name: it.name })}
                     value={it.grams}
                     onChange={(e) => {
                       const g = Number(e.target.value);
@@ -154,7 +159,7 @@ export function FoodScanner({ date, onAdd }: Props) {
         </ul>
 
         <div>
-          <div className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Khẩu phần của bạn</div>
+          <div className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{t("scan.portion")}</div>
           <div className="grid grid-cols-3 gap-2">
             {FACTORS.map((f) => (
               <button
@@ -174,7 +179,7 @@ export function FoodScanner({ date, onAdd }: Props) {
         </div>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-muted">Chỉnh calo nếu AI ước lượng lệch</span>
+          <span className="text-muted">{t("scan.adjustKcal")}</span>
           <input
             type="number"
             min={0}
@@ -202,10 +207,10 @@ export function FoodScanner({ date, onAdd }: Props) {
 
         <div className="flex gap-2">
           <button type="button" onClick={confirm} className="flex-1 rounded-full bg-accent px-4 py-3 text-sm font-black text-accent-ink">
-            Thêm vào nhật ký hôm nay
+            {t("scan.addToday")}
           </button>
           <button type="button" onClick={reset} className="rounded-xl border border-border px-4 py-3 text-sm text-muted">
-            Huỷ
+            {t("scan.cancel")}
           </button>
         </div>
       </Card>
@@ -215,11 +220,11 @@ export function FoodScanner({ date, onAdd }: Props) {
   return (
     <Card className="flex flex-col gap-3">
       <div>
-        <div className="font-bold">Chụp ảnh món ăn</div>
-        <p className="mt-1 text-sm text-muted">AI ước lượng calo và macros. Bạn có thể chỉnh lại trước khi lưu.</p>
+        <div className="font-bold">{t("scan.title")}</div>
+        <p className="mt-1 text-sm text-muted">{t("scan.intro")}</p>
       </div>
       <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-4 py-3.5 text-sm font-black text-accent-ink shadow-[0_0_24px_rgba(198,255,0,0.25)]">
-        Chụp / Tải ảnh món ăn
+        {t("scan.pick")}
         <input
           type="file"
           accept="image/*"

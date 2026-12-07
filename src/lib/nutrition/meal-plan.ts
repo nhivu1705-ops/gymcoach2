@@ -35,6 +35,7 @@ export interface Macro {
 export interface PlannedIngredient extends Macro {
   foodId: string;
   name: string;
+  nameEn: string;
   grams: number;
 }
 
@@ -42,7 +43,9 @@ export interface PlannedMeal extends Macro {
   slot: Slot;
   dishId: string;
   dishName: string;
+  dishNameEn: string;
   how: string;
+  howEn: string;
   scale: number;
   ingredients: PlannedIngredient[];
 }
@@ -95,7 +98,7 @@ export function buildMeal(dish: Dish, slot: Slot, scale: number): PlannedMeal {
   const ingredients: PlannedIngredient[] = dish.ingredients.map((i) => {
     const grams = roundGrams(i.grams * scale);
     const m = ingredientMacro(i.foodId, grams);
-    return { foodId: i.foodId, name: FOODS[i.foodId].name, grams, ...m };
+    return { foodId: i.foodId, name: FOODS[i.foodId].name, nameEn: FOODS[i.foodId].nameEn ?? FOODS[i.foodId].name, grams, ...m };
   });
   const sum = ingredients.reduce(
     (s, i) => ({ kcal: s.kcal + i.kcal, protein: s.protein + i.protein, carbs: s.carbs + i.carbs, fat: s.fat + i.fat }),
@@ -105,7 +108,9 @@ export function buildMeal(dish: Dish, slot: Slot, scale: number): PlannedMeal {
     slot,
     dishId: dish.id,
     dishName: dish.name,
+    dishNameEn: dish.nameEn ?? dish.name,
     how: dish.how,
+    howEn: dish.howEn ?? dish.how,
     scale,
     ingredients,
     kcal: Math.round(sum.kcal),

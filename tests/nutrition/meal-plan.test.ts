@@ -22,6 +22,16 @@ describe("dữ liệu món ăn", () => {
   });
 });
 
+describe("bản tiếng Anh của dữ liệu", () => {
+  it("mọi món và thực phẩm đều có tên tiếng Anh, mọi món có cách nấu tiếng Anh", () => {
+    for (const d of DISHES) {
+      expect(d.nameEn, d.id).toBeTruthy();
+      expect(d.howEn, d.id).toBeTruthy();
+    }
+    for (const f of Object.values(FOODS)) expect(f.nameEn, f.id).toBeTruthy();
+  });
+});
+
 describe("generateDay", () => {
   it("cho mỗi bữa đúng một món, theo đúng thứ tự Sáng-Trưa-Phụ-Tối", () => {
     const day = generateDay(2000, mulberry32(7));
