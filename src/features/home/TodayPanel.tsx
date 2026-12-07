@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { useStoredValue } from "@/hooks/useStoredValue";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/i18n";
 import { EXERCISES } from "@/lib/pose/exercises";
 import {
   DAILY_KEY,
-  ENERGY_LABEL,
   ENERGY_VALUES,
   entryFor,
   isDailyEntryList,
@@ -21,7 +22,7 @@ import { freeDates, isMoves, moveSession, scheduledSessions, type Moves, type Sc
 import { shortVersion, SHORT_MINUTES } from "@/lib/daily/short";
 import { addDays } from "@/lib/program/calendar";
 import { isProgram, PROGRAM_KEY, programDayRoutine, type Program } from "@/lib/program/program";
-import { formatDayLabel, rangeLabel, weekDates, WEEKDAY_SHORT, dayStatus, type DayStatus } from "@/lib/home/week-strip";
+import { formatDayLabel, rangeLabel, weekDates, dayStatus, type DayStatus } from "@/lib/home/week-strip";
 import { HISTORY_KEY, isSessionRecord, localDateKey, summarizeSession, type SessionRecord } from "@/lib/progress/history";
 import { isRoutineList, ROUTINES_KEY, type Routine } from "@/lib/routine/routine";
 
@@ -41,17 +42,20 @@ const STATUS_DOT: Record<DayStatus, string> = {
   rest: "bg-muted",
   none: "bg-border",
 };
-const STATUS_TEXT: Record<DayStatus, string> = {
-  done: "Đã tập",
-  planned: "Có lịch",
-  missed: "Lỡ lịch",
-  rest: "Nghỉ",
-  none: "",
+const STATUS_TEXT: Record<DayStatus, MessageKey | null> = {
+  done: "today.status.done",
+  planned: "today.status.planned",
+  missed: "today.status.missed",
+  rest: "today.status.rest",
+  none: null,
 };
+const WD_KEYS: MessageKey[] = ["today.wd.0", "today.wd.1", "today.wd.2", "today.wd.3", "today.wd.4", "today.wd.5", "today.wd.6"];
+const ENERGY_KEY: Record<Energy, MessageKey> = { low: "today.energy.low", ok: "today.energy.ok", high: "today.energy.high" };
 
 /** Trang Hôm nay: dải lịch 7 ngày, thẻ chính theo ngày đang chọn, ghi nhanh, dời buổi và phiên bản 10 phút. */
 export function TodayPanel() {
   const router = useRouter();
+  const { t, locale } = useLocale();
   const today = useSyncExternalStore(noopSubscribe, () => localDateKey(new Date()), () => "");
   const [program] = useStoredValue<Program | null>(PROGRAM_KEY, isProgramOrNull, null);
   const [history] = useStoredValue<SessionRecord[]>(HISTORY_KEY, isHistoryList, EMPTY_HISTORY);
@@ -70,6 +74,10 @@ export function TodayPanel() {
   }
 
   const dates = weekDates(today, offset);
+  const statusLabel = (st: DayStatus) => {
+    const k = STATUS_TEXT[st];
+    return k ? t(k) : "";
+  };
   const selected = pickedDate ?? today;
   const sessions = scheduledSessions(program, moves);
   const byDate = new Map<string, ScheduledSession[]>();
@@ -110,46 +118,46 @@ export function TodayPanel() {
     const base = programDayRoutine(program, s.week, s.day);
     if (!short) return openRoutine(base);
     const items = shortVersion(program.weeks[s.week].days[s.day].items);
-    openRoutine({ ...base, id: `${base.id}-short`, name: `${base.name} · ${SHORT_MINUTES} phút`, items: items.map(({ exercise, sets, target, restSec }) => ({ exercise, sets, target, restSec })) });
+    openRoutine({ ...base, id: `${base.id}-short`, name: `${base.name} · ${t("today.minutes", { n: SHORT_MINUTES })}`, items: items.map(({ exercise, sets, target, restSec }) => ({ exercise, sets, target, restSec })) });
   };
 
   const moveSelected = (s: ScheduledSession, date: string) => {
     if (!date) return;
     if (freeDates(sessions, [date]).length === 0 && date !== s.date) {
-      setNotice(`${formatDayLabel(date)} đã có buổi theo lịch. Chọn ngày trống.`);
+      setNotice(t("today.notice.conflict", { day: formatDayLabel(date, locale) }));
       return;
     }
     setMoves(moveSession(moves, s.id, date, s.originalDate));
     setMoveTo(null);
-    setNotice(`Đã dời "${s.label}" sang ${formatDayLabel(date)}.`);
+    setNotice(t("today.notice.moved", { label: s.label, day: formatDayLabel(date, locale) }));
     setPickedDate(date);
   };
 
   const commitDuration = () => {
     const n = Number(durationText);
     if (!Number.isInteger(n) || n < 1 || n > 300) {
-      setNotice("Thời lượng từ 1 đến 300 phút.");
+      setNotice(t("today.notice.durationRange"));
       return;
     }
     saveEntry({ durationMin: n });
     setDurationText("");
-    setNotice("Đã lưu thời lượng.");
+    setNotice(t("today.notice.durationSaved"));
   };
 
   const suggestShort = suggestsShortVersion(selectedEntry?.energy ?? null);
   const freeAfter = freeDates(sessions, [addDays(selected, 1), addDays(selected, 2)]);
 
   return (
-    <section aria-label="Lịch của bạn" className="flex flex-col gap-4">
+    <section aria-label={t("today.section")} className="flex flex-col gap-4">
       <div className="rounded-3xl border border-border bg-surface p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-sm font-bold">Lịch của bạn</div>
+            <div className="text-sm font-bold">{t("today.week.title")}</div>
             <div className="text-xs text-muted">{rangeLabel(dates)}</div>
           </div>
           <div className="flex gap-2">
-            <button type="button" aria-label="Tuần trước" onClick={() => setOffset(offset - 1)} className="tap-target rounded-xl border border-border px-3 font-bold">‹</button>
-            <button type="button" aria-label="Tuần sau" onClick={() => setOffset(offset + 1)} className="tap-target rounded-xl border border-border px-3 font-bold">›</button>
+            <button type="button" aria-label={t("today.prevWeek")} onClick={() => setOffset(offset - 1)} className="tap-target rounded-xl border border-border px-3 font-bold">‹</button>
+            <button type="button" aria-label={t("today.nextWeek")} onClick={() => setOffset(offset + 1)} className="tap-target rounded-xl border border-border px-3 font-bold">›</button>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-7 gap-1.5 md:gap-2">
@@ -162,7 +170,7 @@ export function TodayPanel() {
                 key={date}
                 type="button"
                 aria-pressed={isSel}
-                aria-label={`${WEEKDAY_SHORT[i]} ${dayNum}${STATUS_TEXT[st] ? `, ${STATUS_TEXT[st]}` : ""}`}
+                aria-label={`${t(WD_KEYS[i])} ${dayNum}${statusLabel(st) ? `, ${statusLabel(st)}` : ""}`}
                 onClick={() => {
                   setPickedDate(date);
                   setMoveTo(null);
@@ -172,7 +180,7 @@ export function TodayPanel() {
                   isSel ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"
                 }`}
               >
-                <span className="text-[11px] font-bold opacity-80">{WEEKDAY_SHORT[i]}</span>
+                <span className="text-[11px] font-bold opacity-80">{t(WD_KEYS[i])}</span>
                 <span className="text-lg font-black leading-none md:text-xl">{dayNum}</span>
                 <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-accent-ink" : STATUS_DOT[st]}`} />
               </button>
@@ -180,10 +188,10 @@ export function TodayPanel() {
           })}
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
-          <span>● Có lịch</span>
-          <span>● Đã tập</span>
-          <span>● Lỡ lịch</span>
-          <span>● Nghỉ</span>
+          <span>● {t("today.status.planned")}</span>
+          <span>● {t("today.status.done")}</span>
+          <span>● {t("today.status.missed")}</span>
+          <span>● {t("today.status.rest")}</span>
         </div>
       </div>
 
@@ -212,17 +220,17 @@ export function TodayPanel() {
       <div className="rounded-3xl border border-border bg-surface p-4 md:p-5">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-sm font-bold">Ghi nhanh</div>
-            <div className="text-xs text-muted">Năng lượng, ngày nghỉ, hoặc thời lượng bạn tự tập.</div>
+            <div className="text-sm font-bold">{t("today.log.title")}</div>
+            <div className="text-xs text-muted">{t("today.log.desc")}</div>
           </div>
           <button type="button" onClick={() => setShowLog(!showLog)} aria-expanded={showLog} className="tap-target rounded-xl border border-border px-4 text-sm font-bold">
-            {showLog ? "Đóng" : "Ghi"}
+            {showLog ? t("today.log.close") : t("today.log.open")}
           </button>
         </div>
         {showLog && (
           <div className="mt-4 flex flex-col gap-4">
             <div>
-              <div className="mb-2 text-xs font-bold text-muted">Năng lượng hôm nay</div>
+              <div className="mb-2 text-xs font-bold text-muted">{t("today.log.energy")}</div>
               <div className="grid grid-cols-3 gap-2">
                 {ENERGY_VALUES.map((e: Energy) => (
                   <button
@@ -232,7 +240,7 @@ export function TodayPanel() {
                     onClick={() => saveEntry({ energy: e })}
                     className={`tap-target rounded-xl border px-2 py-2 text-sm font-bold ${selectedEntry?.energy === e ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"}`}
                   >
-                    {ENERGY_LABEL[e]}
+                    {t(ENERGY_KEY[e])}
                   </button>
                 ))}
               </div>
@@ -244,12 +252,12 @@ export function TodayPanel() {
                 onClick={() => saveEntry({ restDay: !(selectedEntry?.restDay ?? false) })}
                 className={`tap-target rounded-xl border px-4 text-sm font-bold ${selectedEntry?.restDay ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface-2"}`}
               >
-                Ngày nghỉ
+                {t("today.log.restDay")}
               </button>
             </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="manual-duration" className="text-xs font-bold text-muted">
-                Thời lượng tự tập (phút){selectedEntry?.durationMin ? ` · đang ghi ${selectedEntry.durationMin} phút` : ""}
+                {t("today.log.duration")}{selectedEntry?.durationMin ? ` · ${t("today.log.durationNow", { n: selectedEntry.durationMin })}` : ""}
               </label>
               <div className="flex gap-2">
                 <input
@@ -257,11 +265,11 @@ export function TodayPanel() {
                   inputMode="numeric"
                   value={durationText}
                   onChange={(e) => setDurationText(e.target.value.replace(/\D/g, ""))}
-                  placeholder={selectedEntry?.durationMin ? String(selectedEntry.durationMin) : "vd: 25"}
+                  placeholder={selectedEntry?.durationMin ? String(selectedEntry.durationMin) : t("today.log.placeholder")}
                   className="tap-target min-w-0 flex-1 rounded-xl border border-border bg-surface-2 px-3 text-base outline-none focus:border-accent"
                 />
                 <button type="button" onClick={commitDuration} className="tap-target rounded-xl bg-accent px-5 text-sm font-black text-accent-ink">
-                  {selectedEntry?.durationMin ? "Sửa" : "Lưu"}
+                  {selectedEntry?.durationMin ? t("today.log.edit") : t("today.log.save")}
                 </button>
               </div>
             </div>
@@ -291,20 +299,21 @@ function SelectedDayCard(props: {
   onMove: (s: ScheduledSession, date: string) => void;
   freeAfter: string[];
 }) {
+  const { t, locale } = useLocale();
   const { selected, today } = props;
-  const label = selected === today ? "Hôm nay" : formatDayLabel(selected);
+  const label = selected === today ? t("today.todayLabel") : formatDayLabel(selected, locale);
 
   if (props.historyCount > 0 || props.manualMinutes !== null) {
     return (
       <div className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Kết quả · {label}</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("today.result.eyebrow", { label })}</div>
         <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
-          <Stat label="Buổi đã ghi" value={String(props.historyCount)} />
-          <Stat label="Rep chuẩn" value={String(props.totals.valid)} />
-          <Stat label="Form" value={props.totals.attempts ? `${props.formPct}%` : "—"} />
-          <Stat label="Thời lượng" value={props.manualMinutes !== null ? `${props.manualMinutes} phút` : "—"} />
+          <Stat label={t("today.stat.sessions")} value={String(props.historyCount)} />
+          <Stat label={t("today.stat.reps")} value={String(props.totals.valid)} />
+          <Stat label={t("today.stat.form")} value={props.totals.attempts ? `${props.formPct}%` : "—"} />
+          <Stat label={t("today.stat.duration")} value={props.manualMinutes !== null ? t("today.minutes", { n: props.manualMinutes }) : "—"} />
         </div>
-        {props.energy && <div className="text-sm text-muted">Năng lượng: {ENERGY_LABEL[props.energy]}</div>}
+        {props.energy && <div className="text-sm text-muted">{t("today.energyLine", { level: t(ENERGY_KEY[props.energy]) })}</div>}
         <NextLine next={props.nextSession} />
       </div>
     );
@@ -313,8 +322,8 @@ function SelectedDayCard(props: {
   if (props.restDay) {
     return (
       <div className="flex flex-col gap-2 rounded-3xl border border-border bg-surface p-5">
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Ngày nghỉ · {label}</div>
-        <p className="text-base font-semibold">Nghỉ cũng là một phần của tập luyện. Cơ bắp phục hồi trong lúc nghỉ.</p>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("today.restDay.eyebrow", { label })}</div>
+        <p className="text-base font-semibold">{t("today.restDay.body")}</p>
         <NextLine next={props.nextSession} />
       </div>
     );
@@ -329,33 +338,33 @@ function SelectedDayCard(props: {
           return (
             <div key={s.id} className="flex flex-col gap-4 rounded-3xl bg-ink-strong p-5 text-accent-ink md:p-6">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-cta">
-                Buổi theo lịch · Tuần {s.week + 1}{s.date !== s.originalDate ? " · đã dời" : ""}
+                {t("today.session.eyebrow", { week: s.week + 1 })}{s.date !== s.originalDate ? ` · ${t("today.session.moved")}` : ""}
               </div>
               <h2 className="text-2xl font-black leading-tight md:text-3xl">{s.label}</h2>
               <p className="text-sm opacity-80">
-                {names} · khoảng {day.estimatedMinutes} phút
+                {names} · {t("today.session.about", { n: day.estimatedMinutes })}
               </p>
               {props.suggestShort && (
-                <p className="rounded-xl bg-white/10 px-3 py-2 text-sm">Hôm nay bạn vừa sức. Gợi ý phiên bản {SHORT_MINUTES} phút để giữ nhịp.</p>
+                <p className="rounded-xl bg-white/10 px-3 py-2 text-sm">{t("today.short.hint", { n: SHORT_MINUTES })}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => props.onStart(s, false)} className="tap-target rounded-full bg-cta px-5 text-sm font-black text-cta-ink">
-                  Bắt đầu buổi này
+                  {t("today.session.start")}
                 </button>
                 <button type="button" onClick={() => props.onStart(s, true)} className="tap-target rounded-full border border-white/40 px-5 text-sm font-bold">
-                  Tôi chỉ có {SHORT_MINUTES} phút
+                  {t("today.short.button", { n: SHORT_MINUTES })}
                 </button>
                 <button type="button" onClick={() => props.setMoveTo(props.moveTo === s.id ? null : s.id)} className="tap-target rounded-full border border-white/40 px-5 text-sm font-bold">
-                  Dời sang ngày khác
+                  {t("today.session.move")}
                 </button>
               </div>
               {props.moveTo === s.id && (
                 <div className="flex flex-col gap-2 rounded-2xl bg-white/10 p-3 text-sm">
-                  <label htmlFor={`move-${s.id}`} className="font-bold">Chọn ngày trống</label>
+                  <label htmlFor={`move-${s.id}`} className="font-bold">{t("today.session.pickEmpty")}</label>
                   <div className="flex flex-wrap gap-2">
                     {props.freeAfter.map((d) => (
                       <button key={d} type="button" onClick={() => props.onMove(s, d)} className="tap-target rounded-xl bg-cta px-3 text-sm font-bold text-cta-ink">
-                        {formatDayLabel(d)}
+                        {formatDayLabel(d, locale)}
                       </button>
                     ))}
                   </div>
@@ -373,19 +382,19 @@ function SelectedDayCard(props: {
     <div className="relative flex flex-col gap-3 overflow-hidden rounded-3xl bg-ink-strong p-5 text-accent-ink md:p-6">
       {/* Ảnh tập luyện ánh sáng ấm: đặt file tại public/images/hero-training.jpg. Thiếu file thì nền xanh rêu vẫn hiện. */}
       <div className="relative flex flex-col gap-3">
-      <div className="text-xs font-bold uppercase tracking-[0.2em] text-cta">Lộ trình cá nhân · {label}</div>
+      <div className="text-xs font-bold uppercase tracking-[0.2em] text-cta">{t("today.plan.eyebrow", { label })}</div>
       <h2 className="text-2xl font-black leading-tight md:text-3xl">
-        {props.program ? "Hôm nay không có buổi theo lịch" : "Chọn nhịp tập của bạn"}
+        {props.program ? t("today.plan.noSession") : t("today.plan.pick")}
       </h2>
       <p className="text-sm opacity-80">
-        {props.program ? "Bạn có thể tập tự do hoặc dời một buổi về đây." : "Chọn mục tiêu và thời gian rảnh để có lộ trình 4 tuần phù hợp."}
+        {props.program ? t("today.plan.freeText") : t("today.plan.setupText")}
       </p>
       <div className="flex flex-wrap gap-2">
         <Link href="/lo-trinh" className="tap-target inline-flex items-center rounded-full bg-cta px-5 text-sm font-black text-cta-ink">
-          {props.program ? "Xem lộ trình" : "Thiết lập lịch tập"}
+          {props.program ? t("today.plan.viewPlan") : t("today.plan.setup")}
         </Link>
         <Link href="/coach" className="tap-target inline-flex items-center rounded-full border border-white/40 px-5 text-sm font-bold">
-          Tập thử
+          {t("today.plan.tryCoach")}
         </Link>
       </div>
       <NextLine next={props.nextSession} />
@@ -395,8 +404,9 @@ function SelectedDayCard(props: {
 }
 
 function NextLine({ next }: { next: ScheduledSession | null }) {
+  const { t, locale } = useLocale();
   if (!next) return null;
-  return <div className="text-sm opacity-80">Buổi kế tiếp: {next.label}, {formatDayLabel(next.date)}</div>;
+  return <div className="text-sm opacity-80">{t("today.nextLine", { label: next.label, day: formatDayLabel(next.date, locale) })}</div>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

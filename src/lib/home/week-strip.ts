@@ -13,6 +13,7 @@ export function weekDates(todayKey: string, offsetWeeks = 0): string[] {
 
 export const WEEKDAY_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] as const;
 const WEEKDAY_LONG = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const WEEKDAY_LONG_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["", "tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"];
 
 /** Ngày đầu, cuối của dải, dạng "30/11 – 6/12". */
@@ -32,10 +33,11 @@ export function formatDayHeader(dateKey: string): string {
 }
 
 /** Nhãn ngắn cho một ngày, ví dụ "Thứ Hai 7/12". */
-export function formatDayLabel(dateKey: string): string {
+export function formatDayLabel(dateKey: string, lang: "vi" | "en" = "vi"): string {
   const [y, m, d] = dateKey.split("-").map(Number);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return `${WEEKDAY_LONG[dow]} ${d}/${m}`;
+  const name = lang === "en" ? WEEKDAY_LONG_EN[dow] : WEEKDAY_LONG[dow];
+  return `${name} ${d}/${m}`;
 }
 
 /**
