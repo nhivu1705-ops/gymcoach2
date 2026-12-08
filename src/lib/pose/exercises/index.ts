@@ -21,6 +21,18 @@ import { TRICEP_DIP } from "./tricep-dip";
 import { CRUNCH } from "./crunch";
 import { STEP_UP } from "./step-up";
 import { PIKE_PUSHUP } from "./pike-pushup";
+import { BENCH_PRESS } from "./bench-press";
+import { LAT_PULLDOWN } from "./lat-pulldown";
+import { SEATED_CABLE_ROW } from "./seated-cable-row";
+import { HIP_THRUST } from "./hip-thrust";
+import { LEG_PRESS } from "./leg-press";
+import { PULL_UP } from "./pull-up";
+import { DIPS } from "./dips";
+import { TRICEPS_PUSHDOWN } from "./triceps-pushdown";
+import { OVERHEAD_TRICEPS_EXTENSION } from "./overhead-triceps-extension";
+import { BARBELL_ROW } from "./barbell-row";
+import { DEADLIFT } from "./deadlift";
+import { INVERTED_ROW } from "./inverted-row";
 import { CHAIR_POSE } from "./chair-pose";
 import { WARRIOR_TWO } from "./warrior-two";
 import { DOWNWARD_DOG } from "./downward-dog";
@@ -84,6 +96,18 @@ export const BASE_EXERCISES = {
   "hip-flexor-stretch": HIP_FLEXOR_STRETCH,
   "quad-stretch": QUAD_STRETCH,
   "knee-to-chest": KNEE_TO_CHEST,
+  "bench-press": BENCH_PRESS,
+  "lat-pulldown": LAT_PULLDOWN,
+  "seated-cable-row": SEATED_CABLE_ROW,
+  "hip-thrust": HIP_THRUST,
+  "leg-press": LEG_PRESS,
+  "pull-up": PULL_UP,
+  "dips": DIPS,
+  "triceps-pushdown": TRICEPS_PUSHDOWN,
+  "overhead-triceps-extension": OVERHEAD_TRICEPS_EXTENSION,
+  "barbell-row": BARBELL_ROW,
+  "deadlift": DEADLIFT,
+  "inverted-row": INVERTED_ROW,
   "single-leg-squat": SINGLE_LEG_SQUAT,
   "reverse-lunge": REVERSE_LUNGE,
   "split-squat": SPLIT_SQUAT,

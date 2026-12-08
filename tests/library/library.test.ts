@@ -27,6 +27,7 @@ describe("dữ liệu thư viện", () => {
         "zottman-curl", "front-raise", "dumbbell-row", "dumbbell-floor-press", "side-plank",
         "chair-pose", "warrior-two", "downward-dog", "child-pose", "seated-forward-fold",
         "hip-flexor-stretch", "quad-stretch", "knee-to-chest",
+        "bench-press", "lat-pulldown", "seated-cable-row", "hip-thrust", "leg-press", "pull-up", "dips", "triceps-pushdown", "overhead-triceps-extension", "barbell-row", "deadlift", "inverted-row",
       ].sort(),
     );
     for (const id of ai) expect(id in AI_EXERCISES).toBe(true);
