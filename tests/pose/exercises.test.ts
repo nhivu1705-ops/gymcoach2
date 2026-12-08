@@ -19,7 +19,7 @@ describe("cấu hình bài tập", () => {
   it("mã bài tập duy nhất và tra cứu được", () => {
     expect(getExercise("squat").name).toBe("Squat");
     expect(getExercise("pushup").name).toBe("Push-up");
-    expect(Object.keys(EXERCISES)).toHaveLength(71);
+    expect(Object.keys(EXERCISES)).toHaveLength(113);
   });
 
   it("phát hiện cấu hình sai: thiếu primary, ngưỡng đảo, lỗi trỏ tới chỉ số không có", () => {

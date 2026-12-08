@@ -45,7 +45,8 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "calf-raise", nameVi: "Nhón gót", nameEn: "Calf raise", group: "legs", primary: ["Bắp chân"], secondary: ["Cổ chân"],
-    difficulty: "basic", equipment: [], aiSupported: false,
+    difficulty: "basic", equipment: [], aiSupported: true,
+    cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ vai, hông, gối và cổ chân.",
     summary: "Bài đơn giản cho bắp chân, làm được mọi lúc.",
     steps: ["Đứng thẳng, hai chân rộng bằng hông, tay vịn nhẹ vào tường.", "Nhón gót lên cao nhất có thể.", "Hạ gót xuống chậm, không để gót chạm hẳn sàn."],
     mistakes: ["Nhón nhanh và giật.", "Dồn trọng tâm ra mép ngoài bàn chân."],
@@ -84,7 +85,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "burpee", nameVi: "Burpee", nameEn: "Burpee", group: "fullbody", primary: ["Toàn thân"], secondary: ["Ngực", "Chân", "Tim mạch"],
-    difficulty: "advanced", equipment: [], aiSupported: false,
+    difficulty: "advanced", equipment: [], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ cả người từ vai đến cổ chân.",
     summary: "Bài kết hợp toàn thân, đốt năng lượng nhanh.",
     steps: ["Đứng thẳng, ngồi xổm xuống và đặt hai tay xuống sàn.", "Đưa chân về phía sau thành tư thế chống đẩy, có thể hạ người xuống.", "Đưa chân về sát tay, đứng dậy và nhảy lên."],
@@ -92,7 +93,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "superman", nameVi: "Siêu nhân", nameEn: "Superman", group: "chest_back", primary: ["Lưng dưới", "Lưng giữa"], secondary: ["Mông"],
-    difficulty: "basic", equipment: [], aiSupported: false,
+    difficulty: "basic", equipment: [], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang khi nằm sấp, thấy rõ cả thân.",
     summary: "Tăng sức khỏe cho cơ lưng và cơ dựng sống.",
     steps: ["Nằm sấp, hai tay duỗi thẳng về phía trước.", "Nâng tay, ngực và chân khỏi sàn cùng lúc.", "Giữ 2 giây rồi hạ xuống chậm."],

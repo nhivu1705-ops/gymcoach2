@@ -16,22 +16,7 @@ describe("dữ liệu thư viện", () => {
 
   it("các bài đánh dấu AI đều có cấu hình chấm form, mã khớp với thư viện", () => {
     const ai = EXERCISES.filter((e) => e.aiSupported).map((e) => e.id).sort();
-    expect(ai).toEqual(
-      [
-        "bicep-curl", "donkey-kick", "glute-bridge", "high-knees", "jumping-jack", "lateral-raise", "lunge",
-        "lying-leg-raise", "overhead-press", "plank", "pushup", "romanian-deadlift", "side-leg-raise", "squat",
-        "sumo-squat", "wall-sit", "chair-squat", "tricep-dip",
-        "crunch", "step-up", "pike-pushup",
-        "single-leg-squat", "reverse-lunge", "split-squat", "single-leg-bridge", "single-leg-rdl",
-        "decline-push-up", "close-grip-push-up", "kneeling-push-up", "hammer-curl", "concentration-curl",
-        "zottman-curl", "front-raise", "dumbbell-row", "dumbbell-floor-press", "side-plank",
-        "chair-pose", "warrior-two", "downward-dog", "child-pose", "seated-forward-fold",
-        "hip-flexor-stretch", "quad-stretch", "knee-to-chest",
-        "bench-press", "lat-pulldown", "seated-cable-row", "hip-thrust", "leg-press", "pull-up", "dips", "triceps-pushdown", "overhead-triceps-extension", "barbell-row", "deadlift", "inverted-row",
-        "incline-push-up", "cossack-squat", "dead-bug", "mountain-climber", "tree-pose", "calf-stretch", "triangle-pose",
-        "incline-dumbbell-press", "neutral-grip-dumbbell-press", "arnold-press", "dumbbell-fly", "incline-dumbbell-fly", "rear-delt-fly", "upright-row", "triceps-kickback",
-      ].sort(),
-    );
+    expect(ai).toHaveLength(EXERCISES.length);
     for (const id of ai) expect(id in AI_EXERCISES).toBe(true);
   });
 

@@ -45,6 +45,48 @@ import { MOUNTAIN_CLIMBER } from "./mountain-climber";
 import { TREE_POSE } from "./tree-pose";
 import { CALF_STRETCH } from "./calf-stretch";
 import { TRIANGLE_POSE } from "./triangle-pose";
+import { BURPEE } from "./burpee";
+import { SISSY_SQUAT } from "./sissy-squat";
+import { ARCHER_PUSH_UP } from "./archer-push-up";
+import { KETTLEBELL_SWING } from "./kettlebell-swing";
+import { CABLE_CRUNCH } from "./cable-crunch";
+import { FACE_PULL } from "./face-pull";
+import { ABS_WHEEL } from "./ab-wheel";
+import { CABLE_CROSSOVER } from "./cable-crossover";
+import { BULGARIAN_SPLIT_SQUAT } from "./bulgarian-split-squat";
+import { LATERAL_LUNGE } from "./lateral-lunge";
+import { CURTSY_LUNGE } from "./curtsy-lunge";
+import { DUMBBELL_PULLOVER } from "./dumbbell-pullover";
+import { CUBAN_PRESS } from "./cuban-press";
+import { SIDE_LYING_REAR_DELT_RAISE } from "./side-lying-rear-delt-raise";
+import { CHEST_SUPPORTED_ROW } from "./chest-supported-row";
+import { SPIDER_CURL } from "./spider-curl";
+import { SCAPTION_RAISE } from "./scaption-raise";
+import { DUMBBELL_SNATCH } from "./dumbbell-snatch";
+import { INCLINE_DUMBBELL_CURL } from "./incline-dumbbell-curl";
+import { TOWEL_DOOR_ROW } from "./towel-door-row";
+import { PRONE_PULLDOWN } from "./prone-pulldown";
+import { CALF_RAISE } from "./calf-raise";
+import { CAT_COW } from "./cat-cow";
+import { COBRA } from "./cobra";
+import { PIGEON_POSE } from "./pigeon-pose";
+import { BIRD_DOG } from "./bird-dog";
+import { RUSSIAN_TWIST } from "./russian-twist";
+import { PLANK_SHOULDER_TAP } from "./plank-shoulder-tap";
+import { BODY_UP } from "./body-up";
+import { TOWEL_CURL } from "./towel-curl";
+import { FARMERS_CARRY } from "./farmers-carry";
+import { OVERHEAD_CARRY } from "./overhead-carry";
+import { WRIST_CURL } from "./wrist-curl";
+import { DUMBBELL_SHRUG } from "./dumbbell-shrug";
+import { DUMBBELL_SIDE_BEND } from "./dumbbell-side-bend";
+import { REVERSE_HYPER } from "./reverse-hyper";
+import { PRONE_Y_RAISE } from "./prone-y-raise";
+import { BRISK_WALK } from "./brisk-walk";
+import { JUMP_ROPE } from "./jump-rope";
+import { STATIONARY_CYCLING } from "./stationary-cycling";
+import { SCAPULA_PUSH_UP_HOLD } from "./scapula-push-up";
+import { SUPERMAN } from "./superman";
 import { INCLINE_DUMBBELL_PRESS } from "./incline-dumbbell-press";
 import { NEUTRAL_GRIP_DUMBBELL_PRESS } from "./neutral-grip-dumbbell-press";
 import { ARNOLD_PRESS } from "./arnold-press";
@@ -145,6 +187,48 @@ export const BASE_EXERCISES = {
   "tree-pose": TREE_POSE,
   "calf-stretch": CALF_STRETCH,
   "triangle-pose": TRIANGLE_POSE,
+  "burpee": BURPEE,
+  "sissy-squat": SISSY_SQUAT,
+  "archer-push-up": ARCHER_PUSH_UP,
+  "kettlebell-swing": KETTLEBELL_SWING,
+  "cable-crunch": CABLE_CRUNCH,
+  "face-pull": FACE_PULL,
+  "ab-wheel": ABS_WHEEL,
+  "cable-crossover": CABLE_CROSSOVER,
+  "bulgarian-split-squat": BULGARIAN_SPLIT_SQUAT,
+  "lateral-lunge": LATERAL_LUNGE,
+  "curtsy-lunge": CURTSY_LUNGE,
+  "dumbbell-pullover": DUMBBELL_PULLOVER,
+  "cuban-press": CUBAN_PRESS,
+  "side-lying-rear-delt-raise": SIDE_LYING_REAR_DELT_RAISE,
+  "chest-supported-row": CHEST_SUPPORTED_ROW,
+  "spider-curl": SPIDER_CURL,
+  "scaption-raise": SCAPTION_RAISE,
+  "dumbbell-snatch": DUMBBELL_SNATCH,
+  "incline-dumbbell-curl": INCLINE_DUMBBELL_CURL,
+  "towel-door-row": TOWEL_DOOR_ROW,
+  "prone-pulldown": PRONE_PULLDOWN,
+  "calf-raise": CALF_RAISE,
+  "cat-cow": CAT_COW,
+  "cobra": COBRA,
+  "pigeon-pose": PIGEON_POSE,
+  "bird-dog": BIRD_DOG,
+  "russian-twist": RUSSIAN_TWIST,
+  "plank-shoulder-tap": PLANK_SHOULDER_TAP,
+  "body-up": BODY_UP,
+  "towel-curl": TOWEL_CURL,
+  "farmers-carry": FARMERS_CARRY,
+  "overhead-carry": OVERHEAD_CARRY,
+  "wrist-curl": WRIST_CURL,
+  "dumbbell-shrug": DUMBBELL_SHRUG,
+  "dumbbell-side-bend": DUMBBELL_SIDE_BEND,
+  "reverse-hyper": REVERSE_HYPER,
+  "prone-y-raise": PRONE_Y_RAISE,
+  "brisk-walk": BRISK_WALK,
+  "jump-rope": JUMP_ROPE,
+  "stationary-cycling": STATIONARY_CYCLING,
+  "scapula-push-up": SCAPULA_PUSH_UP_HOLD,
+  "superman": SUPERMAN,
   "incline-dumbbell-press": INCLINE_DUMBBELL_PRESS,
   "neutral-grip-dumbbell-press": NEUTRAL_GRIP_DUMBBELL_PRESS,
   "arnold-press": ARNOLD_PRESS,
