@@ -42,6 +42,9 @@ import { INCLINE_PUSH_UP } from "./incline-push-up";
 import { COSSACK_SQUAT } from "./cossack-squat";
 import { DEAD_BUG } from "./dead-bug";
 import { MOUNTAIN_CLIMBER } from "./mountain-climber";
+import { TREE_POSE } from "./tree-pose";
+import { CALF_STRETCH } from "./calf-stretch";
+import { TRIANGLE_POSE } from "./triangle-pose";
 import { HIP_FLEXOR_STRETCH } from "./hip-flexor-stretch";
 import { QUAD_STRETCH } from "./quad-stretch";
 import { KNEE_TO_CHEST } from "./knee-to-chest";
@@ -131,6 +134,9 @@ export const BASE_EXERCISES = {
   "cossack-squat": COSSACK_SQUAT,
   "dead-bug": DEAD_BUG,
   "mountain-climber": MOUNTAIN_CLIMBER,
+  "tree-pose": TREE_POSE,
+  "calf-stretch": CALF_STRETCH,
+  "triangle-pose": TRIANGLE_POSE,
 } satisfies Record<string, ExerciseConfig>;
 
 export type ExerciseId = keyof typeof BASE_EXERCISES;
