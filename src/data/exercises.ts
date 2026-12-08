@@ -68,7 +68,7 @@ const BASE_LIBRARY: Exercise[] = [
   },
   {
     id: "mountain-climber", nameVi: "Leo núi", nameEn: "Mountain climber", group: "core", primary: ["Bụng", "Vai"], secondary: ["Chân", "Tim mạch"],
-    difficulty: "intermediate", equipment: [], aiSupported: false,
+    difficulty: "intermediate", equipment: [], aiSupported: true,
     cameraAngle: "side", cameraTip: "Đặt camera nhìn ngang, thấy rõ cả người từ vai đến cổ chân.",
     summary: "Kết hợp cơ lõi và nhịp tim, phù hợp cho bài tập cường độ cao.",
     steps: ["Vào tư thế chống đẩy, tay thẳng và vai nằm ngay trên tay.", "Đưa một đầu gối về phía ngực, rồi đổi chân nhanh.", "Giữ hông thấp và thân thẳng suốt bài."],

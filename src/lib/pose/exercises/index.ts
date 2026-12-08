@@ -38,6 +38,10 @@ import { WARRIOR_TWO } from "./warrior-two";
 import { DOWNWARD_DOG } from "./downward-dog";
 import { CHILD_POSE } from "./child-pose";
 import { SEATED_FORWARD_FOLD } from "./seated-forward-fold";
+import { INCLINE_PUSH_UP } from "./incline-push-up";
+import { COSSACK_SQUAT } from "./cossack-squat";
+import { DEAD_BUG } from "./dead-bug";
+import { MOUNTAIN_CLIMBER } from "./mountain-climber";
 import { HIP_FLEXOR_STRETCH } from "./hip-flexor-stretch";
 import { QUAD_STRETCH } from "./quad-stretch";
 import { KNEE_TO_CHEST } from "./knee-to-chest";
@@ -123,6 +127,10 @@ export const BASE_EXERCISES = {
   "dumbbell-row": DUMBBELL_ROW,
   "dumbbell-floor-press": DUMBBELL_FLOOR_PRESS,
   "side-plank": SIDE_PLANK,
+  "incline-push-up": INCLINE_PUSH_UP,
+  "cossack-squat": COSSACK_SQUAT,
+  "dead-bug": DEAD_BUG,
+  "mountain-climber": MOUNTAIN_CLIMBER,
 } satisfies Record<string, ExerciseConfig>;
 
 export type ExerciseId = keyof typeof BASE_EXERCISES;
