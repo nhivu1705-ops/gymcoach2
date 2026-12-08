@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, groceryList, weekPlans } from "@/lib/nutrition/grocery";
+import { addManualItem, formatAmount, groceryList, removeManualItem, weekPlans } from "@/lib/nutrition/grocery";
 
 describe("đổi đơn vị khi mua", () => {
   it("trứng đổi sang số quả, khối lượng lớn đổi sang kg", () => {
@@ -28,5 +28,24 @@ describe("danh sách đi chợ", () => {
   });
   it("kết quả ổn định với cùng mục tiêu và hạt giống", () => {
     expect(groceryList(weekPlans(2000, 3, 1))).toEqual(groceryList(weekPlans(2000, 3, 1)));
+  });
+});
+
+describe("thêm và xoá món tự nhập", () => {
+  it("thêm món, bỏ khoảng trắng thừa, không đổi mảng gốc", () => {
+    const base = [{ id: "a", name: "Sữa", amount: "1 hộp" }];
+    const next = addManualItem(base, "  Sữa chua  ", " 2 hộp ", "b");
+    expect(next).toEqual([{ id: "a", name: "Sữa", amount: "1 hộp" }, { id: "b", name: "Sữa chua", amount: "2 hộp" }]);
+    expect(base).toHaveLength(1);
+  });
+  it("tên trống hoặc toàn khoảng trắng không thêm gì", () => {
+    expect(addManualItem([], "   ", "2 gói", "x")).toEqual([]);
+  });
+  it("món không ghi số lượng vẫn được thêm, số lượng để trống", () => {
+    expect(addManualItem([], "Muối", "", "x")).toEqual([{ id: "x", name: "Muối", amount: "" }]);
+  });
+  it("xoá đúng món theo id", () => {
+    const list = [{ id: "a", name: "A", amount: "" }, { id: "b", name: "B", amount: "" }];
+    expect(removeManualItem(list, "a")).toEqual([{ id: "b", name: "B", amount: "" }]);
   });
 });

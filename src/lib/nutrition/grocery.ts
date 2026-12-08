@@ -46,6 +46,24 @@ export function groceryList(plans: readonly DayPlan[]): GroceryItem[] {
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
 }
 
+/** Món tự thêm khi đi chợ, không lấy từ thực đơn. */
+export interface ManualGroceryItem {
+  id: string;
+  name: string;
+  amount: string;
+}
+
+/** Thêm món mới. Tên trống hoặc chỉ có khoảng trắng thì giữ nguyên danh sách. Không đổi mảng gốc. */
+export function addManualItem(items: readonly ManualGroceryItem[], name: string, amount: string, id: string): ManualGroceryItem[] {
+  const trimmed = name.trim();
+  if (trimmed === "") return [...items];
+  return [...items, { id, name: trimmed, amount: amount.trim() }];
+}
+
+export function removeManualItem(items: readonly ManualGroceryItem[], id: string): ManualGroceryItem[] {
+  return items.filter((it) => it.id !== id);
+}
+
 /** Thực đơn nhiều ngày từ một mục tiêu calo, cùng hạt giống để lần nào cũng ra cùng danh sách. */
 export function weekPlans(targetKcal: number, days: number, seed = 1, goals?: MacroGoals): DayPlan[] {
   return Array.from({ length: days }, (_, i) => generateDay(targetKcal, mulberry32(seed + i * 7919), [], goals));
