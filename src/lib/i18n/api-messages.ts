@@ -3,6 +3,12 @@
 import type { MessageKey } from "./messages";
 
 const API_MESSAGE_KEY: Record<string, MessageKey> = {
+  "Đăng nhập để dùng ước lượng công thức.": "api.recipeLogin",
+  "Hôm nay bạn đã hết lượt ước lượng món. Thử lại vào ngày mai.": "api.recipeLimit",
+  "Chưa cấu hình khoá AI trên máy chủ.": "api.noAiKeyShort",
+  "Nhập tên món ăn cụ thể, tối đa 80 ký tự.": "api.recipeName",
+  "Đây không giống tên món ăn. Thử nhập tên món cụ thể hơn.": "api.recipeNotFood",
+  "AI trả về kết quả không đọc được. Thử lại sau ít phút.": "api.recipeAiBad",
   "Chưa đăng nhập.": "api.auth",
   "Hôm nay bạn đã hết lượt chat với PT. Thử lại vào ngày mai.": "api.chatLimit",
   "Dữ liệu không đúng định dạng.": "api.badFormat",

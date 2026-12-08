@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { addManualItem, groceryList, removeManualItem, weekPlans, type GroceryItem, type ManualGroceryItem } from "@/lib/nutrition/grocery";
 import type { MacroGoals } from "@/lib/nutrition/meal-plan";
+import { DishRecipeCard } from "./DishRecipeCard";
 
 // Gom nguyên liệu từ thực đơn 3 hoặc 7 ngày. Danh sách chỉ giữ trên màn hình, không lưu.
 export function GroceryCard({ kcal, goals }: { kcal: number | null; goals?: MacroGoals }) {
@@ -29,6 +30,11 @@ export function GroceryCard({ kcal, goals }: { kcal: number | null; goals?: Macr
     setManualName("");
     setManualAmount("");
   };
+  // Nguyên liệu từ ước lượng AI được thêm như mục tự nhập, để tick và xoá giống các mục khác
+  const addRecipeItems = (picked: { name: string; amount: string }[]) => {
+    const stamp = Date.now();
+    setManual((cur) => picked.reduce((acc, it, i) => addManualItem(acc, it.name, it.amount, `r${stamp}-${i}`), cur));
+  };
   const removeManual = (id: string) => {
     setManual((cur) => removeManualItem(cur, id));
     setChecked((cur) => {
@@ -46,6 +52,7 @@ export function GroceryCard({ kcal, goals }: { kcal: number | null; goals?: Macr
     });
 
   return (
+    <div className="flex flex-col gap-4">
     <Card className="flex flex-col gap-4">
       <div>
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("grocery.title")}</div>
@@ -134,5 +141,7 @@ export function GroceryCard({ kcal, goals }: { kcal: number | null; goals?: Macr
         </ul>
       )}
     </Card>
+    <DishRecipeCard onAddItems={addRecipeItems} />
+    </div>
   );
 }
