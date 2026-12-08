@@ -67,4 +67,7 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "dumbbell-side-bend": "/exercises/dumbbell-side-bend.webp",
   "dumbbell-pullover": "/exercises/dumbbell-pullover.webp",
   "single-leg-rdl": "/exercises/single-leg-rdl.webp",
+  "rear-delt-fly": "/exercises/rear-delt-fly.webp",
+  "upright-row": "/exercises/upright-row.webp",
+  "incline-dumbbell-press": "/exercises/incline-dumbbell-press.webp",
 };
