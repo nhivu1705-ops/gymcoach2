@@ -48,6 +48,13 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
 
   return (
     <>
+      {/* Thanh trên cùng giữ tên trang và lối vào trợ lý khi cuộn. pr-16 chừa chỗ cho nút ngôn ngữ trên điện thoại */}
+      <div className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-border bg-surface/90 py-3 pl-5 pr-16 backdrop-blur-xl md:px-8">
+        <span className="text-sm font-bold">{t("dash.title")}</span>
+        <Link href="/chat" className="tap-target inline-flex items-center text-sm font-bold text-accent">
+          {t("nav.chat")}
+        </Link>
+      </div>
       <PageHeader
         eyebrow={t("dash.eyebrowToday", { focus: plan.focusLabel })}
         title={t("dash.title")}
@@ -107,15 +114,16 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
   );
 }
 
-// Thẻ hero đầu trang: buổi hôm nay, nút vào tập và đường tắt đổi mục tiêu, cùng bố cục với bản Studio
+// Banner đầu trang kiểu Studio: chữ bên trái trên nền tối, ảnh minh họa mờ dần sang phải
 function HeroCard({ plan, onboarding }: { plan: DailyPlan; onboarding: Onboarding }) {
   const { t } = useLocale();
-  const first = plan.items[0];
   return (
-    <section aria-label={t("dash.title")} className="flex flex-col gap-4 rounded-3xl bg-ink-strong p-5 text-accent-ink md:flex-row md:items-center md:justify-between md:p-8">
-      <div className="flex min-w-0 flex-col gap-3">
+    <section aria-label={t("dash.title")} className="relative overflow-hidden rounded-3xl bg-ink-strong text-accent-ink">
+      <div aria-hidden className="absolute inset-0 bg-cover bg-right" style={{ backgroundImage: "url(/library/banner.webp)" }} />
+      <div aria-hidden className="absolute inset-0 bg-linear-to-r from-ink-strong via-ink-strong/85 to-ink-strong/10" />
+      <div className="relative flex min-h-64 flex-col justify-center gap-4 p-6 md:min-h-80 md:max-w-2xl md:p-10">
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-cta">{t("dash.eyebrowToday", { focus: plan.focusLabel })}</div>
-        <div className="text-3xl font-black leading-tight tracking-tight md:text-4xl">{plan.focusLabel}</div>
+        <div className="text-3xl font-black leading-tight tracking-tight md:text-5xl">{plan.focusLabel}</div>
         <p className="text-sm opacity-80">
           {t("dash.today.line", { minutes: plan.totalMinutes, n: plan.items.length })}
           {onboarding.name ? ` · ${t("dash.greet", { name: onboarding.name }).trim()}` : ""}
@@ -124,16 +132,11 @@ function HeroCard({ plan, onboarding }: { plan: DailyPlan; onboarding: Onboardin
           <Link href="/coach" className="tap-target inline-flex items-center rounded-full bg-cta px-5 text-sm font-black text-cta-ink transition-transform active:scale-[0.98]">
             {t("dash.startWorkout")}
           </Link>
-          <Link href="/onboarding" className="text-sm font-semibold text-cta hover:underline">
+          <Link href="/onboarding" className="tap-target inline-flex items-center rounded-full border border-white/40 px-5 text-sm font-bold">
             {t("dash.tip.change")}
           </Link>
         </div>
       </div>
-      {first && (
-        <div className="w-40 shrink-0 self-center md:w-56">
-          <PoseFigure exerciseId={first.exercise} label={EXERCISES[first.exercise].name} compact />
-        </div>
-      )}
     </section>
   );
 }
