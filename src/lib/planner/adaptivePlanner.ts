@@ -20,9 +20,9 @@ export const CLUSTER_LABEL: Record<Cluster, string> = {
 
 /** Bài AI thuộc cụm nào. Kiểu Record bắt buộc đủ mọi bài: thêm bài AI mới thì phải khai báo cụm ở đây. */
 export const CLUSTER_MEMBERS: Record<Cluster, readonly ExerciseId[]> = {
-  lower: ["squat", "sumo-squat", "lunge", "step-up", "chair-squat", "wall-sit", "glute-bridge", "romanian-deadlift", "donkey-kick", "side-leg-raise", "single-leg-squat", "reverse-lunge", "split-squat", "single-leg-bridge", "single-leg-rdl"],
-  upper: ["pushup", "pike-pushup", "tricep-dip", "overhead-press", "lateral-raise", "bicep-curl", "decline-push-up", "close-grip-push-up", "kneeling-push-up", "hammer-curl", "concentration-curl", "zottman-curl", "front-raise", "dumbbell-row", "dumbbell-floor-press"],
-  core: ["plank", "crunch", "lying-leg-raise", "side-plank"],
+  lower: ["squat", "sumo-squat", "lunge", "step-up", "chair-squat", "wall-sit", "glute-bridge", "romanian-deadlift", "donkey-kick", "side-leg-raise", "single-leg-squat", "reverse-lunge", "split-squat", "single-leg-bridge", "single-leg-rdl", "chair-pose", "warrior-two", "hip-flexor-stretch", "quad-stretch"],
+  upper: ["pushup", "pike-pushup", "tricep-dip", "overhead-press", "lateral-raise", "bicep-curl", "decline-push-up", "close-grip-push-up", "kneeling-push-up", "hammer-curl", "concentration-curl", "zottman-curl", "front-raise", "dumbbell-row", "dumbbell-floor-press", "downward-dog"],
+  core: ["plank", "crunch", "lying-leg-raise", "side-plank", "child-pose", "seated-forward-fold", "knee-to-chest"],
   cardio: ["high-knees", "jumping-jack"],
 };
 

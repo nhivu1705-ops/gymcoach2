@@ -25,6 +25,8 @@ describe("dữ liệu thư viện", () => {
         "single-leg-squat", "reverse-lunge", "split-squat", "single-leg-bridge", "single-leg-rdl",
         "decline-push-up", "close-grip-push-up", "kneeling-push-up", "hammer-curl", "concentration-curl",
         "zottman-curl", "front-raise", "dumbbell-row", "dumbbell-floor-press", "side-plank",
+        "chair-pose", "warrior-two", "downward-dog", "child-pose", "seated-forward-fold",
+        "hip-flexor-stretch", "quad-stretch", "knee-to-chest",
       ].sort(),
     );
     for (const id of ai) expect(id in AI_EXERCISES).toBe(true);

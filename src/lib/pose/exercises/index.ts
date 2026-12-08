@@ -21,6 +21,14 @@ import { TRICEP_DIP } from "./tricep-dip";
 import { CRUNCH } from "./crunch";
 import { STEP_UP } from "./step-up";
 import { PIKE_PUSHUP } from "./pike-pushup";
+import { CHAIR_POSE } from "./chair-pose";
+import { WARRIOR_TWO } from "./warrior-two";
+import { DOWNWARD_DOG } from "./downward-dog";
+import { CHILD_POSE } from "./child-pose";
+import { SEATED_FORWARD_FOLD } from "./seated-forward-fold";
+import { HIP_FLEXOR_STRETCH } from "./hip-flexor-stretch";
+import { QUAD_STRETCH } from "./quad-stretch";
+import { KNEE_TO_CHEST } from "./knee-to-chest";
 import { SINGLE_LEG_SQUAT } from "./single-leg-squat";
 import { REVERSE_LUNGE } from "./reverse-lunge";
 import { SPLIT_SQUAT } from "./split-squat";
@@ -68,6 +76,14 @@ export const BASE_EXERCISES = {
   crunch: CRUNCH,
   "step-up": STEP_UP,
   "pike-pushup": PIKE_PUSHUP,
+  "chair-pose": CHAIR_POSE,
+  "warrior-two": WARRIOR_TWO,
+  "downward-dog": DOWNWARD_DOG,
+  "child-pose": CHILD_POSE,
+  "seated-forward-fold": SEATED_FORWARD_FOLD,
+  "hip-flexor-stretch": HIP_FLEXOR_STRETCH,
+  "quad-stretch": QUAD_STRETCH,
+  "knee-to-chest": KNEE_TO_CHEST,
   "single-leg-squat": SINGLE_LEG_SQUAT,
   "reverse-lunge": REVERSE_LUNGE,
   "split-squat": SPLIT_SQUAT,

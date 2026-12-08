@@ -51,6 +51,14 @@ export const EXERCISE_REGIONS: Record<ExerciseId, readonly RegionId[]> = {
   "dumbbell-row": ["back", "arms"],
   "dumbbell-floor-press": ["chest", "arms"],
   "side-plank": ["core"],
+  "chair-pose": ["legs", "hips"],
+  "warrior-two": ["legs", "hips"],
+  "downward-dog": ["back", "arms"],
+  "child-pose": ["back", "hips"],
+  "seated-forward-fold": ["back", "hips"],
+  "hip-flexor-stretch": ["hips", "legs"],
+  "quad-stretch": ["legs"],
+  "knee-to-chest": ["core", "hips"],
 };
 
 export type HeatLevel = "untrained" | "low" | "high";
