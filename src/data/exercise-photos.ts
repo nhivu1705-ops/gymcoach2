@@ -50,4 +50,5 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "cable-crossover": "/exercises/cable-crossover.webp",
   "pull-up": "/exercises/pull-up.webp",
   "leg-press": "/exercises/leg-press.webp",
+  "warrior-two": "/exercises/warrior-two.webp",
 };
