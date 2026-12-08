@@ -18,6 +18,7 @@ import { recordRep, type SetStats } from "@/lib/session/workout";
 import { validUnit, type SetPlan } from "@/lib/session/plan";
 import { drawSkeleton } from "./draw";
 import { speakVi, subscribeVoices, vietnameseVoiceAvailable } from "./speech";
+import { speakAi } from "./remoteVoice";
 import { cueSpeech } from "@/lib/voice/policy";
 import { useWakeLock } from "./useWakeLock";
 import { playSfx } from "./sfx";
@@ -171,8 +172,12 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       }
     };
 
+    // Ưu tiên giọng AI (Gemini, giống nhau trên mọi máy). Lỗi mạng hoặc trình duyệt chặn thì quay về giọng có sẵn.
     const speak = (u: { kind: string; text: string } | null, interrupt = false) => {
-      if (u && voiceRef.current) speakVi(u.text, { interrupt });
+      if (!u || !voiceRef.current) return;
+      void speakAi(u.text).then((ok) => {
+        if (!ok) speakVi(u.text, { interrupt });
+      });
     };
 
     // Đọc mọi lỗi đang có, lỗi nặng trước. Mỗi lỗi có cooldown riêng nên không bị đọc lặp mỗi frame.
