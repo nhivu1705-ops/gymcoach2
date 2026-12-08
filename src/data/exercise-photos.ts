@@ -85,4 +85,6 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "calf-stretch": "/exercises/calf-stretch.webp",
   "towel-door-row": "/exercises/towel-door-row.webp",
   "incline-dumbbell-curl": "/exercises/incline-dumbbell-curl.webp",
+  "scaption-raise": "/exercises/scaption-raise.webp",
+  "neutral-grip-dumbbell-press": "/exercises/neutral-grip-dumbbell-press.webp",
 };
