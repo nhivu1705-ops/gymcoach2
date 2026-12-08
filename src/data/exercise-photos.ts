@@ -74,4 +74,7 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "cuban-press": "/exercises/cuban-press.webp",
   "dumbbell-shrug": "/exercises/dumbbell-shrug.webp",
   "dumbbell-snatch": "/exercises/dumbbell-snatch.webp",
+  "spider-curl": "/exercises/spider-curl.webp",
+  "prone-y-raise": "/exercises/prone-y-raise.webp",
+  "plank-shoulder-tap": "/exercises/plank-shoulder-tap.webp",
 };
