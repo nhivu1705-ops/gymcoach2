@@ -403,7 +403,9 @@ function buildReason(r: ReasonInput): string {
     const lastOther = lastEventWhere(r.events, (e) => clusterOf(e.exercise) !== primary);
     const hoursOther = lastOther === null ? null : (r.at - lastOther.at) / HOUR_MS;
     const lastPrimary = lastAt(r.events, (e) => clusterOf(e.exercise) === primary);
-    if (weekly === 0 && lastPrimary === null) {
+    if (r.events.length === 0) {
+      sentences.push(`Buổi đầu của bạn: tập nhịp vừa phải để làm quen động tác, bắt đầu từ ${CLUSTER_LABEL[primary]}.`);
+    } else if (weekly === 0 && lastPrimary === null) {
       sentences.push(`Tuần này bạn chưa tập ${CLUSTER_LABEL[primary]} nhiều, buổi ${r.context.durationMinutes} phút này sẽ giúp cân bằng lại.`);
     } else if (lastOther !== null && hoursOther !== null && hoursOther < LATE_RECOVERY_HOURS) {
       const prevCluster = clusterOf(lastOther.exercise);

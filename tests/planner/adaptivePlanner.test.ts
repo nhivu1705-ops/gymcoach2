@@ -54,6 +54,12 @@ describe("nhóm cơ và điểm phục hồi", () => {
     expect(plan.reason).toContain("Chân & Mông");
   });
 
+  it("người chưa có lịch sử nào được gọi là buổi đầu, không nói là tuần này chưa tập", () => {
+    const plan = planDaily(input());
+    expect(plan.reason).toContain("Buổi đầu của bạn");
+    expect(plan.reason).not.toContain("Tuần này bạn chưa tập");
+  });
+
   it("cụm vừa tập trong 24 giờ không được chọn", () => {
     const plan = planDaily(input({ history: [session(3, ["squat", "lunge"])] }));
     expect(plan.primary).not.toBe("lower");

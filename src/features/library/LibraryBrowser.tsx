@@ -19,6 +19,7 @@ export function LibraryBrowser({ exercises }: { exercises: Exercise[] }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="sticky top-14 z-20 -mx-1 flex flex-col gap-3 bg-bg/95 px-1 py-2 backdrop-blur md:top-0">
       <label className="block">
         <span className="sr-only">{t("lib.search.label")}</span>
         <input
@@ -47,6 +48,7 @@ export function LibraryBrowser({ exercises }: { exercises: Exercise[] }) {
             </button>
           );
         })}
+      </div>
       </div>
 
       <p className="text-sm text-muted" aria-live="polite">

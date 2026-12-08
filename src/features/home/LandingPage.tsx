@@ -15,7 +15,7 @@ const JOURNEY = [
 export function LandingPage() {
   const { t } = useLocale();
   return (
-    <div className="flex flex-col gap-12 p-5 md:p-10">
+    <div className="flex flex-col gap-12 px-5 pb-5 pt-14 md:p-10">
       <section className="grid items-center gap-10 md:grid-cols-2">
         <div className="flex flex-col gap-6">
           <h1 className="text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">{t("landing.hero1")}</h1>
@@ -27,7 +27,7 @@ export function LandingPage() {
             <Link href="/auth" className="tap-target inline-flex items-center rounded-full border border-border px-6 text-base font-bold text-text">
               {t("landing.login")}
             </Link>
-            <Link href="/library" className="tap-target inline-flex items-center rounded-full px-6 text-base font-bold text-muted underline underline-offset-4">
+            <Link href="/library" className="tap-target inline-flex items-center px-0 text-base font-bold text-muted underline underline-offset-4">
               {t("landing.browse")}
             </Link>
           </div>
