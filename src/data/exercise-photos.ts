@@ -61,4 +61,10 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "single-leg-bridge": "/exercises/single-leg-bridge.webp",
   "split-squat": "/exercises/split-squat.webp",
   "dead-bug": "/exercises/dead-bug.webp",
+  "chest-supported-row": "/exercises/chest-supported-row.webp",
+  "front-raise": "/exercises/front-raise.webp",
+  "lateral-lunge": "/exercises/lateral-lunge.webp",
+  "dumbbell-side-bend": "/exercises/dumbbell-side-bend.webp",
+  "dumbbell-pullover": "/exercises/dumbbell-pullover.webp",
+  "single-leg-rdl": "/exercises/single-leg-rdl.webp",
 };
