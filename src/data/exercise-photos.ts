@@ -105,4 +105,11 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "curtsy-lunge": "/exercises/curtsy-lunge.webp",
   "sissy-squat": "/exercises/sissy-squat.webp",
   "inverted-row": "/exercises/inverted-row.webp",
+  "russian-twist": "/exercises/russian-twist.webp",
+  "side-plank": "/exercises/side-plank.webp",
+  "brisk-walk": "/exercises/brisk-walk.webp",
+  "jump-rope": "/exercises/jump-rope.webp",
+  "stationary-cycling": "/exercises/stationary-cycling.webp",
+  "overhead-carry": "/exercises/overhead-carry.webp",
+  "chair-pose": "/exercises/chair-pose.webp",
 };
