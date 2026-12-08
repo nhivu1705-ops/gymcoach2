@@ -59,6 +59,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
         }
       />
       <div className="flex flex-col gap-10 p-5 md:p-8">
+        <HeroCard plan={plan} onboarding={onboarding} />
         <TodayPanel />
         <Section id="sec-today" title={t("dash.sec.today")} hint={t("dash.sec.todayHint")}>
           {/* Thông báo lời khuyên khi có thay đổi tạm thời đang diễn ra. Lịch tập chưa tự đổi theo thông báo này. */}
@@ -103,6 +104,37 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
         </Section>
       </div>
     </>
+  );
+}
+
+// Thẻ hero đầu trang: buổi hôm nay, nút vào tập và đường tắt đổi mục tiêu, cùng bố cục với bản Studio
+function HeroCard({ plan, onboarding }: { plan: DailyPlan; onboarding: Onboarding }) {
+  const { t } = useLocale();
+  const first = plan.items[0];
+  return (
+    <section aria-label={t("dash.title")} className="flex flex-col gap-4 rounded-3xl bg-ink-strong p-5 text-accent-ink md:flex-row md:items-center md:justify-between md:p-8">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-cta">{t("dash.eyebrowToday", { focus: plan.focusLabel })}</div>
+        <div className="text-3xl font-black leading-tight tracking-tight md:text-4xl">{plan.focusLabel}</div>
+        <p className="text-sm opacity-80">
+          {t("dash.today.line", { minutes: plan.totalMinutes, n: plan.items.length })}
+          {onboarding.name ? ` · ${t("dash.greet", { name: onboarding.name }).trim()}` : ""}
+        </p>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <Link href="/coach" className="tap-target inline-flex items-center rounded-full bg-cta px-5 text-sm font-black text-cta-ink transition-transform active:scale-[0.98]">
+            {t("dash.startWorkout")}
+          </Link>
+          <Link href="/onboarding" className="text-sm font-semibold text-cta hover:underline">
+            {t("dash.tip.change")}
+          </Link>
+        </div>
+      </div>
+      {first && (
+        <div className="w-40 shrink-0 self-center md:w-56">
+          <PoseFigure exerciseId={first.exercise} label={EXERCISES[first.exercise].name} compact />
+        </div>
+      )}
+    </section>
   );
 }
 
