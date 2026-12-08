@@ -93,7 +93,7 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
         {EXERCISE_PHOTOS[e.id] ? (
           // Ảnh tĩnh đã nén trong public/, dùng img thường. Alt rỗng vì tên bài đã hiện ngay dưới.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={EXERCISE_PHOTOS[e.id]} alt="" className="h-full w-full object-cover" />
+          <img src={EXERCISE_PHOTOS[e.id]} alt="" className="h-full w-full object-cover object-top" />
         ) : hasFigure ? (
           <PoseFigure exerciseId={e.id} label={e.nameVi} compact />
         ) : (
