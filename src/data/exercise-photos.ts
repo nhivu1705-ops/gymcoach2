@@ -31,4 +31,13 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "tree-pose": "/exercises/tree-pose.webp",
   "pigeon-pose": "/exercises/pigeon-pose.webp",
   "seated-forward-fold": "/exercises/seated-forward-fold.webp",
+  "bird-dog": "/exercises/bird-dog.webp",
+  "triangle-pose": "/exercises/triangle-pose.webp",
+  "hip-flexor-stretch": "/exercises/hip-flexor-stretch.webp",
+  "chair-squat": "/exercises/chair-squat.webp",
+  "step-up": "/exercises/step-up.webp",
+  "bench-press": "/exercises/bench-press.webp",
+  "lat-pulldown": "/exercises/lat-pulldown.webp",
+  "seated-cable-row": "/exercises/seated-cable-row.webp",
+  "hip-thrust": "/exercises/hip-thrust.webp",
 };
