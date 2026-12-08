@@ -29,6 +29,7 @@ describe("dữ liệu thư viện", () => {
         "hip-flexor-stretch", "quad-stretch", "knee-to-chest",
         "bench-press", "lat-pulldown", "seated-cable-row", "hip-thrust", "leg-press", "pull-up", "dips", "triceps-pushdown", "overhead-triceps-extension", "barbell-row", "deadlift", "inverted-row",
         "incline-push-up", "cossack-squat", "dead-bug", "mountain-climber", "tree-pose", "calf-stretch", "triangle-pose",
+        "incline-dumbbell-press", "neutral-grip-dumbbell-press", "arnold-press", "dumbbell-fly", "incline-dumbbell-fly", "rear-delt-fly", "upright-row", "triceps-kickback",
       ].sort(),
     );
     for (const id of ai) expect(id in AI_EXERCISES).toBe(true);

@@ -45,6 +45,14 @@ import { MOUNTAIN_CLIMBER } from "./mountain-climber";
 import { TREE_POSE } from "./tree-pose";
 import { CALF_STRETCH } from "./calf-stretch";
 import { TRIANGLE_POSE } from "./triangle-pose";
+import { INCLINE_DUMBBELL_PRESS } from "./incline-dumbbell-press";
+import { NEUTRAL_GRIP_DUMBBELL_PRESS } from "./neutral-grip-dumbbell-press";
+import { ARNOLD_PRESS } from "./arnold-press";
+import { DUMBBELL_FLY } from "./dumbbell-fly";
+import { INCLINE_DUMBBELL_FLY } from "./incline-dumbbell-fly";
+import { REAR_DELT_FLY } from "./rear-delt-fly";
+import { UPRIGHT_ROW } from "./upright-row";
+import { TRICEPS_KICKBACK } from "./triceps-kickback";
 import { HIP_FLEXOR_STRETCH } from "./hip-flexor-stretch";
 import { QUAD_STRETCH } from "./quad-stretch";
 import { KNEE_TO_CHEST } from "./knee-to-chest";
@@ -137,6 +145,14 @@ export const BASE_EXERCISES = {
   "tree-pose": TREE_POSE,
   "calf-stretch": CALF_STRETCH,
   "triangle-pose": TRIANGLE_POSE,
+  "incline-dumbbell-press": INCLINE_DUMBBELL_PRESS,
+  "neutral-grip-dumbbell-press": NEUTRAL_GRIP_DUMBBELL_PRESS,
+  "arnold-press": ARNOLD_PRESS,
+  "dumbbell-fly": DUMBBELL_FLY,
+  "incline-dumbbell-fly": INCLINE_DUMBBELL_FLY,
+  "rear-delt-fly": REAR_DELT_FLY,
+  "upright-row": UPRIGHT_ROW,
+  "triceps-kickback": TRICEPS_KICKBACK,
 } satisfies Record<string, ExerciseConfig>;
 
 export type ExerciseId = keyof typeof BASE_EXERCISES;

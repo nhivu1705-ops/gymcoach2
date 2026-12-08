@@ -3,7 +3,7 @@ import { EXERCISES } from "@/data/exercises";
 import { BASE_EXERCISES, EXERCISES as RUNTIME } from "@/lib/pose/exercises";
 import { validateExercise } from "@/lib/pose/exercises/validate";
 
-const NEW_IDS = ["incline-push-up", "cossack-squat", "dead-bug", "mountain-climber", "tree-pose", "calf-stretch", "triangle-pose"] as const;
+const NEW_IDS = ["incline-push-up", "cossack-squat", "dead-bug", "mountain-climber", "tree-pose", "calf-stretch", "triangle-pose", "incline-dumbbell-press", "neutral-grip-dumbbell-press", "arnold-press", "dumbbell-fly", "incline-dumbbell-fly", "rear-delt-fly", "upright-row", "triceps-kickback"] as const;
 
 describe("đợt AI thứ 6: giữ tư thế yoga", () => {
   it("mỗi bài mới có cấu hình hợp lệ theo bộ kiểm tra chung", () => {
