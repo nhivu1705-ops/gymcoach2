@@ -77,4 +77,9 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "spider-curl": "/exercises/spider-curl.webp",
   "prone-y-raise": "/exercises/prone-y-raise.webp",
   "plank-shoulder-tap": "/exercises/plank-shoulder-tap.webp",
+  "concentration-curl": "/exercises/concentration-curl.webp",
+  "reverse-hyper": "/exercises/reverse-hyper.webp",
+  "incline-push-up": "/exercises/incline-push-up.webp",
+  "quad-stretch": "/exercises/quad-stretch.webp",
+  "knee-to-chest": "/exercises/knee-to-chest.webp",
 };
