@@ -92,4 +92,5 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "scapula-push-up": "/exercises/scapula-push-up.webp",
   "kneeling-push-up": "/exercises/kneeling-push-up.webp",
   "decline-push-up": "/exercises/decline-push-up.webp",
+  "close-grip-push-up": "/exercises/close-grip-push-up.webp",
 };
