@@ -112,4 +112,6 @@ export const EXERCISE_PHOTOS: Readonly<Record<string, string>> = {
   "stationary-cycling": "/exercises/stationary-cycling.webp",
   "overhead-carry": "/exercises/overhead-carry.webp",
   "chair-pose": "/exercises/chair-pose.webp",
+  "burpee": "/exercises/burpee.webp",
+  "archer-push-up": "/exercises/archer-push-up.webp",
 };
