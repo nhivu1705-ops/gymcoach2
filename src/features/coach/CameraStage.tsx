@@ -21,6 +21,7 @@ import { speakVi, subscribeVoices, vietnameseVoiceAvailable } from "./speech";
 import { speakAi } from "./remoteVoice";
 import { cueSpeech } from "@/lib/voice/policy";
 import { loadCueBank, spokenCue } from "@/lib/voice/cue-text";
+import { nextCleanStreak, praiseFor } from "@/lib/voice/praise";
 import cueBankData from "@/data/cue-bank.json";
 import { useWakeLock } from "./useWakeLock";
 import { playSfx } from "./sfx";
@@ -139,6 +140,8 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     let nextSpeakSec = 10;
     const policy = policyRef.current;
     let stats: SetStats = { validReps: 0, totalAttempts: 0, faultCounts: {} };
+    // Số rep sạch liên tiếp, để khen đúng mốc
+    let cleanStreak = 0;
     latestStats.current = stats;
     let lastTime = -1;
     let spokenCount: number | null = null;
@@ -309,6 +312,9 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       if (r.completedRep) {
         const fixed = policy.afterRep(r.completedRep);
         if (fixed) speak(fixed);
+        cleanStreak = nextCleanStreak(cleanStreak, r.completedRep);
+        const praise = praiseFor(cleanStreak);
+        if (praise) speak({ kind: "confirm", text: praise });
       }
       if (r.completedRep?.valid) {
         speak(policy.repCount(r.validReps));
