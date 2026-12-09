@@ -1,6 +1,292 @@
 {
   "version": 1,
-  "model": "",
-  "generatedAt": "",
-  "cues": {}
+  "model": "gemini-3.5-flash-lite",
+  "generatedAt": "2026-12-09T19:01:36.464Z",
+  "cues": {
+    "archer-push-up:sag": [
+      "Hông đang võng kìa, siết chặt bụng lại nào!",
+      "Nâng hông lên em, siết mông và bụng vào!",
+      "Đừng để hông võng, siết chặt bụng giữ thẳng người!"
+    ],
+    "bicep-curl:swing": [
+      "Khuỷu tay vung rồi, ép sát vào sườn đi!",
+      "Đừng vung khuỷu tay ra trước nữa, giữ cố định!",
+      "Khuỷu tay kìa, ép chặt vào thân người đi em!"
+    ],
+    "bicep-curl:lean": [
+      "Giữ lưng thẳng, không ngả người ra sau.",
+      "Siết chặt bụng và đứng thẳng lưng lên.",
+      "Đừng ngả lưng, giữ thân người cố định."
+    ],
+    "calf-stretch:heel": [
+      "Ấn chặt gót chân xuống sàn ngay.",
+      "Giữ gót chân chạm đất đi nào.",
+      "Đừng nhấc gót chân lên bạn nhé."
+    ],
+    "chair-pose:torso": [
+      "Nâng ngực lên, giữ thẳng lưng bạn nhé.",
+      "Đừng cúi người, mở ngực và thẳng lưng lên.",
+      "Siết bụng lại, giữ lưng thẳng không nghiêng."
+    ],
+    "chair-squat:torso": [
+      "Ngẩng cao ngực lên, đừng để lưng chúi về trước.",
+      "Giữ thẳng sống lưng, đẩy ngực mở rộng khi ngồi xuống.",
+      "Nâng ngực và siết lưng lại, không cúi gập người."
+    ],
+    "chair-squat:kneeCave": [
+      "Đẩy rộng hai đầu gối ra ngay.",
+      "Mở gối theo hướng mũi chân đi em.",
+      "Đừng để gối chụm vào nhau nữa."
+    ],
+    "close-grip-push-up:sag": [
+      "Hông đừng võng, siết chặt bụng vào.",
+      "Nâng hông lên, siết cứng mông lại.",
+      "Hạ hông xuống, gồng chắc cơ bụng."
+    ],
+    "close-grip-push-up:pike": [
+      "Hạ hông xuống để giữ thẳng người.",
+      "Đẩy hông thấp xuống, siết chặt bụng.",
+      "Hông hếch rồi, hạ thấp hông xuống em."
+    ],
+    "concentration-curl:swing": [
+      "Khuỷu tay nhấc rồi, tì chặt vào đùi đi!",
+      "Cố định khuỷu vào đùi, đừng nhấc lên nhé!",
+      "Tì chắc khuỷu xuống đùi, không nhấc nữa!"
+    ],
+    "cossack-squat:torso": [
+      "Ngực mở ra, giữ thẳng lưng lên nào!",
+      "Đừng cúi lưng nữa, ưỡn ngực lên em!",
+      "Nâng ngực và thẳng lưng xuống sâu đi!"
+    ],
+    "cossack-squat:heel": [
+      "Ép chặt gót chân xuống sàn ngay.",
+      "Giữ gót chân chạm đất khi hạ người.",
+      "Đừng nhấc gót chân lên, ấn mạnh xuống."
+    ],
+    "deadlift:kneeBend": [
+      "Đẩy hông ra sau, đừng khuỵu gối.",
+      "Hông đẩy lùi lại, không hạ thấp mông.",
+      "Mông đưa ra sau để đầu gối thẳng."
+    ],
+    "decline-push-up:sag": [
+      "Hông đang võng rồi, nâng mông lên!",
+      "Siết chặt bụng lại để hông không võng!",
+      "Thẳng lưng và siết mông ngay đi!"
+    ],
+    "decline-push-up:pike": [
+      "Hạ hông xuống để giữ thân người thẳng.",
+      "Hông đang bị hếch, siết mông hạ xuống.",
+      "Đẩy hông xuống thấp, người thành một đường."
+    ],
+    "downward-dog:kneeBend": [
+      "Đẩy thẳng chân ra đi bạn.",
+      "Nâng hông lên và duỗi gối nào.",
+      "Thả lỏng đầu gối và ép thẳng chân."
+    ],
+    "front-raise:tooHigh": [
+      "Hạ tay xuống đi em, đừng nâng tạ quá đầu.",
+      "Vai dừng lại nào, đừng nhấc tạ cao quá.",
+      "Chỉ nâng ngang vai thôi, đừng kéo tạ lên cao."
+    ],
+    "hammer-curl:swing": [
+      "Khuỷu tay vung rồi, ép sát vào sườn đi.",
+      "Giữ cố định khuỷu tay, đừng đưa về trước.",
+      "Khóa chặt cùi chỏ vào thân người bạn nhé."
+    ],
+    "high-knees:lean": [
+      "Cố lên, ngực ưỡn thẳng lên đừng ngả nữa.",
+      "Giữ lưng thẳng đứng, nâng gối cao lên nào.",
+      "Thân người chú ý thẳng lại, kéo gối lên."
+    ],
+    "hip-flexor-stretch:torso": [
+      "Thẳng lưng lên, đừng chồm người về trước.",
+      "Giữ ngực thẳng, siết bụng lại ngay.",
+      "Nâng người thẳng dậy, không đổ thân."
+    ],
+    "incline-push-up:sag": [
+      "Nâng hông lên, siết chặt bụng vào.",
+      "Đừng võng lưng, siết chặt mông lại.",
+      "Giữ thẳng người, nâng hông lên nào."
+    ],
+    "incline-push-up:pike": [
+      "Hạ hông xuống để giữ người thẳng nào.",
+      "Siết bụng lại, đừng chổng hông lên nữa.",
+      "Ép hông xuống ngang với thân người đi."
+    ],
+    "inverted-row:sag": [
+      "Siết chặt bụng và mông lại ngay.",
+      "Nâng hông lên, đừng để hông võng.",
+      "Gồng cứng bụng để giữ thân thẳng."
+    ],
+    "kneeling-push-up:sag": [
+      "Nâng hông lên, siết chặt bụng lại nào!",
+      "Đừng để hông võng, gồng chắc cơ bụng vào!",
+      "Siết chặt bụng và giữ thẳng hông đi em!"
+    ],
+    "kneeling-push-up:pike": [
+      "Hạ hông xuống để thân thẳng nào!",
+      "Siết bụng, đừng để hông chổng lên!",
+      "Hạ phần hông thấp xuống em ơi!"
+    ],
+    "lat-pulldown:lean": [
+      "Thân trên giữ thẳng, không ngả người ra sau.",
+      "Lưng đang ngả rồi, siết cơ bụng lại.",
+      "Ngực hướng lên trên, giữ nguyên người thẳng."
+    ],
+    "lateral-raise:tooHigh": [
+      "Hạ tay xuống ngang vai, đừng vung cao quá.",
+      "Vai giữ nguyên, dừng tay ngang vai thôi.",
+      "Đừng vung tay quá đầu, chỉ lên ngang vai."
+    ],
+    "leg-press:heel": [
+      "Ép chặt gót chân xuống bàn đạp đi em!",
+      "Đừng nhấc gót chân lên, ấn chặt xuống nào!",
+      "Hạ gót chân chạm sát bàn đạp cho anh!"
+    ],
+    "lunge:torso": [
+      "Giữ lưng thẳng lên, đừng cúi người nữa.",
+      "Siết chặt bụng lại, nâng ngực lên cao.",
+      "Ngẩng mặt nhìn thẳng, không đổ thân trước."
+    ],
+    "lying-leg-raise:kneeBend": [
+      "Duỗi thẳng chân ra, đừng co gối nữa.",
+      "Nâng chân lên và nhớ giữ thẳng gối nhé.",
+      "Đạp thẳng chân lên, hạn chế co gối lại."
+    ],
+    "mountain-climber:pike": [
+      "Hông đang hếch lên rồi, hạ hông xuống ngang vai đi.",
+      "Đẩy hông thấp xuống bằng vai, đừng chổng mông lên.",
+      "Hạ thấp hông xuống cho bằng vai và gót chân nào."
+    ],
+    "mountain-climber:sag": [
+      "Siết chặt bụng lại, nâng hông lên em ơi.",
+      "Hông võng rồi kìa, cuộn xương chậu lên.",
+      "Giữ lưng thẳng, siết chặt cơ bụng vào."
+    ],
+    "overhead-press:arch": [
+      "Siết chặt bụng lại, đừng ưỡn lưng nữa.",
+      "Bụng gồng cứng lên, bớt ưỡn lưng khi đẩy.",
+      "Giữ thẳng lưng đi em, siết cơ bụng vào."
+    ],
+    "plank:sag": [
+      "Siết chặt bụng và mông lại ngay.",
+      "Hông đang võng kìa, đẩy hông lên đi.",
+      "Nâng hông lên, giữ người thẳng nào."
+    ],
+    "pushup:sag": [
+      "Hông đang võng kìa, siết chặt bụng lại!",
+      "Đẩy hông lên em ơi, siết mông vào!",
+      "Gồng cứng bụng và mông để không võng lưng!"
+    ],
+    "pushup:pike": [
+      "Hạ hông xuống để giữ thẳng người.",
+      "Hông đang bị hếch, siết mông lại.",
+      "Đẩy hông xuống, tạo đường thẳng."
+    ],
+    "quad-stretch:torso": [
+      "Giữ lưng thẳng, đừng ngả ra sau.",
+      "Nâng ngực lên, không ngả người ra sau.",
+      "Siết bụng lại, kéo thân thẳng lên."
+    ],
+    "reverse-lunge:torso": [
+      "Giữ thân người thẳng lên nhé.",
+      "Lưng đang bị gập, vươn ngực lên.",
+      "Siết bụng lại, ngẩng đầu nhìn thẳng."
+    ],
+    "romanian-deadlift:kneeBend": [
+      "Giữ gối hơi cong, đẩy hông ra sau ngay!",
+      "Đầu gối đừng gập nữa, lùi mông ra sau!",
+      "Cố định khớp gối, đẩy hông ra phía sau!"
+    ],
+    "seated-cable-row:lean": [
+      "Cố định lưng lại, đừng lắc lư nữa.",
+      "Giữ nguyên thân người, siết chặt cơ bụng.",
+      "Ngừng lắc hông, tập trung kéo lưng đi."
+    ],
+    "seated-forward-fold:kneeBend": [
+      "Ép thẳng hai chân xuống sàn nào.",
+      "Duỗi thẳng chân ra, đừng để cong gối.",
+      "Thả lỏng đầu gối và duỗi thẳng chân nhé."
+    ],
+    "side-leg-raise:lean": [
+      "Giữ lưng thẳng, đừng nghiêng người sang bên.",
+      "Siết chặt cơ bụng lại, chỉ nâng chân lên thôi.",
+      "Thân trên cố định, không vặn người khi đá chân."
+    ],
+    "side-plank:sag": [
+      "Nâng hông lên cao nữa đi bạn.",
+      "Siết hông lại, đừng để bị võng.",
+      "Đẩy hông lên để người thẳng hàng."
+    ],
+    "single-leg-rdl:kneeBend": [
+      "Đầu gối đừng gập nữa, đẩy hông ra sau ngay!",
+      "Khóa nhẹ gối lại, tập trung đẩy mông về phía sau!",
+      "Đừng khuỵu gối xuống, dịch hông ra sau đi bạn!"
+    ],
+    "single-leg-squat:torso": [
+      "Cúi lưng quá rồi, ngực mở lên nào!",
+      "Giữ lưng thẳng lại và ngực ưỡn ra!",
+      "Lưng đang gù kìa, đẩy ngực lên đi em!"
+    ],
+    "single-leg-squat:heel": [
+      "Ép chặt gót chân xuống sàn ngay.",
+      "Bám chặt gót chân xuống đất bạn nhé.",
+      "Giữ gót chân chạm sàn không được nhấc."
+    ],
+    "sissy-squat:torso": [
+      "Lưng đang ngả quá, giữ thẳng người lại nào.",
+      "Siết chặt bụng vào, đừng cúi người về trước.",
+      "Nâng ngực lên em ơi, ngả thẳng người ra sau."
+    ],
+    "split-squat:torso": [
+      "Ngực lên nào, thẳng người lên em!",
+      "Giữ lưng thẳng, đừng đổ người về trước!",
+      "Nâng ngực lên, siết bụng giữ thân thẳng!"
+    ],
+    "squat:torso": [
+      "Nâng ngực lên, đừng để cong lưng bạn nhé.",
+      "Siết cơ bụng vào, giữ thẳng lưng khi xuống.",
+      "Mở rộng lồng ngực ra, không cúi lưng xuống."
+    ],
+    "squat:kneeCave": [
+      "Đẩy đầu gối ra ngoài, đừng chụm vào nhau.",
+      "Mở rộng hai gối thẳng theo mũi chân nhé.",
+      "Hạ mông xuống và dang rộng đầu gối ra."
+    ],
+    "squat:heel": [
+      "Gót chân áp chặt xuống sàn ngay.",
+      "Bám chặt gót chân xuống sàn nào.",
+      "Giữ chặt gót chân xuống sàn đi."
+    ],
+    "step-up:torso": [
+      "Nâng ngực lên, đừng để lưng gập nữa.",
+      "Siết bụng lại, giữ thẳng lưng khi bước.",
+      "Mở ngực ra, thẳng lưng lên em ơi."
+    ],
+    "sumo-squat:torso": [
+      "Ngẩng cao ngực lên, đừng để lưng chúi về trước.",
+      "Siết chặt cơ bụng, giữ thẳng lưng giúp anh.",
+      "Nâng ngực và thẳng lưng lên khi hạ người xuống."
+    ],
+    "tree-pose:straight": [
+      "Gập gối chân nâng lại ngay đi.",
+      "Đặt bàn chân lên cẳng chân cho đúng.",
+      "Đừng duỗi thẳng chân, hãy gập gối lại."
+    ],
+    "wall-sit:high": [
+      "Hông xuống thấp nữa đi bạn.",
+      "Mông thấp xuống bằng đầu gối nào.",
+      "Hạ thấp hông xuống cho đúng form."
+    ],
+    "warrior-two:torso": [
+      "Thân người đang nghiêng rồi, nâng ngực lên đi em.",
+      "Giữ lưng thẳng đứng, đừng với người về trước nữa.",
+      "Siết chặt bụng lại, kéo thân trên thẳng lên nào."
+    ],
+    "zottman-curl:swing": [
+      "Khuỷu tay vung ra rồi, kẹp sát vào thân người đi!",
+      "Giữ cố định khuỷu tay sát sườn, đừng vung ra trước nữa!",
+      "Thu sát khuỷu tay lại gần người, tập trung cuộn tay nào!"
+    ]
+  }
 }
