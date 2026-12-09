@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { photoSuccessPct, avgSeconds, type DayStat } from "@/lib/admin/stats";
 import type { Flags } from "@/lib/admin/flags";
 import { StatTile, SectionTitle } from "./AdminUI";
+import { InsightsPanel } from "./InsightsPanel";
 
 interface StatsPayload {
   kvReady?: boolean;
@@ -107,6 +108,7 @@ export function OverviewPanel() {
         <Link href="/admin/usage" className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">Dùng AI chi tiết</Link>
         <Link href="/admin/settings" className="rounded-full border border-border px-4 py-2 text-sm font-bold text-muted hover:text-text">Bật/tắt tính năng</Link>
       </Card>
+      <InsightsPanel />
     </div>
   );
 }

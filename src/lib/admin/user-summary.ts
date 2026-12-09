@@ -9,6 +9,8 @@ export interface UserSummary {
   injuries: string[];
   mistakes: number;
   hasOnboarding: boolean;
+  level: string | null;
+  daysPerWeek: number | null;
 }
 
 type Obj = Record<string, unknown>;
@@ -30,5 +32,7 @@ export function summarizeUserData(data: Partial<Record<string, unknown>>): UserS
     injuries: Array.isArray(data.injuries) ? (data.injuries as unknown[]).filter((z): z is string => typeof z === "string") : [],
     mistakes,
     hasOnboarding: onboarding !== null,
+    level: typeof onboarding?.level === "string" ? onboarding.level : null,
+    daysPerWeek: typeof onboarding?.daysPerWeek === "number" ? onboarding.daysPerWeek : null,
   };
 }

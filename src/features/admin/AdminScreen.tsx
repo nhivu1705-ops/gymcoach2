@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { useMe } from "@/features/auth/useMe";
@@ -25,11 +25,17 @@ const SECTIONS: { tab: AdminTab; href: string; label: string; title: string; des
   { tab: "settings", href: "/admin/settings", label: "Cài đặt", title: "Bật/tắt tính năng", description: "Công tắc và giới hạn có hiệu lực ngay, không cần deploy lại." },
 ];
 
+// Nhóm mục để người quản trị tìm nhanh: theo dõi, xử lý nội dung, rồi cấu hình hệ thống.
+const ADMIN_GROUPS: { label: string; tabs: AdminTab[] }[] = [
+  { label: "Theo dõi", tabs: ["overview", "users", "usage", "questions"] },
+  { label: "Nội dung", tabs: ["ptchat", "community", "rules"] },
+  { label: "Hệ thống", tabs: ["exercises", "settings"] },
+];
+
 // Khung khu quản trị: chỉ hiện cho tài khoản admin. Người thường thấy thông báo và nút đăng nhập.
 export function AdminScreen({ tab }: { tab: AdminTab }) {
   const me = useMe();
   const router = useRouter();
-  const pathname = usePathname();
 
   if (me.state === "loading") return <PageHeader eyebrow="Admin" title="Đang kiểm tra…" />;
   if (me.state !== "admin") {
@@ -68,22 +74,29 @@ export function AdminScreen({ tab }: { tab: AdminTab }) {
         }
       />
       <div className="flex flex-col gap-5 p-5 md:p-8">
-        <nav aria-label="Mục quản trị" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
-          {SECTIONS.map((s) => {
-            const active = s.tab === tab || (s.href !== "/admin" && pathname === s.href);
-            return (
-              <Link
-                key={s.tab}
-                href={s.href}
-                aria-current={active ? "page" : undefined}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                  active ? "border-accent bg-accent text-accent-ink" : "border-border text-muted hover:border-accent/50 hover:text-text"
-                }`}
-              >
-                {s.label}
-              </Link>
-            );
-          })}
+        <nav aria-label="Mục quản trị" className="flex flex-col gap-3">
+          {ADMIN_GROUPS.map((g) => (
+            <div key={g.label} className="flex flex-wrap items-center gap-2">
+              <span className="w-full text-[11px] font-bold uppercase tracking-[0.2em] text-muted md:w-24 md:shrink-0">{g.label}</span>
+              {g.tabs.map((tabKey) => {
+                const s = SECTIONS.find((x) => x.tab === tabKey);
+                if (!s) return null;
+                const active = s.tab === tab;
+                return (
+                  <Link
+                    key={s.tab}
+                    href={s.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
+                      active ? "border-accent bg-accent text-accent-ink" : "border-border bg-card text-muted hover:border-accent/50 hover:text-text"
+                    }`}
+                  >
+                    {s.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
         {tab === "overview" && <OverviewPanel />}
         {tab === "users" && <UsersPanel />}

@@ -19,6 +19,8 @@ describe("tóm tắt người dùng", () => {
       injuries: ["knee"],
       mistakes: 1,
       hasOnboarding: true,
+      level: null,
+      daysPerWeek: null,
     });
   });
   it("tài khoản mới chưa có dữ liệu thì mọi số bằng 0 hoặc rỗng", () => {

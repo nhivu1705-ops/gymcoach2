@@ -17,12 +17,21 @@ interface UserRow {
   summary: { goal: string | null; sessions: number; lastSession: string | null; latestWeightKg: number | null; injuries: string[]; mistakes: number; hasOnboarding: boolean };
 }
 
+type UserFilter = "all" | "unverified" | "noOnboarding";
+const USER_FILTERS: { key: UserFilter; label: string }[] = [
+  { key: "all", label: "Tất cả" },
+  { key: "unverified", label: "Chưa xác nhận" },
+  { key: "noOnboarding", label: "Chưa làm bảng hỏi" },
+];
+
 export function UsersPanel() {
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<UserFilter>("all");
   useEffect(() => {
     fetch("/api/admin/users", { cache: "no-store" })
       .then((r) => r.json())
@@ -33,6 +42,14 @@ export function UsersPanel() {
   }, []);
   if (users === null) return <Card>Đang tải…</Card>;
   const unverified = users.filter((u) => !u.verified).length;
+  const noOnboarding = users.filter((u) => !u.summary.hasOnboarding).length;
+  const q = query.trim().toLowerCase();
+  const shown = users.filter((u) => {
+    if (filter === "unverified" && u.verified) return false;
+    if (filter === "noOnboarding" && u.summary.hasOnboarding) return false;
+    if (!q) return true;
+    return (u.name || "").toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+  });
   const resendAll = async () => {
     if (!window.confirm(`Gửi lại thư xác nhận cho ${unverified} tài khoản chưa xác nhận?`)) return;
     setBusy(true);
@@ -49,38 +66,79 @@ export function UsersPanel() {
     }
   };
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-black">Người dùng ({users.length})</h2>
-        {unverified > 0 && (
-          <button type="button" disabled={busy} onClick={resendAll} className="rounded-full bg-accent px-4 py-2 text-sm font-black text-accent-ink disabled:opacity-40">
-            Gửi lại thư xác nhận cho {unverified} tài khoản
-          </button>
-        )}
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTile label="Tổng tài khoản" value={users.length} />
+        <StatTile label="Đã xác nhận" value={users.length - unverified} tone="accent" />
+        <StatTile label="Chưa xác nhận" value={unverified} tone={unverified > 0 ? "warn" : "default"} />
+        <StatTile label="Chưa làm bảng hỏi" value={noOnboarding} />
       </div>
-      <p className="text-xs text-muted">Chỉ hiện tóm tắt. Không hiện mật khẩu.</p>
-      {msg && <p role="status" className="text-sm text-muted">{msg}</p>}
-      {err && <p className="text-sm text-danger">{err}</p>}
-      {users.length === 0 && !err && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
-      {selected && <UserDetail key={selected} email={selected} onClose={() => setSelected(null)} />}
-      <ul className="flex flex-col divide-y divide-border">
-        {users.map((u) => (
-          <li key={u.email} className="flex flex-col gap-1 py-3 text-sm">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-bold">{u.name || "(chưa đặt tên)"} {!u.verified && <span className="ml-1 rounded-full bg-warn/15 px-2 py-0.5 text-[10px] font-bold text-warn">chưa xác nhận</span>}</span>
-              <span className="text-xs text-muted">{u.email}</span>
-            </div>
-            <div className="text-xs text-muted">
-              {u.summary.hasOnboarding ? "Đã làm bảng hỏi" : "Chưa làm bảng hỏi"} · {u.summary.sessions} buổi · lỗi đã chụp {u.summary.mistakes}
-              {u.summary.latestWeightKg !== null ? ` · ${u.summary.latestWeightKg} kg` : ""}
-              {u.summary.injuries.length ? ` · vùng đau: ${u.summary.injuries.join(", ")}` : ""}
-            </div>
-            <button type="button" onClick={() => setSelected(u.email)} className="w-fit text-xs font-bold text-accent hover:underline">Xem chi tiết</button>
-            <div className="text-[11px] text-muted">Tạo lúc {u.createdAt ? u.createdAt.slice(0, 10) : "—"}{u.summary.lastSession ? ` · buổi gần nhất ${u.summary.lastSession.slice(0, 10)}` : ""}</div>
-          </li>
-        ))}
-      </ul>
-    </Card>
+      <Card className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-black">Danh sách ({shown.length}/{users.length})</h2>
+          {unverified > 0 && (
+            <button type="button" disabled={busy} onClick={resendAll} className="rounded-full bg-accent px-4 py-2 text-sm font-black text-accent-ink disabled:opacity-40">
+              Gửi lại thư xác nhận cho {unverified} tài khoản
+            </button>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm theo tên hoặc email"
+            aria-label="Tìm người dùng"
+            className="min-w-0 rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm outline-none focus:border-accent md:max-w-xs md:flex-1"
+          />
+          <div role="group" aria-label="Lọc người dùng" className="flex flex-wrap gap-2">
+            {USER_FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={filter === f.key}
+                onClick={() => setFilter(f.key)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  filter === f.key ? "border-accent bg-accent text-accent-ink" : "border-border text-muted hover:border-accent/50 hover:text-text"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="text-xs text-muted">Chỉ hiện tóm tắt. Không hiện mật khẩu.</p>
+        {msg && <p role="status" className="text-sm text-muted">{msg}</p>}
+        {err && <p className="text-sm text-danger">{err}</p>}
+        {users.length === 0 && !err && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
+        {selected && <UserDetail key={selected} email={selected} onClose={() => setSelected(null)} />}
+        {users.length > 0 && shown.length === 0 && <p className="text-sm text-muted">Không có tài khoản khớp bộ lọc.</p>}
+        <ul className="flex flex-col gap-2">
+          {shown.map((u) => (
+            <li key={u.email} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface-2/60 p-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold">{u.name || "(chưa đặt tên)"}</span>
+                  {!u.verified && <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[10px] font-bold text-warn">chưa xác nhận</span>}
+                  {!u.summary.hasOnboarding && <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">chưa làm bảng hỏi</span>}
+                </div>
+                <span className="text-xs text-muted">{u.email}</span>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                <span>{u.summary.sessions} buổi</span>
+                <span>Lỗi đã chụp: {u.summary.mistakes}</span>
+                {u.summary.latestWeightKg !== null && <span>{u.summary.latestWeightKg} kg</span>}
+                {u.summary.injuries.length > 0 && <span>Vùng đau: {u.summary.injuries.join(", ")}</span>}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+                <span>Tạo lúc {u.createdAt ? u.createdAt.slice(0, 10) : "—"}{u.summary.lastSession ? ` · buổi gần nhất ${u.summary.lastSession.slice(0, 10)}` : ""}</span>
+                <button type="button" onClick={() => setSelected(u.email)} className="text-xs font-bold text-accent hover:underline">Xem chi tiết</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </div>
   );
 }
 
