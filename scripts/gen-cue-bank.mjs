@@ -67,10 +67,11 @@ Mỗi câu nói rõ bộ phận nào cần sửa và sửa thế nào. Không d�
 Trả về JSON: {"variants": ["...", "...", "..."]}`;
 
 async function ask(prompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`;
+  // Khoá đi trong header, không nằm trên URL để không lọt vào log
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
