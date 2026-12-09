@@ -7,6 +7,7 @@ import { checkCalibration } from "@/lib/pose/calibration";
 import { measureAll } from "@/lib/pose/metrics";
 import { createPoseSmoother } from "@/lib/pose/smoothing";
 import { evaluateForm, type FormCheckResult } from "@/lib/pose/formCheck";
+import { INITIAL_FORM_STABILITY, stepFormStability, type FormStabilityState } from "@/lib/pose/formStability";
 import type { Landmarks } from "@/lib/pose/landmarks";
 import { exerciseNameFor } from "@/features/i18n/exerciseName";
 import { useLocale } from "@/features/i18n/LocaleProvider";
@@ -48,6 +49,8 @@ export function FormCheckApp() {
 
     const cfg = EXERCISES[exerciseId];
     const smoother = createPoseSmoother<Landmarks[number]>();
+    // Ổn định theo từng khung, còn màn hình chỉ cập nhật theo HUD_INTERVAL_MS
+    let stability: FormStabilityState = INITIAL_FORM_STABILITY;
     let raf = 0;
     let lastTime = -1;
     let lastPush = 0;
@@ -74,10 +77,11 @@ export function FormCheckApp() {
 
       if (!lm) {
         drawSkeleton(canvas, null, []);
+        stability = stepFormStability(stability, { status: "unseen", cues: [] });
         if (now - lastPush > HUD_INTERVAL_MS) {
           lastPush = now;
           setHint(null);
-          setResult({ status: "unseen", cues: [] });
+          setResult(stability.shown);
         }
         return;
       }
@@ -85,13 +89,14 @@ export function FormCheckApp() {
       const cal = checkCalibration(lm, cfg.requiredJoints);
       const values = measureAll(cfg.metrics, lm);
       const r = evaluateForm(cfg, values, cal.ready);
-      const highlight = r.cues[0]?.joints ?? [];
+      stability = stepFormStability(stability, r);
+      const highlight = stability.shown.cues[0]?.joints ?? [];
       drawSkeleton(canvas, lm, highlight);
 
       if (now - lastPush > HUD_INTERVAL_MS) {
         lastPush = now;
         setHint(cal.hint);
-        setResult(r);
+        setResult(stability.shown);
       }
     };
     raf = requestAnimationFrame(tick);
