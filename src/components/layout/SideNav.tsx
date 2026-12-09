@@ -9,15 +9,13 @@ import { NavIcon } from "./NavIcon";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { LanguageSwitch } from "@/features/i18n/LanguageSwitch";
 
-// Sidebar cho màn hình từ md trở lên. Nhóm "Thêm" được gập lại để năm mục phụ không làm rối menu chính.
+// Sidebar cho màn hình từ md trở lên. Mọi mục hiện sẵn, không gập: nhóm nào cũng có tiêu đề để dễ tìm.
 export function SideNav() {
   const pathname = usePathname();
   const me = useMe();
   const { t } = useLocale();
   if (pathname === "/auth") return null;
   const items = me.state === "admin" ? ADMIN_NAV_ITEMS : NAV_ITEMS;
-  const main = items.filter((item) => item.group !== "nav.group.more");
-  const more = items.filter((item) => item.group === "nav.group.more");
 
   const renderItems = (list: readonly NavItem[]) =>
     list.map((item, i) => {
@@ -60,16 +58,7 @@ export function SideNav() {
         </div>
       </div>
       <nav aria-label={t("nav.aria.main")} className="flex flex-col gap-1">
-        {renderItems(main)}
-        {more.length > 0 && (
-          <details open={more.some((item) => item.href === pathname)} className="group mt-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted hover:text-text">
-              {t("nav.group.more")}
-              <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
-            </summary>
-            <div className="flex flex-col gap-1">{renderItems(more)}</div>
-          </details>
-        )}
+        {renderItems(items)}
       </nav>
       <div className="mt-auto pt-4">
         <LanguageSwitch />
