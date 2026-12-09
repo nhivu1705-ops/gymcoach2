@@ -11,7 +11,7 @@ export type NavItem = {
   icon: NavIconName;
   /** Hiện trên thanh dưới điện thoại. Các mục còn lại chỉ có trên sidebar. */
   mobile: boolean;
-  /** Nhóm trên sidebar. Nhóm "Thêm" được gập lại. Không có nhóm thì hiện phẳng (khu quản trị). */
+  /** Nhóm trên sidebar, hiện tiêu đề cho từng nhóm. Không có nhóm thì hiện phẳng (khu quản trị). */
   group?: MessageKey;
 };
 
