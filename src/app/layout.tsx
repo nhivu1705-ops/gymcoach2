@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
 import { SyncBridge } from "@/features/auth/SyncBridge";
 import { LocaleProvider } from "@/features/i18n/LocaleProvider";
 import "./globals.css";
 
-// Plus Jakarta Sans có đủ dấu tiếng Việt và nét dày, hợp tiêu đề kiểu thể thao
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin", "vietnamese"] });
+// Be Vietnam Pro được thiết kế cho tiếng Việt: dấu cao, chữ to vừa, dễ đọc trên điện thoại
+const beVietnam = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+});
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -29,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="vi" className={`${beVietnam.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <LocaleProvider>
           <AppShell>{children}</AppShell>
