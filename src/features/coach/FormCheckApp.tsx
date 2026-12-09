@@ -134,7 +134,7 @@ export function FormCheckApp() {
         <div className="relative mx-auto aspect-[3/4] w-full overflow-hidden rounded-3xl border border-white/10 bg-black">
           <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" style={mirrorStyle} />
           <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={mirrorStyle} />
-          <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/65 px-4 py-3 text-sm font-semibold text-text backdrop-blur-md">
+          <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/65 px-4 py-3 text-sm font-semibold text-white backdrop-blur-md">
             {result.status === "good" && <span className="text-accent">{t("fc.ok")}</span>}
             {result.status === "fix" && topCue && <span className="text-red-300">{t("fc.fix", { cue: topCue })}</span>}
             {result.status === "unseen" && <span>{hint ?? t("fc.waiting")}</span>}

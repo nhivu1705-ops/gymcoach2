@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens: dark mode thể thao, nền đen sâu, nhấn lime. Đổi màu ở đây, không hard-code trong component. */
+/* Design tokens: giao diện sáng, nền xanh rêu nhạt, chữ xanh đậm, nhấn xanh ngọc và lime. Đổi màu ở đây, không hard-code trong component. */
 @theme {
   /* Bảng màu: xanh rêu làm nền và khối đậm, xanh ngọc làm màu nhấn, vàng chanh cho nút kêu gọi. Đổi các giá trị ở đây, không hard-code trong component. */
   --color-bg: #e8efdc;
@@ -38,10 +38,10 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Nền đen sâu với quầng sáng lime rất nhẹ ở đỉnh trang */
+/* Nền xanh rêu nhạt, không có quầng sáng */
 body {
   background-color: var(--color-bg);
   color: var(--color-text);

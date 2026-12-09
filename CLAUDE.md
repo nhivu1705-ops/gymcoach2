@@ -1,6 +1,6 @@
 # GymCoach AI — hướng dẫn cho Claude
 
-Web app huấn luyện viên AI tập gym tại nhà. Giao diện tiếng Việt, dark mode thể thao.
+Web app huấn luyện viên AI tập gym tại nhà. Giao diện tiếng Việt, giao diện sáng với nhấn xanh ngọc và lime.
 
 ## Tech stack
 
@@ -69,8 +69,8 @@ scripts/                  # sync-mediapipe.mjs: chạy sau npm install
    không chấm lỗi khi thiếu khớp. UI hiển thị "Cần thấy rõ …" thay vì báo lỗi sai.
 7. **Kiểu rõ ràng.** Không dùng `any`. Dữ liệu từ `localStorage` và từ JSON phải
    qua kiểm tra kiểu trước khi dùng.
-8. **Giao diện.** Dark mode là mặc định. Màu lấy từ token trong `globals.css`
-   (nền tối, nhấn màu lime). Không hard-code màu trong component. Phải dùng được
+8. **Giao diện.** Giao diện sáng là mặc định. Màu lấy từ token trong `globals.css`
+   (nền xanh rêu nhạt, nhấn xanh ngọc và lime). Không hard-code màu trong component. Phải dùng được
    trên điện thoại: bottom nav dưới `md`, sidebar từ `md` trở lên.
 9. **Ngôn ngữ.** Chữ hiển thị cho người dùng có hai ngôn ngữ, Việt (mặc định) và Anh, đặt trong `src/lib/i18n/messages.ts` (khoá `VI` và `EN`, EN được kiểm tra đủ khoá). Trong component dùng `useLocale().t("khoa")`, không viết chữ cứng. Chữ do server hoặc `lib/` sinh ra cần khoá riêng hoặc ghi rõ là còn tiếng Việt. Tên biến, hàm, comment
    là tiếng Anh hoặc tiếng Việt không dấu nhất quán trong một file. Comment giải
