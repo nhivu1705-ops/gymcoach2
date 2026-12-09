@@ -28,7 +28,7 @@
   --gradient-violet: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
   --gradient-blue: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
   --gradient-rose: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   /* Vùng bấm tối thiểu khi đang tập giữa hiệp: tay ướt hoặc đeo găng, nên lớn hơn chuẩn 44px. */
   --size-tap: 4rem;
 }
