@@ -372,7 +372,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         )}
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <div className="rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-text backdrop-blur-md">
+          <div className="rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
             {t("co.cam.setLabel", { name: exerciseNameFor(set.exercise, locale), n: set.setNumber, total: set.setsTotal })}
           </div>
           {LIBRARY.find((e) => e.id === set.exercise) && (
@@ -380,7 +380,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
               href={tutorialUrl(LIBRARY.find((e) => e.id === set.exercise)!)}
               target="_blank"
               rel="noopener noreferrer"
-              className="pointer-events-auto rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-accent backdrop-blur-md"
+              className="pointer-events-auto rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white underline decoration-white/60 underline-offset-2 backdrop-blur-md"
             >
               {t("co.video")}
             </a>
@@ -390,7 +390,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
               {EXERCISES[set.exercise].mode === "hold" ? (
                 <ProgressRing value={hud.validReps} max={set.targetReps} size={84} stroke={7}>
                   <span className="text-2xl font-black leading-none text-accent">{hud.validReps}</span>
-                  <span className="text-[10px] text-muted">/ {set.targetReps}s</span>
+                  <span className="text-[10px] text-white/80">/ {set.targetReps}s</span>
                 </ProgressRing>
               ) : (
                 <>
@@ -398,10 +398,10 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
                     <span key={hud.validReps} className="inline-block animate-pop">
                       {hud.validReps}
                     </span>
-                    <span className="text-lg text-muted"> / {set.targetReps}</span>
+                    <span className="text-lg text-white/80"> / {set.targetReps}</span>
                   </div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted">{validUnit(set.exercise)}</div>
-                  <div className="mt-1 max-w-[12rem] text-[10px] leading-snug text-muted">{t("co.hud.rule")}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/80">{validUnit(set.exercise)}</div>
+                  <div className="mt-1 max-w-[12rem] text-[10px] leading-snug text-white/80">{t("co.hud.rule")}</div>
                 </>
               )}
             </div>
@@ -417,7 +417,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         )}
 
         {(starting || hud.hint) && (
-          <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-black/55 px-3 py-2.5 text-center text-sm text-text backdrop-blur-md">
+          <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-black/55 px-3 py-2.5 text-center text-sm text-white backdrop-blur-md">
             {starting ? t("co.cam.opening") : hud.hint}
           </div>
         )}
