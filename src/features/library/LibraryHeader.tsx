@@ -4,7 +4,6 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import type { Exercise } from "@/types/exercise";
-import { LIBRARY_BANNER_SRC } from "@/data/library-banner";
 
 // Tiêu đề trang thư viện. Là component client để đọc ngôn ngữ, còn trang cha vẫn là server component.
 export function LibraryPageHeader({ aiCount }: { aiCount: number }) {
@@ -26,9 +25,6 @@ export function LibraryPageHeader({ aiCount }: { aiCount: number }) {
         </div>
       }
       />
-      {/* Ảnh chỉ để trang trí nên alt rỗng. Dùng img thường vì ảnh tĩnh đã nén sẵn trong public/. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={LIBRARY_BANNER_SRC} alt="" className="block w-full rounded-2xl border border-border object-cover" />
     </div>
   );
 }
