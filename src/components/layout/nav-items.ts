@@ -11,7 +11,7 @@ export type NavItem = {
   icon: NavIconName;
   /** Hiện trên thanh dưới điện thoại. Các mục còn lại chỉ có trên sidebar. */
   mobile: boolean;
-  /** Nhóm trên sidebar. Không có nhóm thì hiện phẳng (khu quản trị). */
+  /** Nhóm trên sidebar. Nhóm "Thêm" được gập lại. Không có nhóm thì hiện phẳng (khu quản trị). */
   group?: MessageKey;
 };
 
@@ -22,11 +22,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/lo-trinh", label: "nav.program", short: "nav.short.program", icon: "program", mobile: true, group: "nav.group.train" },
   { href: "/nutrition", label: "nav.nutrition", short: "nav.short.nutrition", icon: "nutrition", mobile: true, group: "nav.group.track" },
   { href: "/progress", label: "nav.progress", short: "nav.short.progress", icon: "progress", mobile: true, group: "nav.group.track" },
-  { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false, group: "nav.group.help" },
-  { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false, group: "nav.group.help" },
-  { href: "/expert", label: "nav.expert", short: "nav.expert", icon: "expert", mobile: false, group: "nav.group.help" },
-  { href: "/gyms", label: "nav.gyms", short: "nav.gyms", icon: "map", mobile: false, group: "nav.group.help" },
-  { href: "/buddy", label: "nav.buddy", short: "nav.buddy", icon: "pair", mobile: false, group: "nav.group.help" },
+  { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false, group: "nav.group.more" },
+  { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false, group: "nav.group.more" },
+  { href: "/expert", label: "nav.expert", short: "nav.expert", icon: "expert", mobile: false, group: "nav.group.more" },
+  { href: "/gyms", label: "nav.gyms", short: "nav.gyms", icon: "map", mobile: false, group: "nav.group.more" },
+  { href: "/buddy", label: "nav.buddy", short: "nav.buddy", icon: "pair", mobile: false, group: "nav.group.more" },
 ];
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */
