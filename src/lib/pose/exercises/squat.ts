@@ -36,7 +36,8 @@ export const SQUAT: ExerciseConfig = {
       when: "below",
       threshold: 0.75,
       highlight: ["knee"],
-      cue: "Đẩy đầu gối ra theo hướng mũi chân",
+      // Lời nhắc theo cách huấn luyện viên nói: nêu rõ việc cần làm và lý do an toàn cho khớp gối
+      cue: "Giữ đầu gối thẳng hàng với mũi chân suốt động tác, để an toàn cho khớp gối",
     },
     {
       // Gót nhấc khỏi sàn: lỗi nhẹ, chỉ nhắc chứ không làm mất rep chuẩn.
