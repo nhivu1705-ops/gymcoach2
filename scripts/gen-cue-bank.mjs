@@ -15,13 +15,43 @@ if (!KEY) {
   process.exit(1);
 }
 
-// Đọc các lỗi từ file định nghĩa bài: mỗi lỗi nằm trên một dòng có id, label, severity và cue
+// Đọc các lỗi từ file định nghĩa bài. Không dùng regex một dòng: lỗi có thể có comment xen giữa,
+// nên cắt từng khối { ... } trong mảng faults theo độ sâu ngoặc.
+function faultBlocks(src) {
+  const start = src.indexOf("faults: [");
+  if (start < 0) return [];
+  const blocks = [];
+  let depth = 0;
+  let cur = null;
+  for (let i = start + "faults: [".length; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "{") {
+      if (depth === 0) cur = i;
+      depth++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0 && cur !== null) {
+        blocks.push(src.slice(cur, i + 1));
+        cur = null;
+      }
+    } else if (ch === "]" && depth === 0) {
+      break;
+    }
+  }
+  return blocks;
+}
+
 function faultsOf(file) {
   const src = readFileSync(join(EXERCISE_DIR, file), "utf8");
-  const exercise = src.match(/id:\s*"([a-z-]+)"/)?.[1];
-  // Mỗi lỗi là một khối { ... } không lồng nhau, có thể xuống dòng
-  const rows = [...src.matchAll(/\{\s*id:\s*"([a-z-]+)",\s*label:\s*"([^"]+)",\s*severity:\s*"(major|minor)"[^}]*?cue:\s*"([^"]+)"/g)];
-  return rows.map((m) => ({ exercise, fault: m[1], label: m[2], severity: m[3], cue: m[4] }));
+  const exercise = src.match(/^ {2}id:\s*"([a-z-]+)"/m)?.[1];
+  return faultBlocks(src).flatMap((b) => {
+    const id = b.match(/\bid:\s*"([A-Za-z][A-Za-z0-9-]*)"/)?.[1];
+    const label = b.match(/\blabel:\s*"([^"]+)"/)?.[1];
+    const severity = b.match(/\bseverity:\s*"(major|minor)"/)?.[1];
+    const cue = b.match(/\bcue:\s*"([^"]+)"/)?.[1];
+    if (!id || !label || !severity || !cue) return [];
+    return [{ exercise, fault: id, label, severity, cue }];
+  });
 }
 
 const faults = readdirSync(EXERCISE_DIR)
