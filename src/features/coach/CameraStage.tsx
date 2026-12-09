@@ -20,6 +20,8 @@ import { drawSkeleton } from "./draw";
 import { speakVi, subscribeVoices, vietnameseVoiceAvailable } from "./speech";
 import { speakAi } from "./remoteVoice";
 import { cueSpeech } from "@/lib/voice/policy";
+import { loadCueBank, spokenCue } from "@/lib/voice/cue-text";
+import cueBankData from "@/data/cue-bank.json";
 import { useWakeLock } from "./useWakeLock";
 import { playSfx } from "./sfx";
 import { hapticPattern, type HapticKind } from "@/lib/audio/haptics";
@@ -41,6 +43,9 @@ interface Hud {
 }
 
 const EMPTY_HUD: Hud = { hint: null, countdown: null, validReps: 0, totalAttempts: 0, cue: null };
+
+// Ngân hàng câu nhắc sinh sẵn. Chưa có câu nào thì mọi lỗi vẫn đọc câu gốc của bài.
+const CUE_BANK = loadCueBank(cueBankData);
 
 interface Props {
   stage: "calibrate" | "active";
@@ -181,12 +186,12 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     };
 
     // Đọc mọi lỗi đang có, lỗi nặng trước. Mỗi lỗi có cooldown riêng nên không bị đọc lặp mỗi frame.
-    const speakRepFaults = (faults: readonly FaultCue[], now: number) => {
-      for (const f of faults) speak(policy.repCue(cueSpeech(f.cue, f.joints), now, f.id));
+    const speakRepFaults = (faults: readonly FaultCue[], now: number, turn: number) => {
+      for (const f of faults) speak(policy.repCue(cueSpeech(spokenCue(CUE_BANK, set.exercise, f.id, f.cue, turn), f.joints), now, f.id));
     };
     // Bài giữ tư thế không có rep nên dùng cooldown theo thời gian
-    const speakHoldFaults = (faults: readonly FaultCue[], now: number) => {
-      for (const f of faults) speak(policy.cue(cueSpeech(f.cue, f.joints), now, f.id));
+    const speakHoldFaults = (faults: readonly FaultCue[], now: number, turn: number) => {
+      for (const f of faults) speak(policy.cue(cueSpeech(spokenCue(CUE_BANK, set.exercise, f.id, f.cue, turn), f.joints), now, f.id));
     };
 
     const tick = () => {
@@ -269,7 +274,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           speak({ kind: "count", text: `Giữ được ${h.validSeconds} giây` });
         }
         if (h.cue) {
-          speakHoldFaults(h.faultCues, now);
+          speakHoldFaults(h.faultCues, now, h.validSeconds);
           warnSound(now);
           if (snapRef.current.shouldCapture(now)) {
             void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: h.cue });
@@ -310,7 +315,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         playOn("repSuccess");
       }
       if (r.cue) {
-        speakRepFaults(r.faultCues, now);
+        speakRepFaults(r.faultCues, now, r.validReps);
         warnSound(now);
         if (snapRef.current.shouldCapture(now)) {
           void recordMistake({ video, overlay: canvas, exercise: set.exercise, setNumber: set.setNumber, cue: r.cue });
