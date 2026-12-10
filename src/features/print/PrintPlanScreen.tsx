@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/ui/PageHeader";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { buildPrintPlan } from "@/lib/session/print-plan";
 import { GOALS, type Goal } from "@/lib/session/plan";
@@ -10,6 +11,7 @@ const isGoal = (v: unknown): v is Goal => typeof v === "string" && v in GOALS;
 
 // Kế hoạch tuần để in hoặc lưu PDF. Chỉ phần .print-area được in (xem globals.css).
 export function PrintPlanScreen() {
+  const { t } = useLocale();
   const [goal] = useStoredValue<Goal>(GOAL_KEY, isGoal, "base");
   const days = buildPrintPlan(goal);
   return (
@@ -33,7 +35,7 @@ export function PrintPlanScreen() {
         {days.map((d) => (
           <section key={d.weekday} className="break-inside-avoid rounded-2xl border border-white/[0.08] bg-card p-4 print:border-black/20 print:bg-white print:text-black">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-black">{d.weekday} · {d.focus}</h2>
+              <h2 className="font-black">{t(d.weekday)} · {t(d.focus)}</h2>
               <span className="text-xs text-muted print:text-black/60">≈ {d.minutes} phút</span>
             </div>
             {d.rows.length === 0 ? (

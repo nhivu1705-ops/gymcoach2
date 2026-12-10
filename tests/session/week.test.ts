@@ -8,7 +8,7 @@ describe("lộ trình tuần", () => {
     expect(WEEK).toHaveLength(7);
     expect(weekExercisesAreAi()).toBe(true);
     for (const day of WEEK) {
-      expect(day.exercises.length, day.label).toBeGreaterThan(0);
+      expect(day.exercises.length, day.labelKey).toBeGreaterThan(0);
       for (const id of day.exercises) expect(id in EXERCISES, id).toBe(true);
     }
   });
@@ -16,7 +16,7 @@ describe("lộ trình tuần", () => {
     const monday = new Date(2026, 11, 7); // Thứ Hai
     const sunday = new Date(2026, 11, 13); // Chủ nhật
     expect(monday.getDay()).toBe(1);
-    expect(focusForDate(localDateKey(monday)).label).toBe("Thân dưới & Mông");
-    expect(focusForDate(localDateKey(sunday)).label).toBe("Nghỉ nhẹ");
+    expect(focusForDate(localDateKey(monday)).labelKey).toBe("wk.focus.0");
+    expect(focusForDate(localDateKey(sunday)).labelKey).toBe("wk.focus.6");
   });
 });

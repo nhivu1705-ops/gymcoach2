@@ -2,9 +2,11 @@
 import { EXERCISES as LIBRARY } from "@/data/exercises";
 import { EXERCISES, type ExerciseId } from "../pose/exercises";
 import { WEEK } from "./week";
+import type { MessageKey } from "../i18n/i18n";
 import { buildSets, estimateMinutes, GOALS, type Goal, validUnit, targetOf } from "./plan";
 
-export const WEEKDAY_LABELS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"] as const;
+/** Khoá dịch tên thứ; UI gọi t() để hiển thị theo ngôn ngữ đang chọn. */
+export const WEEKDAY_LABELS: readonly MessageKey[] = ["wk.day.0", "wk.day.1", "wk.day.2", "wk.day.3", "wk.day.4", "wk.day.5", "wk.day.6"];
 
 export interface PrintRow {
   name: string;
@@ -15,8 +17,9 @@ export interface PrintRow {
 }
 
 export interface PrintDay {
-  weekday: string;
-  focus: string;
+  /** Khoá dịch: thứ và trọng tâm của ngày. */
+  weekday: MessageKey;
+  focus: MessageKey;
   rows: PrintRow[];
   minutes: number;
 }
@@ -32,6 +35,6 @@ export function buildPrintPlan(goal: Goal): PrintDay[] {
       unit: validUnit(id),
       restSec: GOALS[goal].restSec,
     }));
-    return { weekday: WEEKDAY_LABELS[i], focus: day.label, rows, minutes: estimateMinutes(sets) };
+    return { weekday: WEEKDAY_LABELS[i], focus: day.labelKey, rows, minutes: estimateMinutes(sets) };
   });
 }

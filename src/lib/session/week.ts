@@ -1,20 +1,22 @@
 // Lộ trình tuần: mỗi ngày trọng tâm một nhóm cơ, gồm các bài AI. Hàm thuần.
 import { EXERCISES, type ExerciseId } from "../pose/exercises";
+import type { MessageKey } from "../i18n/i18n";
 
 export interface DayFocus {
-  label: string;
+  /** Khoá dịch của tên trọng tâm, ví dụ "wk.focus.0". */
+  labelKey: MessageKey;
   exercises: ExerciseId[];
 }
 
 // Chỉ số 0 = Thứ Hai ... 6 = Chủ nhật. Mỗi buổi tập trung một nhóm mục tiêu.
 export const WEEK: readonly DayFocus[] = [
-  { label: "Thân dưới & Mông", exercises: ["squat", "sumo-squat", "romanian-deadlift", "glute-bridge"] },
-  { label: "Tay Vai & Ngực", exercises: ["bicep-curl", "overhead-press", "lateral-raise", "pushup"] },
-  { label: "Core & Đốt mỡ", exercises: ["plank", "lying-leg-raise", "high-knees", "jumping-jack"] },
-  { label: "Hông & Mông", exercises: ["donkey-kick", "side-leg-raise", "glute-bridge", "wall-sit"] },
-  { label: "Chân & Đốt mỡ", exercises: ["lunge", "wall-sit", "high-knees", "jumping-jack"] },
-  { label: "Toàn thân", exercises: ["squat", "pushup", "plank", "high-knees", "jumping-jack"] },
-  { label: "Nghỉ nhẹ", exercises: ["plank", "lying-leg-raise"] },
+  { labelKey: "wk.focus.0", exercises: ["squat", "sumo-squat", "romanian-deadlift", "glute-bridge"] },
+  { labelKey: "wk.focus.1", exercises: ["bicep-curl", "overhead-press", "lateral-raise", "pushup"] },
+  { labelKey: "wk.focus.2", exercises: ["plank", "lying-leg-raise", "high-knees", "jumping-jack"] },
+  { labelKey: "wk.focus.3", exercises: ["donkey-kick", "side-leg-raise", "glute-bridge", "wall-sit"] },
+  { labelKey: "wk.focus.4", exercises: ["lunge", "wall-sit", "high-knees", "jumping-jack"] },
+  { labelKey: "wk.focus.5", exercises: ["squat", "pushup", "plank", "high-knees", "jumping-jack"] },
+  { labelKey: "wk.focus.6", exercises: ["plank", "lying-leg-raise"] },
 ];
 
 /** Trọng tâm của ngày theo khoá YYYY-MM-DD (giờ địa phương). */
