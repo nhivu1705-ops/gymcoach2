@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { EXERCISES, isExerciseEnabled } from "@/lib/pose/exercises";
+import { BLOCK_WEEKS } from "@/lib/planner/adaptivePlanner";
+import { isHoldExercise } from "@/lib/session/plan";
 import { EXERCISES as LIBRARY } from "@/data/exercises";
 import { localizedExercise } from "@/data/exercises-en";
 import { GOALS, type Goal } from "@/lib/session/plan";
@@ -220,6 +222,20 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, con
 
           <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">
             <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t("co.plan.upcoming")}</div>
+            <div className="mb-2 text-xs text-muted">
+              <div className="font-bold text-text">
+                {t("co.plan.blockWeek", { week: plan.block.week, total: BLOCK_WEEKS })}
+                {plan.block.deload && <span className="ml-1 font-normal text-warn">{t("co.plan.deload")}</span>}
+              </div>
+              {plan.blockTargets.map((b) => (
+                <div key={b.exercise}>
+                  {t("co.plan.blockTargets", {
+                    name: EXERCISES[b.exercise].name,
+                    targets: b.targets.map((v) => (isHoldExercise(b.exercise) ? `${v}s` : `${v}`)).join(" → "),
+                  })}
+                </div>
+              ))}
+            </div>
             <p className="mb-2 text-xs text-muted">
               {t("co.plan.weekLine", { train: plan.week.trainingDays, light: plan.week.lightDays, rest: plan.week.restDays, sets: plan.week.totalSets })}
             </p>

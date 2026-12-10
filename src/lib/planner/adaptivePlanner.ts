@@ -76,6 +76,38 @@ const MIN_FOCUS_POOL = 2;
 
 /** Hệ số rep và nghỉ theo cường độ. Easy: hơi mệt hoặc hôm qua tập nặng. */
 const EASY_REP_FACTOR = 0.75;
+/** Chu kỳ 4 tuần: tuần 1 nền, tuần 2–3 tăng dần, tuần 4 là tuần nhẹ (deload). */
+export const BLOCK_WEEKS = 4;
+const BLOCK_REP_BONUS: readonly number[] = [0, 1, 2, 0];
+const BLOCK_HOLD_BONUS_SEC = 5;
+
+export interface BlockInfo {
+  /** Tuần trong chu kỳ, từ 1 đến BLOCK_WEEKS. */
+  week: number;
+  deload: boolean;
+}
+
+/** Thứ Hai của tuần chứa ngày, theo khoá YYYY-MM-DD. */
+function mondayKey(d: Date): string {
+  return localDateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+}
+
+/**
+ * Tuần thứ mấy trong chu kỳ. Đếm số tuần đã có buổi tập trước tuần này, để tuần vắng không làm lệch chu kỳ.
+ * Chưa có lịch sử thì là tuần 1.
+ */
+export function blockOf(history: readonly SessionRecord[], now: Date): BlockInfo {
+  const current = mondayKey(now);
+  const past = new Set<string>();
+  for (const s of history) {
+    const at = new Date(s.startedAt);
+    if (Number.isNaN(at.getTime())) continue;
+    const key = mondayKey(at);
+    if (key < current) past.add(key);
+  }
+  const week = (past.size % BLOCK_WEEKS) + 1;
+  return { week, deload: week === BLOCK_WEEKS };
+}
 const HIGH_REP_FACTOR = 1.1;
 const EASY_MAX_SETS = 2;
 const EASY_REST_FACTOR = 1.25;
@@ -146,6 +178,9 @@ export interface DailyPlan {
   notes: string[];
   upcoming: UpcomingDay[];
   week: WeekSummary;
+  /** Vị trí trong chu kỳ 4 tuần và mục tiêu từng tuần của các bài hôm nay. */
+  block: BlockInfo;
+  blockTargets: { exercise: ExerciseId; targets: number[] }[];
 }
 
 interface LoadEvent {
@@ -235,10 +270,11 @@ function intensityOf(energy: DailyContext["energy"], heavy: boolean): Intensity 
   return "normal";
 }
 
-function targetFor(id: ExerciseId, goal: Goal, intensity: Intensity, progression: Partial<Record<ExerciseId, number>>): number {
-  const base = progression[id] ?? targetOf(goal, id);
+function targetFor(id: ExerciseId, goal: Goal, intensity: Intensity, progression: Partial<Record<ExerciseId, number>>, bonus = 0): number {
+  const hold = isHoldExercise(id);
+  const base = (progression[id] ?? targetOf(goal, id)) + (hold ? bonus * BLOCK_HOLD_BONUS_SEC : bonus);
   const factor = intensity === "easy" ? EASY_REP_FACTOR : intensity === "high" ? HIGH_REP_FACTOR : 1;
-  const floor = isHoldExercise(id) ? MIN_HOLD_SEC : MIN_REPS;
+  const floor = hold ? MIN_HOLD_SEC : MIN_REPS;
   return Math.max(floor, Math.round(base * factor));
 }
 
@@ -258,7 +294,7 @@ function secondsOf(items: readonly PlanItem[]): number {
  * Chọn số bài và số hiệp sao cho tổng thời gian không vượt ngân sách và càng gần càng tốt.
  * Bài đứng trước trong `pool` được ưu tiên. Hiệp và rep lấy từ mục tiêu, đã điều chỉnh theo cường độ.
  */
-function fitToBudget(pool: readonly ExerciseId[], budgetSec: number, goal: Goal, intensity: Intensity, progression: Partial<Record<ExerciseId, number>>): PlanItem[] {
+function fitToBudget(pool: readonly ExerciseId[], budgetSec: number, goal: Goal, intensity: Intensity, progression: Partial<Record<ExerciseId, number>>, bonus: number): PlanItem[] {
   if (pool.length === 0) return [];
   const g = GOALS[goal];
   const maxSets = intensity === "easy" ? Math.min(g.sets, EASY_MAX_SETS) : g.sets + EXTRA_SETS_FOR_LONG_SESSION;
@@ -271,7 +307,7 @@ function fitToBudget(pool: readonly ExerciseId[], budgetSec: number, goal: Goal,
       const items = pool.slice(0, n).map((exercise) => ({
         exercise,
         setsEach,
-        targetReps: targetFor(exercise, goal, intensity, progression),
+        targetReps: targetFor(exercise, goal, intensity, progression, bonus),
         restSec,
       }));
       const total = secondsOf(items);
@@ -280,7 +316,7 @@ function fitToBudget(pool: readonly ExerciseId[], budgetSec: number, goal: Goal,
     }
   }
   // Ngân sách quá nhỏ cho mọi tổ hợp: vẫn trả về một bài, hiệp đầu tiên, để người dùng có buổi tập
-  if (!best) return [{ exercise: pool[0], setsEach: 1, targetReps: targetFor(pool[0], goal, intensity, progression), restSec }];
+  if (!best) return [{ exercise: pool[0], setsEach: 1, targetReps: targetFor(pool[0], goal, intensity, progression, bonus), restSec }];
   return best.items;
 }
 
@@ -331,7 +367,10 @@ export function planDaily(input: PlanInput): DailyPlan {
   const at = now.getTime();
   const events = toEvents(history);
   const heavy = wasHeavyYesterday(history, now);
-  const intensity = intensityOf(context.energy, heavy);
+  const block = blockOf(history, now);
+  // Tuần nhẹ của chu kỳ dùng cường độ thấp, còn lại theo năng lượng và buổi trước
+  const intensity = block.deload ? "easy" : intensityOf(context.energy, heavy);
+  const bonus = BLOCK_REP_BONUS[block.week - 1] ?? 0;
   const equipmentNone = context.equipment === "none";
 
   // Bài bị loại vì dụng cụ hoặc vùng đau, dùng cho ghi chú. Trọng tâm quyết định bài nào được xét.
@@ -375,7 +414,14 @@ export function planDaily(input: PlanInput): DailyPlan {
   }
 
   const budgetSec = context.durationMinutes * 60;
-  const items = fitToBudget(pool, budgetSec, goal, intensity, progression);
+  const items = fitToBudget(pool, budgetSec, goal, intensity, progression, bonus);
+  // Mục tiêu bốn tuần của từng bài hôm nay, để người dùng thấy tiến độ trước khi tập
+  const blockTargets = items.map((it) => ({
+    exercise: it.exercise,
+    targets: BLOCK_REP_BONUS.map((b, i) =>
+      i === BLOCK_WEEKS - 1 ? targetFor(it.exercise, goal, "easy", progression, 0) : targetFor(it.exercise, goal, "normal", progression, b),
+    ),
+  }));
   const sets = toSetPlans(items);
   const totalSec = secondsOf(items);
 
@@ -413,6 +459,8 @@ export function planDaily(input: PlanInput): DailyPlan {
     notes,
     upcoming,
     week,
+    block,
+    blockTargets,
   };
 }
 

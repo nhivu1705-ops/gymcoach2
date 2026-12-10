@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
-import { CLUSTER_MEMBERS, planDaily, type Cluster, type PlanInput } from "@/lib/planner/adaptivePlanner";
+import { BLOCK_WEEKS, blockOf, CLUSTER_MEMBERS, planDaily, type Cluster, type PlanInput } from "@/lib/planner/adaptivePlanner";
 import { DEFAULT_DAILY_CONTEXT, type DailyContext } from "@/lib/planner/daily-context";
 import { needsGear } from "@/lib/session/equipment";
 import { isUnsafeFor } from "@/lib/session/injury";
@@ -235,6 +235,38 @@ describe("tóm tắt tuần", () => {
     for (const u of plan.upcoming) {
       if (u.cluster === null) expect(u.sets).toBe(0);
       if (u.light) expect(u.sets).toBeLessThanOrEqual(u.exercises.length * 2);
+    }
+  });
+});
+
+describe("chu kỳ 4 tuần", () => {
+  const weeksAgo = (n: number) => new Date(NOW.getTime() - n * 7 * 24 * HOUR);
+
+  it("chưa có lịch sử thì là tuần 1, không tuần nhẹ", () => {
+    expect(blockOf([], NOW)).toEqual({ week: 1, deload: false });
+  });
+
+  it("đếm tuần đã tập trước tuần này, tuần vắng không làm lệch chu kỳ", () => {
+    // tập ở tuần trước và tuần trước nữa, bỏ một tuần, rồi tập thêm một tuần: 3 tuần trước đó
+    const history = [session(0, ["squat"], null, weeksAgo(1)), session(0, ["squat"], null, weeksAgo(3))];
+    expect(blockOf(history, NOW).week).toBe(3);
+  });
+
+  it("đến tuần thứ 4 của chu kỳ thì là tuần nhẹ", () => {
+    const history = [1, 2, 3].map((n) => session(0, ["squat"], null, weeksAgo(n)));
+    const block = blockOf(history, NOW);
+    expect(block).toEqual({ week: BLOCK_WEEKS, deload: true });
+    const plan = planDaily(input({ history }));
+    expect(plan.sets.every((x) => x.setsTotal <= 2)).toBe(true);
+  });
+
+  it("mỗi bài hôm nay có mục tiêu cho đủ bốn tuần, tuần nhẹ thấp hơn tuần 3", () => {
+    const plan = planDaily(input());
+    expect(plan.blockTargets.length).toBe(plan.items.length);
+    for (const b of plan.blockTargets) {
+      expect(b.targets).toHaveLength(BLOCK_WEEKS);
+      expect(b.targets[BLOCK_WEEKS - 1]).toBeLessThan(b.targets[2]);
+      expect(b.targets[1]).toBeGreaterThanOrEqual(b.targets[0]);
     }
   });
 });
