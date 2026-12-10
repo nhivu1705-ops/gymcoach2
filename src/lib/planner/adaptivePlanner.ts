@@ -135,7 +135,18 @@ export interface PlanInput {
   variant?: number;
   /** Mặc định lấy từ lib/pose/exercises. Truyền vào để test không phụ thuộc tinh chỉnh runtime. */
   isEnabled?: (id: ExerciseId) => boolean;
+  /** Hồ sơ từ bảng hỏi ban đầu. Không truyền thì không giới hạn theo hồ sơ. */
+  profile?: PlanProfile;
 }
+
+/** Trình độ và lịch tập người dùng đã khai báo. */
+export interface PlanProfile {
+  level: "beginner" | "intermediate" | "advanced";
+  daysPerWeek: number;
+}
+
+/** Số hiệp tối đa theo trình độ: người mới làm ít hiệp hơn để học kỹ thuật và tránh quá sức. */
+const LEVEL_MAX_SETS: Record<PlanProfile["level"], number> = { beginner: 2, intermediate: 99, advanced: 99 };
 
 export interface PlanItem {
   exercise: ExerciseId;
@@ -294,10 +305,11 @@ function secondsOf(items: readonly PlanItem[]): number {
  * Chọn số bài và số hiệp sao cho tổng thời gian không vượt ngân sách và càng gần càng tốt.
  * Bài đứng trước trong `pool` được ưu tiên. Hiệp và rep lấy từ mục tiêu, đã điều chỉnh theo cường độ.
  */
-function fitToBudget(pool: readonly ExerciseId[], budgetSec: number, goal: Goal, intensity: Intensity, progression: Partial<Record<ExerciseId, number>>, bonus: number): PlanItem[] {
+function fitToBudget(pool: readonly ExerciseId[], budgetSec: number, goal: Goal, intensity: Intensity, progression: Partial<Record<ExerciseId, number>>, bonus: number, level: PlanProfile["level"] | null = null): PlanItem[] {
   if (pool.length === 0) return [];
   const g = GOALS[goal];
-  const maxSets = intensity === "easy" ? Math.min(g.sets, EASY_MAX_SETS) : g.sets + EXTRA_SETS_FOR_LONG_SESSION;
+  const levelCap = level ? LEVEL_MAX_SETS[level] : 99;
+  const maxSets = Math.min(levelCap, intensity === "easy" ? Math.min(g.sets, EASY_MAX_SETS) : g.sets + EXTRA_SETS_FOR_LONG_SESSION);
   const restFactor = intensity === "easy" ? EASY_REST_FACTOR : intensity === "high" ? HIGH_REST_FACTOR : 1;
   const restSec = Math.round(g.restSec * restFactor);
 
@@ -331,14 +343,21 @@ function toSetPlans(items: readonly PlanItem[]): SetPlan[] {
 }
 
 /** Dự kiến 3 ngày tới, giả định mỗi ngày làm theo cụm được gợi ý. Mỗi ngày thêm tải giả vào lịch sử để xoay vòng tiếp. */
-function previewDays(events: readonly LoadEvent[], now: number, usable: (id: ExerciseId) => boolean, todayIds: readonly ExerciseId[], goal: Goal): UpcomingDay[] {
+function previewDays(events: readonly LoadEvent[], now: number, usable: (id: ExerciseId) => boolean, todayIds: readonly ExerciseId[], goal: Goal, daysPerWeek: number): UpcomingDay[] {
   let sim: LoadEvent[] = [...events, ...todayIds.map((exercise) => ({ at: now, exercise }))];
   const out: UpcomingDay[] = [];
   // Số ngày tập liền nhau tính từ hôm nay (buổi hôm nay đã có trong sim)
   let streak = todayIds.length > 0 ? 1 : 0;
+  // Số buổi trong cửa sổ dự kiến không vượt số ngày người dùng muốn tập mỗi tuần
+  let trainingCount = todayIds.length > 0 ? 1 : 0;
   for (let d = 1; d <= PREVIEW_DAYS; d++) {
     const at = now + d * DAY_MS;
     const label = PREVIEW_LABELS[d - 1];
+    if (trainingCount >= daysPerWeek) {
+      out.push({ label, cluster: null, title: "Nghỉ theo lịch", exercises: [], light: false, sets: 0 });
+      streak = 0;
+      continue;
+    }
     const ranking = rankClusters(sim, at, usable);
     const best = ranking[0];
     if (!best || clusterScore(best, sim, at) < REST_SCORE) {
@@ -351,12 +370,14 @@ function previewDays(events: readonly LoadEvent[], now: number, usable: (id: Exe
       sim = [...sim, ...members.map((exercise) => ({ at, exercise }))];
       out.push({ label, cluster: best, title: `${CLUSTER_LABEL[best]} (nhẹ)`, exercises: members, light: true, sets: members.length * Math.min(LIGHT_DAY_SETS, GOALS[goal].sets) });
       streak = 0;
+      trainingCount += 1;
       continue;
     }
     const members = orderedMembers(best, sim, at, usable, 0).slice(0, 3);
     sim = [...sim, ...members.map((exercise) => ({ at, exercise }))];
     out.push({ label, cluster: best, title: CLUSTER_LABEL[best], exercises: members, light: false, sets: members.length * GOALS[goal].sets });
     streak += 1;
+    trainingCount += 1;
   }
   return out;
 }
@@ -414,7 +435,7 @@ export function planDaily(input: PlanInput): DailyPlan {
   }
 
   const budgetSec = context.durationMinutes * 60;
-  const items = fitToBudget(pool, budgetSec, goal, intensity, progression, bonus);
+  const items = fitToBudget(pool, budgetSec, goal, intensity, progression, bonus, input.profile?.level ?? null);
   // Mục tiêu bốn tuần của từng bài hôm nay, để người dùng thấy tiến độ trước khi tập
   const blockTargets = items.map((it) => ({
     exercise: it.exercise,
@@ -440,7 +461,7 @@ export function planDaily(input: PlanInput): DailyPlan {
   const reason = buildReason({ events, at, primary, context, intensity, heavy, ranking, injuries, items });
   if (items.length === 0) notes.push("Không còn bài nào phù hợp với lựa chọn hiện tại. Thử đổi trọng tâm hoặc dụng cụ.");
 
-  const upcoming = previewDays(events, at, usable, items.map((it) => it.exercise), goal);
+  const upcoming = previewDays(events, at, usable, items.map((it) => it.exercise), goal, input.profile?.daysPerWeek ?? PREVIEW_DAYS);
   const week: WeekSummary = {
     trainingDays: upcoming.filter((u) => u.cluster !== null).length,
     lightDays: upcoming.filter((u) => u.light).length,

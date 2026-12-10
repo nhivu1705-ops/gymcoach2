@@ -271,3 +271,22 @@ describe("chu kỳ 4 tuần", () => {
   });
 });
 
+describe("hồ sơ từ bảng hỏi", () => {
+  it("số buổi dự kiến không vượt số ngày tập mỗi tuần đã khai báo", () => {
+    const plan = planDaily(input({ profile: { level: "intermediate", daysPerWeek: 2 } }));
+    expect(plan.items.length).toBeGreaterThan(0);
+    // hôm nay đã là một buổi, nên trong 7 ngày tới chỉ còn một buổi nữa
+    expect(plan.week.trainingDays).toBeLessThanOrEqual(1);
+  });
+
+  it("người mới không được vượt hai hiệp mỗi bài", () => {
+    const plan = planDaily(input({ profile: { level: "beginner", daysPerWeek: 5 } }));
+    expect(plan.sets.every((x) => x.setsTotal <= 2)).toBe(true);
+  });
+
+  it("không khai báo hồ sơ thì hành vi như cũ", () => {
+    const plan = planDaily(input());
+    expect(plan.upcoming).toHaveLength(7);
+  });
+});
+

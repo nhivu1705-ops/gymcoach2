@@ -9,7 +9,14 @@ import { GOALS, type Goal } from "../session/plan";
 import { INJURY_KEY, isZoneList } from "../session/injury";
 import { readJSON, type StorageLike } from "../storage";
 import { planDaily, type DailyPlan } from "./adaptivePlanner";
-import { loadDailyOverrides, resolveDailyContext, type DailyContext, type DailyOverrides } from "./daily-context";
+import { DURATION_OPTIONS, loadDailyOverrides, resolveDailyContext, type DailyContext, type DailyDuration, type DailyOverrides } from "./daily-context";
+
+/** Chọn thời lượng gần nhất trong các mức của app. Hoà thì lấy mức dài hơn. */
+export function nearestDuration(minutes: number): DailyDuration {
+  let best: DailyDuration = DURATION_OPTIONS[0];
+  for (const d of DURATION_OPTIONS) if (Math.abs(d - minutes) <= Math.abs(best - minutes)) best = d;
+  return best;
+}
 
 export const GOAL_KEY = "gymcoach.goal.v1";
 /** Số lần đã bấm "Đổi gợi ý" trong ngày. Theo ngày nên hôm sau tự về 0. */
@@ -74,12 +81,17 @@ export function buildTodayPlan(inputs: TodayInputs, now: Date, dayKey: string, p
   const travelToday = travelOn(dayKey, inputs.tempChanges ?? []);
   const overrides: DailyOverrides = travelToday ? { ...inputs.overrides, equipment: "none" } : inputs.overrides;
   const context = resolveDailyContext(overrides, inputs.onboarding?.equipment ?? null);
+  // Thời lượng mặc định theo bảng hỏi, trừ khi người dùng đã chọn khác hôm nay
+  const onboardingMinutes = inputs.onboarding ? nearestDuration(inputs.onboarding.minutesPerSession) : null;
+  if (overrides.durationMinutes === undefined && onboardingMinutes !== null) context.durationMinutes = onboardingMinutes;
+  const profile = inputs.onboarding ? { level: inputs.onboarding.level, daysPerWeek: inputs.onboarding.daysPerWeek } : undefined;
   const plan = planDaily({
     history: inputs.history,
     now,
     goal: inputs.goal,
     injuries: inputs.injuries,
     context,
+    profile,
     progression: progressionTargets(inputs.history),
     pinned,
     variant: variantFor(inputs.variant, dayKey),
