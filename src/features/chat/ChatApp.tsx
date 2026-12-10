@@ -22,7 +22,7 @@ import { translate } from "@/lib/i18n/i18n";
 import { REGIONS } from "@/lib/progress/heatmap";
 import { CHAT_HISTORY_KEY, isChatMessageList } from "@/lib/coach-chat/history";
 import { useStoredValue } from "@/hooks/useStoredValue";
-import { EXPERT_TOPICS, type ExpertTopic } from "@/data/expert-topics";
+import { EXPERT_TOPICS, expertText, type ExpertTopic } from "@/data/expert-topics";
 import { PtChatPanel } from "./PtChatPanel";
 import { MemoryPanel } from "./MemoryPanel";
 import { isMemoryList, MEMORY_KEY, type MemoryNote } from "@/lib/coach-chat/memory";
@@ -143,7 +143,8 @@ export function ChatApp() {
     if (busy) return;
     setError(null);
     setRetryText(null);
-    setMessages([...messages, { role: "user", text: topic.label }, { role: "assistant", text: topic.answer, auto: true }]);
+    const text = expertText(topic, locale);
+    setMessages([...messages, { role: "user", text: text.label }, { role: "assistant", text: text.answer, auto: true }]);
     scrollDown();
   };
 
@@ -272,7 +273,7 @@ export function ChatApp() {
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" aria-label={t("chat.faq.label")}>
           {EXPERT_TOPICS.map((topic) => (
             <button key={topic.id} type="button" disabled={busy} onClick={() => showFaq(topic)} className="shrink-0 rounded-full border border-accent/40 px-3.5 py-1.5 text-sm font-bold text-accent transition-colors hover:bg-accent/10 disabled:opacity-40">
-              {topic.label}
+              {expertText(topic, locale).label}
             </button>
           ))}
         </div>
