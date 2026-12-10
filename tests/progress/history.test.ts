@@ -88,9 +88,9 @@ describe("streak và lịch tuần", () => {
   });
   it("lịch tuần bắt đầu từ thứ Hai và đánh dấu đúng ngày", () => {
     const week = weekStatus(new Set([localDateKey(new Date(2026, 11, 1)), localDateKey(new Date(2026, 11, 3))]), now);
-    expect(week.map((d) => d.label)).toEqual(["T2", "T3", "T4", "T5", "T6", "T7", "CN"]);
-    expect(week.filter((d) => d.done).map((d) => d.label)).toEqual(["T3", "T5"]);
-    expect(week.find((d) => d.isToday)?.label).toBe("T5");
+    expect(week.map((d) => d.labelKey)).toEqual(["wk.short.0", "wk.short.1", "wk.short.2", "wk.short.3", "wk.short.4", "wk.short.5", "wk.short.6"]);
+    expect(week.filter((d) => d.done).map((d) => d.labelKey)).toEqual(["wk.short.1", "wk.short.3"]);
+    expect(week.find((d) => d.isToday)?.labelKey).toBe("wk.short.3");
   });
   it("trained days gom theo ngày, không đếm trùng buổi trong cùng ngày", () => {
     const set = trainedDays([session("a", at(2026, 12, 1, 8), []), session("b", at(2026, 12, 1, 18), [])]);

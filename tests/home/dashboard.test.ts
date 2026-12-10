@@ -37,7 +37,7 @@ describe("số liệu tổng quan", () => {
 
   it("biểu đồ 7 ngày đúng vị trí thứ trong tuần", () => {
     const s = dashboardStats([session("a", at(2026, 12, 1, 9), 10)], NOW, 3);
-    expect(s.activity.map((a) => a.label)).toEqual(["T2", "T3", "T4", "T5", "T6", "T7", "CN"]);
+    expect(s.activity.map((a) => a.labelKey)).toEqual(["wk.short.0", "wk.short.1", "wk.short.2", "wk.short.3", "wk.short.4", "wk.short.5", "wk.short.6"]);
     expect(s.activity[1].sessions).toBe(1);
     expect(s.activity[2].sessions).toBe(0);
   });

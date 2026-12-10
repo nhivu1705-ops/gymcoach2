@@ -1,7 +1,9 @@
 // Số liệu cho trang Tổng quan: buổi và phút tập trong tuần, chuỗi ngày, biểu đồ 7 ngày. Hàm thuần.
 import { currentStreak, localDateKey, trainedDays, type SessionRecord } from "../progress/history";
+import type { MessageKey } from "../i18n/i18n";
 
-export const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] as const;
+/** Khoá nhãn thứ trong tuần, từ thứ Hai đến Chủ nhật. */
+export const WEEKDAY_LABELS: readonly MessageKey[] = ["wk.short.0", "wk.short.1", "wk.short.2", "wk.short.3", "wk.short.4", "wk.short.5", "wk.short.6"];
 
 export interface DashboardStats {
   weekSessions: number;
@@ -11,7 +13,7 @@ export interface DashboardStats {
   target: number;
   trainedToday: boolean;
   /** Số buổi mỗi ngày trong tuần, từ thứ Hai tới Chủ nhật. */
-  activity: { label: string; sessions: number; key: string }[];
+  activity: { labelKey: MessageKey; sessions: number; key: string }[];
 }
 
 /** Khoá ngày của thứ Hai..Chủ nhật trong tuần chứa `now`. */
@@ -45,7 +47,7 @@ export function dashboardStats(sessions: readonly SessionRecord[], now: Date, ta
     streak: currentStreak(trainedDays(sessions), now),
     target,
     trainedToday: (perDay.get(todayKey) ?? 0) > 0,
-    activity: keys.map((key, i) => ({ label: WEEKDAY_LABELS[i], sessions: perDay.get(key) ?? 0, key })),
+    activity: keys.map((key, i) => ({ labelKey: WEEKDAY_LABELS[i], sessions: perDay.get(key) ?? 0, key })),
   };
 }
 

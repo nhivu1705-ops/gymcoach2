@@ -182,7 +182,7 @@ function ActivityCard({ stats }: { stats: DashboardStats }) {
               style={{ height: a.sessions > 0 ? Math.max(24, Math.round((a.sessions / max) * 120)) : 8 }}
               title={t("dash.activity.count", { n: a.sessions })}
             />
-            <span className="text-xs text-muted">{a.label}</span>
+            <span className="text-xs text-muted">{t(a.labelKey)}</span>
           </div>
         ))}
       </div>
