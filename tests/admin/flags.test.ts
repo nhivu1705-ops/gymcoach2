@@ -33,6 +33,11 @@ describe("validateFlags", () => {
     const r = validateFlags({ photoEnabled: true, chatEnabled: true, photoDailyLimit: 1.5 });
     expect(r.ok).toBe(false);
   });
+  it("trả khoá dịch kèm giới hạn tối đa", () => {
+    const r = validateFlags({ photoEnabled: true, chatEnabled: true, photoDailyLimit: 1.5 });
+    if (!r.ok) expect(r.key).toBe("adm.v.photoLimit");
+    if (!r.ok) expect(r.vars).toEqual({ max: expect.any(Number) });
+  });
 });
 
 describe("photoLimitReached", () => {

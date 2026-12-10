@@ -5,6 +5,13 @@ import { lastDays, topQuestions } from "@/lib/admin/stats";
 const rule = { id: "water", keywords: ["nuoc"], answer: "Uống 35 ml mỗi kg." };
 
 describe("kiểm tra quy tắc admin", () => {
+  it("trả khoá dịch và biến cho từng lỗi", () => {
+    const bad = validateRules([{ ...rule, id: "Bad Id" }]);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.key).toBe("adm.v.ruleId");
+    const dup = validateRules([rule, rule]);
+    if (!dup.ok) expect(dup.vars).toEqual({ id: "water" });
+  });
   it("nhận quy tắc hợp lệ và giữ cờ an toàn", () => {
     const r = validateRules([{ ...rule, safety: true }]);
     expect(r.ok).toBe(true);
