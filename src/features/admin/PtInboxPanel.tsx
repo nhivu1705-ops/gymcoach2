@@ -2,18 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PT_MSG_MAX, type PtMessage } from "@/lib/pt-chat/thread";
 
 interface Thread { email: string; lastAt: string | null; unanswered: number; last: string }
 
 // Hộp thư PT: danh sách người đã nhắn bên trái, cuộc trò chuyện và ô trả lời bên phải
 export function PtInboxPanel() {
+  const { t, locale } = useLocale();
   const [threads, setThreads] = useState<Thread[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [messages, setMessages] = useState<PtMessage[]>([]);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [netErr, setNetErr] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const loadThreads = () =>
@@ -23,7 +26,7 @@ export function PtInboxPanel() {
         if (d.error) setError(d.error);
         else setThreads(d.threads ?? []);
       })
-      .catch(() => setError("Không kết nối được tới máy chủ."));
+      .catch(() => setError(t("adm.noConn")));
 
   const loadThread = (email: string) =>
     fetch(`/api/admin/pt-chat?email=${encodeURIComponent(email)}`, { cache: "no-store" })
@@ -32,7 +35,7 @@ export function PtInboxPanel() {
         if (d.error) setError(d.error);
         else setMessages(d.messages ?? []);
       })
-      .catch(() => setError("Không kết nối được tới máy chủ."));
+      .catch(() => setError(t("adm.noConn")));
 
   useEffect(() => {
     let alive = true;
@@ -42,9 +45,14 @@ export function PtInboxPanel() {
         .then((d) => {
           if (!alive) return;
           if (d.error) setError(d.error);
-          else setThreads(d.threads ?? []);
+          else {
+            setThreads(d.threads ?? []);
+            setNetErr(false);
+          }
         })
-        .catch(() => alive && setError("Không kết nối được tới máy chủ."));
+        .catch(() => {
+          if (alive) setNetErr(true);
+        });
     };
     tick();
     const timer = window.setInterval(tick, 20_000);
@@ -91,67 +99,67 @@ export function PtInboxPanel() {
     try {
       const r = await fetch("/api/admin/pt-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: selected, body: reply }) });
       const d = (await r.json()) as { error?: string };
-      if (!r.ok) setError(d.error ?? "Không gửi được.");
+      if (!r.ok) setError(d.error ?? t("adm.sendFail"));
       else {
         setReply("");
         await loadThread(selected);
         await loadThreads();
       }
     } catch {
-      setError("Không kết nối được tới máy chủ.");
+      setError(t("adm.noConn"));
     } finally {
       setBusy(false);
     }
   };
 
-  if (threads === null && !error) return <Card>Đang tải hộp thư…</Card>;
+  if (threads === null && !error && !netErr) return <Card>{t("adm.p.loading")}</Card>;
 
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <Card className="flex max-h-[70vh] flex-col gap-2 overflow-y-auto p-3">
-        <h2 className="px-2 text-xs font-bold uppercase tracking-[0.2em] text-muted">Người đã nhắn ({threads?.length ?? 0})</h2>
-        {threads?.length === 0 && <p className="px-2 text-sm text-muted">Chưa có tin nhắn nào.</p>}
-        {threads?.map((t) => (
+        <h2 className="px-2 text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("adm.p.list", { n: threads?.length ?? 0 })}</h2>
+        {threads?.length === 0 && <p className="px-2 text-sm text-muted">{t("adm.p.none")}</p>}
+        {threads?.map((th) => (
           <button
-            key={t.email}
+            key={th.email}
             type="button"
-            onClick={() => open(t.email)}
-            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors ${selected === t.email ? "border-accent/40 bg-accent/10" : "border-border hover:border-border"}`}
+            onClick={() => open(th.email)}
+            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors ${selected === th.email ? "border-accent/40 bg-accent/10" : "border-border hover:border-border"}`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-bold">{t.email}</span>
-              {t.unanswered > 0 && <span className="shrink-0 rounded-full bg-warn px-2 py-0.5 text-[11px] font-black text-cta-ink">{t.unanswered}</span>}
+              <span className="truncate text-sm font-bold">{th.email}</span>
+              {th.unanswered > 0 && <span className="shrink-0 rounded-full bg-warn px-2 py-0.5 text-[11px] font-black text-cta-ink">{th.unanswered}</span>}
             </div>
-            <span className="truncate text-xs text-muted">{t.last || "—"}</span>
+            <span className="truncate text-xs text-muted">{th.last || "—"}</span>
           </button>
         ))}
       </Card>
 
       <Card className="flex min-h-80 flex-col gap-3">
-        {!selected && <p className="text-sm text-muted">Chọn một người để xem cuộc trò chuyện.</p>}
+        {!selected && <p className="text-sm text-muted">{t("adm.p.pick")}</p>}
         {selected && (
           <>
             <div className="text-sm font-black">{selected}</div>
             <div ref={listRef} className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto rounded-2xl border border-border bg-surface-2/60 p-3">
-              {messages.length === 0 && <p className="text-sm text-muted">Chưa có tin nhắn.</p>}
+              {messages.length === 0 && <p className="text-sm text-muted">{t("adm.p.noMsgs")}</p>}
               {messages.map((m) => (
                 <div key={m.id} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.from === "pt" ? "ml-auto bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
                   {m.body}
-                  <div className="mt-1 text-[10px] opacity-70">{new Date(m.at).toLocaleString("vi-VN")}</div>
+                  <div className="mt-1 text-[10px] opacity-70">{new Date(m.at).toLocaleString(locale === "en" ? "en-US" : "vi-VN")}</div>
                 </div>
               ))}
             </div>
-            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+            {(error || netErr) && <p role="alert" className="text-sm text-danger">{error ?? t("adm.noConn")}</p>}
             <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
               <input
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
                 maxLength={PT_MSG_MAX}
-                placeholder="Trả lời với tư cách PT…"
+                placeholder={t("adm.p.placeholder")}
                 className="min-w-0 flex-1 rounded-full border border-border bg-surface px-4 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
               />
               <button type="submit" disabled={busy || !reply.trim()} className="rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40">
-                Gửi
+                {t("adm.p.send")}
               </button>
             </form>
           </>
