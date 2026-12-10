@@ -9,6 +9,7 @@ import { GOALS, HOLD_TARGET_SEC, isHoldExercise } from "@/lib/session/plan";
 import { PoseFigure } from "./PoseFigure";
 import type { Exercise } from "@/types/exercise";
 import { ACE_EXERCISE_LIBRARY_URL } from "@/data/guide-links";
+import { localizedExercise } from "@/data/exercises-en";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { DIFFICULTY_KEY } from "@/features/i18n/labelKeys";
 import { tutorialUrl } from "@/lib/library/youtube";
@@ -27,6 +28,7 @@ function prescriptionOf(exercise: Exercise) {
 
 export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
   const { t, locale } = useLocale();
+  const copy = localizedExercise(exercise, locale);
   const exerciseName = locale === "en" ? exercise.nameEn : exercise.nameVi;
   const rx = prescriptionOf(exercise);
   const hasFigure = exercise.id in FIGURES;
@@ -84,7 +86,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
               {exercise.equipment.length ? exercise.equipment.join(", ") : t("lib.noEquip")}
             </span>
           </div>
-          <p className="text-sm text-muted">{exercise.summary}</p>
+          <p className="text-sm text-muted">{copy.summary}</p>
           <div className="grid grid-cols-3 gap-2">
             <Stat label={t("lib.stat.sets")} value={`${rx.sets}`} />
             <Stat label={rx.isHold ? t("lib.stat.hold") : t("lib.stat.reps")} value={`${rx.value}${rx.isHold ? "s" : ""}`} />
@@ -121,7 +123,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         <Card className="flex flex-col gap-4">
           <h2 className="font-black">{t("lib.howTo")}</h2>
           <ol className="flex flex-col gap-3">
-            {exercise.steps.map((s, i) => (
+            {copy.steps.map((s, i) => (
               <li key={s} className="flex gap-3 text-sm">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-black text-accent">{i + 1}</span>
                 <span className="pt-0.5">{s}</span>
@@ -133,7 +135,7 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         <Card className="flex flex-col gap-3 border-danger/30">
           <h2 className="font-black text-danger">{t("lib.mistakes")}</h2>
           <ul className="flex flex-col gap-2 text-sm">
-            {exercise.mistakes.map((m) => (
+            {copy.mistakes.map((m) => (
               <li key={m} className="flex gap-2">
                 <span aria-hidden="true" className="text-danger">•</span>
                 <span>{m}</span>
@@ -152,11 +154,11 @@ export function ExerciseDetail({ exercise }: { exercise: Exercise }) {
         <Card className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-muted">{t("lib.primary")}</div>
-            <div className="mt-1">{exercise.primary.join(", ")}</div>
+            <div className="mt-1">{copy.primary.join(", ")}</div>
           </div>
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-muted">{t("lib.secondary")}</div>
-            <div className="mt-1">{exercise.secondary.join(", ")}</div>
+            <div className="mt-1">{copy.secondary.join(", ")}</div>
           </div>
         </Card>
       </div>

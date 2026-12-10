@@ -3,6 +3,12 @@
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { EXERCISES as LIBRARY_EXERCISES } from "@/data/exercises";
+import { localizedExercise } from "@/data/exercises-en";
+
+const localizedCameraTip = (id: string, locale: "vi" | "en") => {
+  const e = LIBRARY_EXERCISES.find((x) => x.id === id);
+  return e ? localizedExercise(e, locale).cameraTip : undefined;
+};
 import { cooldownFor, WARMUP_MOVES } from "@/lib/session/warmup";
 import type { MuscleGroup } from "@/types/exercise";
 import { MovementStep } from "./MovementStep";
@@ -48,7 +54,7 @@ export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: stri
 }
 
 function CoachAppInner({ initialExercise, routineId }: { initialExercise?: ExerciseId; routineId?: string }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const model = usePoseLandmarker();
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
   const [sfxOn, setSfxOn] = useStoredValue<boolean>(SFX_KEY, isBool, true);
@@ -303,7 +309,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
               onChoice={setChoice}
               onCalibrated={() => dispatch({ type: "CALIBRATED" })}
               onSetDone={(stats) => dispatch({ type: "SET_DONE", stats })}
-              cameraTip={LIBRARY_EXERCISES.find((e) => e.id === set.exercise)?.cameraTip}
+              cameraTip={localizedCameraTip(set.exercise, locale)}
             />
           )}
         </div>
