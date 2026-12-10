@@ -12,7 +12,7 @@ function run(cfg: ExerciseConfig, frames: Point[][], dt = 100): RepFrame[] {
   return frames.map((lm, i) => counter.update(lm, i * dt));
 }
 
-const SQUAT_DEEP = [180, 170, 150, 130, 110, 95, 90, 95, 110, 130, 150, 165, 180, 180, 180];
+const SQUAT_DEEP = [180, 170, 150, 130, 110, 85, 80, 85, 110, 130, 150, 165, 180, 180, 180];
 const squatFrames = (knees: number[], lean = 10) => knees.map((knee) => squatPose({ knee, lean }));
 const pushupFrames = (elbows: number[], body: number) => elbows.map((elbow) => pushupPose({ elbow, body }));
 const last = (rs: RepFrame[]) => rs[rs.length - 1];
@@ -61,7 +61,7 @@ describe("squat", () => {
 
   it("mất khớp giữa rep thì huỷ rep đang dở, không tính vào số nào", () => {
     const frames = squatFrames(SQUAT_DEEP.slice(0, 7)); // đang ở đáy
-    frames.push(hideJoint(squatPose({ knee: 95 }), "ankle"));
+    frames.push(hideJoint(squatPose({ knee: 85 }), "ankle"));
     frames.push(...squatFrames([110, 130, 150, 165, 180, 180, 180]));
     const rs = run(SQUAT, frames);
     const lost = rs[7];
