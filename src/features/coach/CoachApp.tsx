@@ -279,6 +279,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
                 <p className="mt-1 text-sm text-muted">{t("co.app.positionDesc")}</p>
               </div>
               <SourcePicker onPick={setChoice} />
+              <p className="mx-auto mt-4 max-w-md text-center text-xs text-muted">{t("co.camera.privacy")}</p>
             </>
           ) : (
             <CameraStage
