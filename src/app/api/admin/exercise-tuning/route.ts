@@ -5,7 +5,7 @@ import { issueVi } from "@/lib/pose/issue";
 import { isAdminRequest } from "@/lib/server/admin-auth";
 import { loadTuningFile, saveTuningFile } from "@/lib/server/tuning";
 import { kvReady } from "@/lib/server/kv";
-import { adminError } from "@/lib/server/admin-error";
+import { apiError } from "@/lib/server/api-error";
 
 // Mặc định trong code để admin so sánh và khôi phục. Chỉ gửi tên, ngưỡng và tên lỗi, không gửi hàm.
 function defaultsView() {
@@ -24,19 +24,19 @@ function defaultsView() {
 }
 
 export async function GET(req: Request) {
-  if (!isAdminRequest(req)) return adminError("adm.e.auth", 401);
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
   const file = await loadTuningFile();
   return NextResponse.json({ file, defaults: defaultsView(), kvReady: kvReady() });
 }
 
 export async function PUT(req: Request) {
-  if (!isAdminRequest(req)) return adminError("adm.e.auth", 401);
-  if (!kvReady()) return adminError("adm.e.kvTuning", 503);
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
+  if (!kvReady()) return apiError("adm.e.kvTuning", 503);
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return adminError("adm.e.badFormat", 400);
+    return apiError("adm.e.badFormat", 400);
   }
   const checked = validateTuningFile(body, BASE_EXERCISES);
   if (!checked.ok) return NextResponse.json({ error: checked.errors.map(issueVi).join(" "), issues: checked.errors }, { status: 400 });
@@ -44,6 +44,6 @@ export async function PUT(req: Request) {
     await saveTuningFile(checked.file);
     return NextResponse.json({ ok: true, file: checked.file });
   } catch {
-    return adminError("adm.e.saveTuning", 502);
+    return apiError("adm.e.saveTuning", 502);
   }
 }

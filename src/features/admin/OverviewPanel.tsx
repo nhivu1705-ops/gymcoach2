@@ -8,7 +8,7 @@ import { photoSuccessPct, avgSeconds, type DayStat } from "@/lib/admin/stats";
 import type { Flags } from "@/lib/admin/flags";
 import { StatTile, SectionTitle } from "./AdminUI";
 import { InsightsPanel } from "./InsightsPanel";
-import { type ApiErr, errText } from "./api-error";
+import { type ApiErr, errText } from "@/features/i18n/api-error";
 
 interface StatsPayload {
   kvReady?: boolean;

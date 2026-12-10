@@ -1,3 +1,5 @@
+import { translate, type MessageKey } from "../i18n/i18n";
+
 // Hỏi đáp cộng đồng: logic thuần. Không đọc thời gian hay kho dữ liệu ở đây, truyền vào làm tham số.
 
 export const TITLE_MIN = 5;
@@ -32,7 +34,13 @@ export interface Question {
   reporters: string[];
 }
 
-export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
+type Vars = Record<string, string | number>;
+/** Kết quả kiểm tra: lỗi có khoá dịch (`key`, `vars`) và chữ tiếng Việt dự phòng (`error`). */
+export type Checked<T> = { ok: true; value: T } | { ok: false; error: string; key: MessageKey; vars?: Vars };
+
+function fail(key: MessageKey, vars?: Vars): { ok: false; error: string; key: MessageKey; vars?: Vars } {
+  return { ok: false, error: translate("vi", key, vars), key, vars };
+}
 
 // Số điện thoại Việt Nam và email, để không đăng thông tin cá nhân công khai
 const PHONE_RE = /(?:\+?84|0)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}/;
@@ -42,32 +50,30 @@ export function containsPersonalInfo(text: string): boolean {
   return PHONE_RE.test(text) || EMAIL_RE.test(text);
 }
 
-const PERSONAL_INFO_ERROR = "Nội dung có số điện thoại hoặc email. Vui lòng bỏ đi trước khi đăng.";
-
 function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
 export function checkQuestionInput(raw: unknown): Checked<{ title: string; body: string; tag: string | null }> {
-  if (typeof raw !== "object" || raw === null) return { ok: false, error: "Dữ liệu không đúng định dạng." };
+  if (typeof raw !== "object" || raw === null) return fail("adm.e.badFormat");
   const r = raw as Record<string, unknown>;
   const title = str(r.title);
   const body = str(r.body);
   const tag = str(r.tag);
-  if (title.length < TITLE_MIN) return { ok: false, error: `Tiêu đề cần ít nhất ${TITLE_MIN} ký tự.` };
-  if (title.length > TITLE_MAX) return { ok: false, error: `Tiêu đề tối đa ${TITLE_MAX} ký tự.` };
-  if (body.length > BODY_MAX) return { ok: false, error: `Nội dung tối đa ${BODY_MAX} ký tự.` };
-  if (tag.length > TAG_MAX) return { ok: false, error: `Tag tối đa ${TAG_MAX} ký tự.` };
-  if (containsPersonalInfo(`${title} ${body} ${tag}`)) return { ok: false, error: PERSONAL_INFO_ERROR };
+  if (title.length < TITLE_MIN) return fail("cm.v.titleMin", { min: TITLE_MIN });
+  if (title.length > TITLE_MAX) return fail("cm.v.titleMax", { max: TITLE_MAX });
+  if (body.length > BODY_MAX) return fail("cm.v.bodyMax", { max: BODY_MAX });
+  if (tag.length > TAG_MAX) return fail("cm.v.tagMax", { max: TAG_MAX });
+  if (containsPersonalInfo(`${title} ${body} ${tag}`)) return fail("cm.v.personal");
   return { ok: true, value: { title, body, tag: tag || null } };
 }
 
 export function checkAnswerInput(raw: unknown): Checked<{ body: string }> {
-  if (typeof raw !== "object" || raw === null) return { ok: false, error: "Dữ liệu không đúng định dạng." };
+  if (typeof raw !== "object" || raw === null) return fail("adm.e.badFormat");
   const body = str((raw as Record<string, unknown>).body);
-  if (!body) return { ok: false, error: "Câu trả lời không được trống." };
-  if (body.length > ANSWER_MAX) return { ok: false, error: `Câu trả lời tối đa ${ANSWER_MAX} ký tự.` };
-  if (containsPersonalInfo(body)) return { ok: false, error: PERSONAL_INFO_ERROR };
+  if (!body) return fail("cm.v.answerEmpty");
+  if (body.length > ANSWER_MAX) return fail("cm.v.answerMax", { max: ANSWER_MAX });
+  if (containsPersonalInfo(body)) return fail("cm.v.personal");
   return { ok: true, value: { body } };
 }
 

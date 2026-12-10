@@ -8,22 +8,23 @@ import { useMe } from "@/features/auth/useMe";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { ANSWER_MAX, type Question } from "@/lib/community/qa";
 import { api } from "./types";
+import { type ApiErr, errText } from "@/features/i18n/api-error";
 
 export function QuestionView({ id }: { id: string }) {
   const { t } = useLocale();
   const me = useMe();
   const [q, setQ] = useState<Question | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErr | null>(null);
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<ApiErr | null>(null);
 
   useEffect(() => {
     let alive = true;
     api<{ question: Question }>(`/api/community/questions/${id}`).then((r) => {
       if (!alive) return;
       if (r.ok) setQ(r.data.question);
-      else setError(r.error);
+      else setError(r.err);
     });
     return () => {
       alive = false;
@@ -41,21 +42,21 @@ export function QuestionView({ id }: { id: string }) {
     if (r.ok) {
       setQ(r.data.question);
       setAnswer("");
-    } else setNotice(r.error);
+    } else setNotice(r.err);
   };
 
   const helpful = async (answerId: string) => {
     const r = await api<{ question: Question }>(`/api/community/questions/${id}/helpful`, { method: "POST", body: JSON.stringify({ answerId }) });
     if (r.ok) setQ(r.data.question);
-    else setNotice(r.error);
+    else setNotice(r.err);
   };
 
   const report = async () => {
     const r = await api<{ ok: boolean }>(`/api/community/questions/${id}/report`, { method: "POST" });
-    setNotice(r.ok ? t("cm.reported") : r.error);
+    setNotice(r.ok ? { error: t("cm.reported") } : r.err);
   };
 
-  if (error) return <div className="p-8 text-sm text-danger">{error} <Link href="/community" className="text-accent">← {t("cm.back")}</Link></div>;
+  if (error) return <div className="p-8 text-sm text-danger">{errText(error, t)} <Link href="/community" className="text-accent">← {t("cm.back")}</Link></div>;
   if (!q) return <div className="p-8 text-sm text-muted">{t("cm.loadingShort")}</div>;
 
   return (
@@ -81,7 +82,7 @@ export function QuestionView({ id }: { id: string }) {
             <div className="text-xs text-muted">{a.authorName}</div>
             <p className="whitespace-pre-line text-sm leading-relaxed">{a.body}</p>
             <button
-              onClick={() => (loggedIn ? helpful(a.id) : setNotice(t("cm.loginHelpful")))}
+              onClick={() => (loggedIn ? helpful(a.id) : setNotice({ error: t("cm.loginHelpful") }))}
               className="w-fit rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted hover:text-text"
             >
               {t("cm.helpfulBtn", { n: a.helpful })}
@@ -107,7 +108,7 @@ export function QuestionView({ id }: { id: string }) {
             <Link href="/auth" className="font-bold text-accent">{t("cm.login")}</Link> {t("cm.toReply")}
           </p>
         )}
-        {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
+        {notice && <p role="status" className="text-sm text-muted">{errText(notice, t)}</p>}
       </div>
     </>
   );

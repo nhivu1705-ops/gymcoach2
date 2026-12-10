@@ -7,7 +7,7 @@ import type { MessageKey } from "@/lib/i18n/i18n";
 import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import { avgSeconds, photoSuccessPct, type DayStat } from "@/lib/admin/stats";
 import { StatTile } from "./AdminUI";
-import { type ApiErr, errText, pick } from "./api-error";
+import { type ApiErr, errText, pick } from "@/features/i18n/api-error";
 
 export type AdminTab = "overview" | "users" | "rules" | "questions" | "usage" | "settings" | "exercises" | "community" | "ptchat";
 interface TopItem { text: string; count: number }

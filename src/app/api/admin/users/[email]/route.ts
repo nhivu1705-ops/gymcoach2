@@ -5,16 +5,16 @@ import { summarizeUserData } from "@/lib/admin/user-summary";
 import { summarizeRecent } from "@/lib/coach-chat/context";
 import { normalizeEmail } from "@/lib/auth/auth";
 import type { SessionRecord } from "@/lib/progress/history";
-import { adminError } from "@/lib/server/admin-error";
+import { apiError } from "@/lib/server/api-error";
 
 // Chi tiết một người dùng cho admin: tóm tắt, các buổi gần nhất, mục tiêu. Không trả mật khẩu.
 export async function GET(req: Request, ctx: { params: Promise<{ email: string }> }) {
-  if (!isAdminRequest(req)) return adminError("adm.e.auth", 401);
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
   const { email: raw } = await ctx.params;
   const email = normalizeEmail(decodeURIComponent(raw));
   try {
     const acc = await getAccount(email);
-    if (!acc) return adminError("adm.e.userNotFound", 404);
+    if (!acc) return apiError("adm.e.userNotFound", 404);
     const dataRaw = await getUserData(email);
     const data = dataRaw ? (JSON.parse(dataRaw) as Record<string, unknown>) : {};
     const history = Array.isArray(data.history) ? (data.history as SessionRecord[]) : [];
@@ -29,6 +29,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ email: string }
       goals,
     });
   } catch {
-    return adminError("adm.e.readUser", 502);
+    return apiError("adm.e.readUser", 502);
   }
 }

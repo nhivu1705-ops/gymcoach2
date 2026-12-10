@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import type { Question } from "@/lib/community/qa";
 import { StatTile } from "./AdminUI";
-import { type ApiErr, errText, pick } from "./api-error";
+import { type ApiErr, errText, pick } from "@/features/i18n/api-error";
 
 type Action = "hide" | "show" | "clear" | "delete";
 

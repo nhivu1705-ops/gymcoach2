@@ -6,7 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/i18n";
 import { SectionTitle, StatTile } from "./AdminUI";
 import type { Count, Insights } from "@/lib/admin/insights";
-import { type ApiErr, errText } from "./api-error";
+import { type ApiErr, errText } from "@/features/i18n/api-error";
 
 // Khoá nhãn cho các giá trị lưu trong dữ liệu. Giá trị lạ thì hiện nguyên văn.
 const GOAL_LABEL: Record<string, MessageKey> = { base: "adm.i.goal.base", fatloss: "adm.i.goal.fatloss", muscle: "adm.i.goal.muscle" };

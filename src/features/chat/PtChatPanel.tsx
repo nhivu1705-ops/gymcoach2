@@ -4,13 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PT_MSG_MAX, type PtMessage } from "@/lib/pt-chat/thread";
+import { type ApiErr, errText, pick } from "@/features/i18n/api-error";
 
 const POLL_MS = 15_000;
 
 // Chat với PT người thật: tin nhắn lưu trên máy chủ, PT trả lời trong giao diện admin.
 // Lỗi phía trình duyệt đi qua mã cố định để hiển thị đúng ngôn ngữ đang chọn.
-const CONNECT_ERR = "__connect__";
-const SEND_ERR = "__send__";
 
 export function PtChatPanel() {
   const { t } = useLocale();
@@ -18,21 +17,21 @@ export function PtChatPanel() {
   const [waiting, setWaiting] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErr | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const load = () =>
     fetch("/api/pt-chat", { cache: "no-store" })
       .then((r) => r.json() as Promise<{ messages?: PtMessage[]; waiting?: boolean; error?: string }>)
       .then((d) => {
-        if (d.error) setError(d.error);
+        if (d.error) setError(d);
         else {
           setMessages(d.messages ?? []);
           setWaiting(Boolean(d.waiting));
           setError(null);
         }
       })
-      .catch(() => setError(CONNECT_ERR));
+      .catch(() => setError({ errorKey: "pt.err.connect" }));
 
   useEffect(() => {
     let alive = true;
@@ -41,14 +40,14 @@ export function PtChatPanel() {
         .then((r) => r.json() as Promise<{ messages?: PtMessage[]; waiting?: boolean; error?: string }>)
         .then((d) => {
           if (!alive) return;
-          if (d.error) setError(d.error);
+          if (d.error) setError(d);
           else {
             setMessages(d.messages ?? []);
             setWaiting(Boolean(d.waiting));
             setError(null);
           }
         })
-        .catch(() => alive && setError(CONNECT_ERR));
+        .catch(() => alive && setError({ errorKey: "pt.err.connect" }));
     tick();
     const timer = window.setInterval(tick, POLL_MS);
     return () => {
@@ -69,13 +68,13 @@ export function PtChatPanel() {
     try {
       const r = await fetch("/api/pt-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }) });
       const d = (await r.json()) as { error?: string };
-      if (!r.ok) setError(d.error ?? SEND_ERR);
+      if (!r.ok) setError(pick(d, "pt.err.send"));
       else {
         setInput("");
         await load();
       }
     } catch {
-      setError(CONNECT_ERR);
+      setError({ errorKey: "pt.err.connect" });
     } finally {
       setBusy(false);
     }
@@ -99,7 +98,7 @@ export function PtChatPanel() {
       </div>
 
       {waiting && <p className="text-xs text-muted">{t("pt.waiting")}</p>}
-      {error && <p role="alert" className="text-sm text-danger">{error === CONNECT_ERR ? t("pt.err.connect") : error === SEND_ERR ? t("pt.err.send") : error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{errText(error, t)}</p>}
 
       <Card className="p-3">
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">

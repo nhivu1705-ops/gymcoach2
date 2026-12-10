@@ -6,7 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import { DEFAULT_FLAGS, PHOTO_LIMIT_MAX, type Flags } from "@/lib/admin/flags";
 import { SectionTitle } from "./AdminUI";
 import type { ModelCheck } from "@/lib/coach-chat/gemini-text";
-import { type ApiErr, errText, pick } from "./api-error";
+import { type ApiErr, errText, pick } from "@/features/i18n/api-error";
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (

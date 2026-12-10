@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PT_MSG_MAX, type PtMessage } from "@/lib/pt-chat/thread";
-import { type ApiErr, errText, pick } from "./api-error";
+import { type ApiErr, errText, pick } from "@/features/i18n/api-error";
 
 interface Thread { email: string; lastAt: string | null; unanswered: number; last: string }
 

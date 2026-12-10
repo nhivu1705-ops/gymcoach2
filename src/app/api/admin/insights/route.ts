@@ -6,7 +6,7 @@ import { dayKey } from "@/lib/server/flags";
 import { summarizeUserData } from "@/lib/admin/user-summary";
 import { lastDays, type DayStat } from "@/lib/admin/stats";
 import { buildInsights, type InsightUser } from "@/lib/admin/insights";
-import { adminError } from "@/lib/server/admin-error";
+import { apiError } from "@/lib/server/api-error";
 
 const DAY_MS = 86400000;
 const TTL_MS = 5 * 60 * 1000;
@@ -21,7 +21,7 @@ function fieldsOf(raw: unknown): Record<string, string> {
 }
 
 export async function GET(req: Request) {
-  if (!isAdminRequest(req)) return adminError("adm.e.auth", 401);
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
   if (cached && Date.now() - cached.at < TTL_MS) return NextResponse.json(cached.body, { headers: { "Cache-Control": "no-store" } });
   if (!kvReady()) return NextResponse.json({ kvReady: false });
   try {
@@ -57,6 +57,6 @@ export async function GET(req: Request) {
     cached = { at: now, body };
     return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return adminError("adm.e.readInsights", 502);
+    return apiError("adm.e.readInsights", 502);
   }
 }

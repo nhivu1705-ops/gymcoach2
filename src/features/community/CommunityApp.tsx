@@ -8,12 +8,13 @@ import { useMe } from "@/features/auth/useMe";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { TITLE_MAX, TITLE_MIN, TAG_MAX, BODY_MAX, type Question } from "@/lib/community/qa";
 import { api } from "./types";
+import { type ApiErr, errText } from "@/features/i18n/api-error";
 
 export function CommunityApp() {
   const { t } = useLocale();
   const me = useMe();
   const [questions, setQuestions] = useState<Question[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErr | null>(null);
   const [open, setOpen] = useState(false);
 
   const load = () =>
@@ -21,7 +22,7 @@ export function CommunityApp() {
       if (r.ok) {
         setQuestions(r.data.questions);
         setError(null);
-      } else setError(r.error);
+      } else setError(r.err);
     });
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export function CommunityApp() {
     api<{ questions: Question[] }>("/api/community/questions").then((r) => {
       if (!alive) return;
       if (r.ok) setQuestions(r.data.questions);
-      else setError(r.error);
+      else setError(r.err);
     });
     return () => {
       alive = false;
@@ -62,7 +63,7 @@ export function CommunityApp() {
 
         {open && loggedIn && <AskForm onPosted={() => { setOpen(false); load(); }} />}
 
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {errText(error, t) && <p role="alert" className="text-sm text-danger">{errText(error, t)}</p>}
         {questions === null && !error && <p className="text-sm text-muted">{t("cm.loading")}</p>}
         {questions?.length === 0 && <Card className="text-sm text-muted">{t("cm.empty")}</Card>}
 
@@ -91,7 +92,7 @@ function AskForm({ onPosted }: { onPosted: () => void }) {
   const [body, setBody] = useState("");
   const [tag, setTag] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErr | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +101,7 @@ function AskForm({ onPosted }: { onPosted: () => void }) {
     const r = await api<{ question: Question }>("/api/community/questions", { method: "POST", body: JSON.stringify({ title, body, tag }) });
     setBusy(false);
     if (r.ok) onPosted();
-    else setError(r.error);
+    else setError(r.err);
   };
 
   const field = "w-full rounded-xl border border-border bg-slate-900/60 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50";
@@ -120,7 +121,7 @@ function AskForm({ onPosted }: { onPosted: () => void }) {
           {t("cm.detail")}
           <textarea className={`${field} min-h-28`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={BODY_MAX} />
         </label>
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {errText(error, t) && <p role="alert" className="text-sm text-danger">{errText(error, t)}</p>}
         <button disabled={busy} className="w-fit rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-50">
           {busy ? t("cm.posting") : t("cm.submit")}
         </button>

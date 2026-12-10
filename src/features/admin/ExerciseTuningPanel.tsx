@@ -6,7 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import { draftFrom, overrideFor, type Draft, type DefaultExercise } from "@/lib/admin/exercise-tuning";
 import { ANGLE_MAX, ANGLE_MIN, COOLDOWN_MAX_MS, COOLDOWN_MIN_MS, DEFAULT_COOLDOWN_MS, FAULT_MAX, FAULT_MIN, type ExerciseTuning, type TuningFile } from "@/lib/pose/tuning";
 import { SectionTitle } from "./AdminUI";
-import { type ApiErr, errText, pick } from "./api-error";
+import { type ApiErr, errText, pick } from "@/features/i18n/api-error";
 
 interface Payload {
   file: TuningFile;

@@ -18,6 +18,11 @@ const base = { title: "Squat đau gối thì sao?", body: "Mình tập 2 tuần 
 const ans = (id: string): Answer => ({ id, authorName: "An", body: "Thử giảm độ sâu", createdAt: "2026-12-04T00:00:00Z", helpful: 0 });
 
 describe("checkQuestionInput", () => {
+  it("trả khoá dịch cho lỗi tiêu đề ngắn", () => {
+    const r = checkQuestionInput({ title: "abc", body: "ok", tag: "" });
+    if (!r.ok) expect(r.key).toBe("cm.v.titleMin");
+    if (!r.ok) expect(r.vars).toEqual({ min: 5 });
+  });
   it("accepts a valid question and trims it", () => {
     const r = checkQuestionInput({ title: "  Squat đau gối thì sao?  ", body: " ok ", tag: "" });
     expect(r).toEqual({ ok: true, value: { title: "Squat đau gối thì sao?", body: "ok", tag: null } });
