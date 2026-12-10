@@ -1,5 +1,6 @@
 // Số liệu tổng hợp cho trang tổng quan admin. Hàm thuần: nhận dữ liệu đã đọc, không đọc KV hay đồng hồ.
 import { avgSeconds, photoSuccessPct, type DayStat } from "./stats";
+import type { MessageKey } from "../i18n/i18n";
 
 export const ACTIVE_WINDOW_DAYS = 7;
 const DAY_MS = 86400000;
@@ -17,26 +18,30 @@ export interface InsightUser {
 
 export interface Count { key: string; count: number }
 
+/** Nhãn của một bước phễu được giữ dưới dạng khoá i18n, UI gọi t() để hiển thị. */
+export interface FunnelStep { labelKey: MessageKey; labelVars?: Record<string, number>; count: number }
+
 export interface Insights {
-  funnel: { label: string; count: number }[];
+  funnel: FunnelStep[];
   goals: Count[];
   levels: Count[];
   frequency: Count[];
   injuries: Count[];
   errorTrend: { date: string; chats: number; errors: number; errorPct: number | null }[];
-  photoWeeks: { label: string; photos: number; avgSec: number | null; successPct: number | null }[];
+  photoWeeks: { labelKey: MessageKey; photos: number; avgSec: number | null; successPct: number | null }[];
 }
 
 /** Phễu chuyển đổi: mỗi bước là một tập con của bước trước, nhưng các bước không bắt buộc theo thứ tự. */
-export function funnelSteps(users: InsightUser[], nowMs: number): { label: string; count: number }[] {
+export function funnelSteps(users: InsightUser[], nowMs: number): FunnelStep[] {
   const cutoff = nowMs - ACTIVE_WINDOW_DAYS * DAY_MS;
   return [
-    { label: "Đã đăng ký", count: users.length },
-    { label: "Đã xác nhận email", count: users.filter((u) => u.verified).length },
-    { label: "Đã làm bảng hỏi", count: users.filter((u) => u.hasOnboarding).length },
-    { label: "Đã có buổi tập", count: users.filter((u) => u.sessions > 0).length },
+    { labelKey: "adm.f.signup", count: users.length },
+    { labelKey: "adm.f.verified", count: users.filter((u) => u.verified).length },
+    { labelKey: "adm.f.onboarding", count: users.filter((u) => u.hasOnboarding).length },
+    { labelKey: "adm.f.session", count: users.filter((u) => u.sessions > 0).length },
     {
-      label: `Tập trong ${ACTIVE_WINDOW_DAYS} ngày gần nhất`,
+      labelKey: "adm.f.active",
+      labelVars: { n: ACTIVE_WINDOW_DAYS },
       count: users.filter((u) => u.lastSession !== null && Date.parse(u.lastSession) >= cutoff).length,
     },
   ];
@@ -75,15 +80,15 @@ export function errorTrend(days: DayStat[]): Insights["errorTrend"] {
 /** So sánh chụp ảnh giữa hai tuần gần nhất. Mỗi tuần là 7 ngày, tuần sau nằm cuối mảng. */
 export function photoWeeks(days: DayStat[]): Insights["photoWeeks"] {
   const half = Math.floor(days.length / 2);
-  const parts: [string, DayStat[]][] = [
-    ["Tuần trước", days.slice(0, half)],
-    ["Tuần này", days.slice(half)],
+  const parts: [MessageKey, DayStat[]][] = [
+    ["adm.w.prev", days.slice(0, half)],
+    ["adm.w.this", days.slice(half)],
   ];
-  return parts.map(([label, slice]) => {
+  return parts.map(([labelKey, slice]) => {
     const photos = slice.reduce((n, d) => n + d.photos, 0);
     const photoErrors = slice.reduce((n, d) => n + d.photoErrors, 0);
     const photoMs = slice.reduce((n, d) => n + d.photoMs, 0);
-    return { label, photos, avgSec: avgSeconds(photos, photoMs), successPct: photoSuccessPct(photos, photoErrors) };
+    return { labelKey, photos, avgSec: avgSeconds(photos, photoMs), successPct: photoSuccessPct(photos, photoErrors) };
   });
 }
 

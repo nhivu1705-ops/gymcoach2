@@ -3,6 +3,12 @@
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { EXERCISES as LIBRARY_EXERCISES } from "@/data/exercises";
+import { localizedExercise } from "@/data/exercises-en";
+
+const localizedCameraTip = (id: string, locale: "vi" | "en") => {
+  const e = LIBRARY_EXERCISES.find((x) => x.id === id);
+  return e ? localizedExercise(e, locale).cameraTip : undefined;
+};
 import { cooldownFor, WARMUP_MOVES } from "@/lib/session/warmup";
 import type { MuscleGroup } from "@/types/exercise";
 import { MovementStep } from "./MovementStep";
@@ -48,7 +54,7 @@ export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: stri
 }
 
 function CoachAppInner({ initialExercise, routineId }: { initialExercise?: ExerciseId; routineId?: string }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const model = usePoseLandmarker();
   const [voiceOn, setVoiceOn] = useStoredValue<boolean>(VOICE_KEY, isBool, true);
   const [sfxOn, setSfxOn] = useStoredValue<boolean>(SFX_KEY, isBool, true);
@@ -278,7 +284,17 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
                 <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("co.app.position")}</div>
                 <p className="mt-1 text-sm text-muted">{t("co.app.positionDesc")}</p>
               </div>
+              <section aria-label={t("co.guide.title")} className="mx-auto mb-4 max-w-md rounded-2xl border border-border bg-card p-4 text-left">
+                <h3 className="text-sm font-bold">{t("co.guide.title")}</h3>
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-muted">
+                  <li>{t("co.guide.1")}</li>
+                  <li>{t("co.guide.2")}</li>
+                  <li>{t("co.guide.3")}</li>
+                  <li>{t("co.guide.4")}</li>
+                </ol>
+              </section>
               <SourcePicker onPick={setChoice} />
+              <p className="mx-auto mt-4 max-w-md text-center text-xs text-muted">{t("co.camera.privacy")}</p>
             </>
           ) : (
             <CameraStage
@@ -293,7 +309,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
               onChoice={setChoice}
               onCalibrated={() => dispatch({ type: "CALIBRATED" })}
               onSetDone={(stats) => dispatch({ type: "SET_DONE", stats })}
-              cameraTip={LIBRARY_EXERCISES.find((e) => e.id === set.exercise)?.cameraTip}
+              cameraTip={localizedCameraTip(set.exercise, locale)}
             />
           )}
         </div>

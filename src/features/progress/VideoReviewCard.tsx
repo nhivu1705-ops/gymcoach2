@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PoseLandmarker as PoseLandmarkerT } from "@mediapipe/tasks-vision";
 import { Card } from "@/components/ui/Card";
+import { useLocale } from "@/features/i18n/LocaleProvider";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { analyzeVideoFrames, type VideoFrame, type VideoReport } from "@/lib/pose/video-analysis";
 
@@ -43,6 +44,7 @@ const mmss = (ms: number) => {
  * Video chỉ được đọc trên máy này, không tải lên. Mô hình chỉ tải khi bấm phân tích.
  */
 export function VideoReviewCard() {
+  const { t } = useLocale();
   const [exerciseId, setExerciseId] = useState<ExerciseId>(REP_IDS[0]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -94,7 +96,7 @@ export function VideoReviewCard() {
       }
       setReport(analyzeVideoFrames(config, frames));
     } catch {
-      setError("Không đọc được video này. Thử file MP4 khác, hoặc quay lại gần hơn để thấy rõ toàn thân.");
+      setError(t("vr.err.read"));
     } finally {
       landmarker?.close();
       URL.revokeObjectURL(url);
@@ -107,15 +109,15 @@ export function VideoReviewCard() {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-sm font-bold">Phân tích video đã quay</div>
+        <div className="text-sm font-bold">{t("vr.title")}</div>
         <div className="text-xs text-muted">
-          Video được xử lý trên máy này, không tải lên đâu. Ngưỡng lỗi là kinh nghiệm, chưa kiểm chứng trên video thật.
+          {t("vr.desc")}
         </div>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <label className="flex flex-col gap-1 text-xs font-bold text-muted">
-          Bài tập
+          {t("vr.exercise")}
           <select value={exerciseId} onChange={(e) => setExerciseId(e.target.value as ExerciseId)} className="tap-target rounded-xl border border-border bg-surface-2 px-3 text-sm text-text">
             {REP_IDS.map((id) => (
               <option key={id} value={id}>
@@ -125,7 +127,7 @@ export function VideoReviewCard() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs font-bold text-muted">
-          Video (MP4 hoặc WebM, tối đa 2 phút)
+          {t("vr.file")}
           <input
             type="file"
             accept="video/*"
@@ -140,7 +142,7 @@ export function VideoReviewCard() {
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={!file || busy} onClick={analyze} className="tap-target rounded-xl bg-accent px-5 text-sm font-black text-accent-ink disabled:opacity-50">
-          {busy ? `Đang phân tích… ${Math.round(progress * 100)}%` : "Phân tích"}
+          {busy ? t("vr.analyzing", { pct: Math.round(progress * 100) }) : t("vr.analyze")}
         </button>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       </div>
@@ -148,15 +150,15 @@ export function VideoReviewCard() {
       {report && (
         <div className="flex flex-col gap-3 text-sm">
           <p>
-            <span className="font-black">{report.validReps}</span> rep chuẩn trên {report.totalAttempts} lần thực hiện · {config.name}
+            <span className="font-black">{report.validReps}</span> {t("vr.reps", { total: report.totalAttempts })} · {config.name}
           </p>
           {unmeasuredPct > 30 && (
             <p className="rounded-xl bg-warn/10 px-3 py-2 text-warn">
-              {unmeasuredPct}% khung hình không thấy đủ khớp. Quay từ góc rõ hơn, đứng cách xa hơn để thấy toàn thân.
+              {t("vr.unmeasured", { pct: unmeasuredPct })}
             </p>
           )}
           {report.moments.length === 0 ? (
-            <p className="text-muted">Không thấy lỗi nào được xác nhận trong video.</p>
+            <p className="text-muted">{t("vr.noFault")}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {report.moments.map((m, i) => {

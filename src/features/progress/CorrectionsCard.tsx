@@ -27,7 +27,7 @@ export function CorrectionsCard({ sessions }: { sessions: readonly SessionRecord
                 <span className="text-xs text-danger tabular-nums">{tr("prog.faults.count", { n: t.count })}</span>
               </div>
               <p className="text-sm text-muted">{tr("cor.cue", { cue: t.cue })}</p>
-              <p className="text-sm">{tr("cor.drill", { drill: t.drillName, why: t.why })}</p>
+              <p className="text-sm">{tr("cor.drill", { drill: t.drillName, why: tr(t.why) })}</p>
               <Link href={`/coach?exercise=${t.drill}`} className="w-fit rounded-full border border-accent/60 px-4 py-2 text-sm font-bold text-accent hover:bg-accent/10">
                 {tr("cor.practice", { drill: t.drillName })}
               </Link>

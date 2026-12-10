@@ -1,3 +1,5 @@
+import { translate, type MessageKey } from "../i18n/i18n";
+
 // Chat trực tiếp với PT (người thật). Logic thuần: kiểm tra tin nhắn, sắp xếp, trạng thái chờ trả lời.
 
 export const PT_MSG_MAX = 1000;
@@ -12,13 +14,19 @@ export interface PtMessage {
   at: string;
 }
 
-export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
+type Vars = Record<string, string | number>;
+/** Kết quả kiểm tra: lỗi có khoá dịch (`key`, `vars`) và chữ tiếng Việt dự phòng (`error`). */
+export type Checked<T> = { ok: true; value: T } | { ok: false; error: string; key: MessageKey; vars?: Vars };
+
+function fail(key: MessageKey, vars?: Vars): { ok: false; error: string; key: MessageKey; vars?: Vars } {
+  return { ok: false, error: translate("vi", key, vars), key, vars };
+}
 
 export function checkPtBody(raw: unknown): Checked<{ body: string }> {
-  if (typeof raw !== "object" || raw === null) return { ok: false, error: "Dữ liệu không đúng định dạng." };
+  if (typeof raw !== "object" || raw === null) return fail("adm.e.badFormat");
   const body = typeof (raw as Record<string, unknown>).body === "string" ? ((raw as Record<string, unknown>).body as string).trim() : "";
-  if (!body) return { ok: false, error: "Tin nhắn không được trống." };
-  if (body.length > PT_MSG_MAX) return { ok: false, error: `Tin nhắn tối đa ${PT_MSG_MAX} ký tự.` };
+  if (!body) return fail("pt.v.empty");
+  if (body.length > PT_MSG_MAX) return fail("pt.v.max", { max: PT_MSG_MAX });
   return { ok: true, value: { body } };
 }
 

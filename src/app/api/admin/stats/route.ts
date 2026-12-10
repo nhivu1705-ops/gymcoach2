@@ -6,6 +6,7 @@ import { loadFlags, dayKey } from "@/lib/server/flags";
 import { kv, kvReady } from "@/lib/server/kv";
 import { getAccount, listEmails } from "@/lib/server/accounts";
 import { growthSeries, newInMonth, returningPct, sumDays } from "@/lib/admin/growth";
+import { apiError } from "@/lib/server/api-error";
 
 const DAY_MS = 86400000;
 
@@ -22,7 +23,7 @@ async function activeMembers(key: string): Promise<string[]> {
 }
 
 export async function GET(req: Request) {
-  if (!isAdminRequest(req)) return NextResponse.json({ error: "Cần đăng nhập." }, { status: 401 });
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
   const flags = await loadFlags();
   if (!kvReady()) return NextResponse.json({ kvReady: false, top: [], days: [], flags, users: 0, dau: 0, wau: 0 });
   try {
@@ -57,6 +58,6 @@ export async function GET(req: Request) {
       totals14: sumDays(days14),
     });
   } catch {
-    return NextResponse.json({ error: "Không đọc được thống kê." }, { status: 502 });
+    return apiError("adm.e.readStats", 502);
   }
 }

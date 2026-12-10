@@ -12,6 +12,10 @@ describe("checkPtBody", () => {
     expect(checkPtBody({ body: "   " }).ok).toBe(false);
     expect(checkPtBody({ body: "x".repeat(PT_MSG_MAX + 1) }).ok).toBe(false);
     expect(checkPtBody(null).ok).toBe(false);
+    const empty = checkPtBody({ body: "   " });
+    if (!empty.ok) expect(empty.key).toBe("pt.v.empty");
+    const long = checkPtBody({ body: "x".repeat(PT_MSG_MAX + 1) });
+    if (!long.ok) expect(long.vars).toEqual({ max: PT_MSG_MAX });
   });
 });
 

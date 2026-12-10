@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { getAccount, getUserData, listEmails } from "@/lib/server/accounts";
 import { isAdminRequest } from "@/lib/server/admin-auth";
 import { summarizeUserData } from "@/lib/admin/user-summary";
+import { apiError } from "@/lib/server/api-error";
 
 // Danh sách người dùng và tóm tắt dữ liệu của từng người. Chỉ admin.
 export async function GET(req: Request) {
-  if (!isAdminRequest(req)) return NextResponse.json({ error: "Cần đăng nhập quản trị." }, { status: 401 });
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
   try {
     const emails = await listEmails();
     const users = await Promise.all(
@@ -18,6 +19,6 @@ export async function GET(req: Request) {
     );
     return NextResponse.json({ users });
   } catch {
-    return NextResponse.json({ error: "Không đọc được danh sách." }, { status: 502 });
+    return apiError("adm.e.readList", 502);
   }
 }

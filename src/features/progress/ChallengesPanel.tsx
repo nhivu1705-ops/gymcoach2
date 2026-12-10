@@ -26,7 +26,7 @@ export function ChallengesPanel({ sessions, now }: { sessions: readonly SessionR
           {badges.map((b) => (
             <div key={b.id} className="flex w-20 flex-col items-center gap-1.5 text-center">
               <Hexagon />
-              <span className="text-[11px] font-bold leading-tight text-text">{b.title}</span>
+              <span className="text-[11px] font-bold leading-tight text-text">{t(b.titleKey, b.params)}</span>
             </div>
           ))}
         </div>
@@ -36,15 +36,15 @@ export function ChallengesPanel({ sessions, now }: { sessions: readonly SessionR
         {statuses.map((s) => (
           <li key={s.id} className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-bold">{s.title}</span>
+              <span className="font-bold">{t(s.titleKey, s.params)}</span>
               <span className="shrink-0 text-xs text-muted">
-                {Math.min(s.progress, s.target)}/{s.target} {s.unit}
+                {Math.min(s.progress, s.target)}/{s.target} {t(s.unitKey)}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={s.target} aria-valuenow={Math.min(s.progress, s.target)} aria-label={s.title}>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={s.target} aria-valuenow={Math.min(s.progress, s.target)} aria-label={t(s.titleKey, s.params)}>
               <div className={`h-full rounded-full ${s.done ? "bg-accent" : "bg-accent/60"}`} style={{ width: `${s.pct}%` }} />
             </div>
-            <p className="text-xs text-muted">{s.description}</p>
+            <p className="text-xs text-muted">{t(s.descKey, s.params)}</p>
           </li>
         ))}
       </ul>

@@ -17,7 +17,7 @@ import { createSpeechPolicy } from "@/lib/voice/policy";
 import { recordRep, type SetStats } from "@/lib/session/workout";
 import { validUnit, type SetPlan } from "@/lib/session/plan";
 import { drawSkeleton } from "./draw";
-import { speakVi, subscribeVoices, vietnameseVoiceAvailable } from "./speech";
+import { speakText, subscribeVoices, voiceAvailable } from "./speech";
 import { speakAi } from "./remoteVoice";
 import { cueSpeech } from "@/lib/voice/policy";
 import { loadCueBank, spokenCue } from "@/lib/voice/cue-text";
@@ -88,10 +88,12 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
   // Các giá trị đọc trong vòng lặp rAF, giữ trong ref để không phải khởi tạo lại vòng lặp
   const voiceRef = useRef(voiceOn);
   // Giọng tiếng Việt có thể nạp chậm, nên theo dõi thay đổi danh sách giọng
-  const voiceReady = useSyncExternalStore(subscribeVoices, vietnameseVoiceAvailable, () => null);
+  const voiceReady = useSyncExternalStore(subscribeVoices, () => voiceAvailable(locale), () => null);
   const onCalibratedRef = useRef(onCalibrated);
   const onSetDoneRef = useRef(onSetDone);
-  const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: getCueCooldownMs() }));
+  const policyRef = useRef(createSpeechPolicy({ cueCooldownMs: getCueCooldownMs(), locale }));
+  // Giọng AI chỉ có tiếng Việt; giao diện tiếng Anh đọc bằng giọng trình duyệt
+  const localeRef = useRef(locale);
   const latestStats = useRef<SetStats>(EMPTY_STATS);
   const sfxRef = useRef(sfxOn);
   // Chụp ảnh lỗi: tối đa vài ảnh mỗi hiệp, mỗi bài/hiệp reset
@@ -101,10 +103,15 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
   }, [set.exercise, set.setNumber]);
   useEffect(() => {
     voiceRef.current = voiceOn;
+    if (localeRef.current !== locale) {
+      // Đổi ngôn ngữ giữa buổi thì tạo lại chính sách đọc để câu nhắc theo đúng ngôn ngữ mới
+      localeRef.current = locale;
+      policyRef.current = createSpeechPolicy({ cueCooldownMs: getCueCooldownMs(), locale });
+    }
     sfxRef.current = sfxOn;
     onCalibratedRef.current = onCalibrated;
     onSetDoneRef.current = onSetDone;
-  }, [voiceOn, sfxOn, onCalibrated, onSetDone]);
+  }, [voiceOn, sfxOn, locale, onCalibrated, onSetDone]);
 
   // Mở nguồn hình khi vào màn hình, và tắt khi rời đi
   const { startCamera, loadFile, restartFile, stop } = src;
@@ -183,8 +190,12 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     // Ưu tiên giọng AI (Gemini, giống nhau trên mọi máy). Lỗi mạng hoặc trình duyệt chặn thì quay về giọng có sẵn.
     const speak = (u: { kind: string; text: string } | null, interrupt = false) => {
       if (!u || !voiceRef.current) return;
+      if (localeRef.current !== "vi") {
+        speakText(u.text, localeRef.current, { interrupt });
+        return;
+      }
       void speakAi(u.text).then((ok) => {
-        if (!ok) speakVi(u.text, { interrupt });
+        if (!ok) speakText(u.text, "vi", { interrupt });
       });
     };
 
@@ -274,7 +285,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         // Đọc mốc mỗi 10 giây giữ đúng tư thế
         if (h.validSeconds >= nextSpeakSec) {
           nextSpeakSec += 10;
-          speak({ kind: "count", text: `Giữ được ${h.validSeconds} giây` });
+          speak(policy.holdTime(h.validSeconds));
         }
         if (h.cue) {
           speakHoldFaults(h.faultCues, now, h.validSeconds);

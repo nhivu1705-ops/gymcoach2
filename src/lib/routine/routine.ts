@@ -3,6 +3,7 @@ import { EXERCISES, type ExerciseId } from "../pose/exercises";
 import { buildCustomSets, type SetPlan } from "../session/plan";
 import type { StorageLike } from "../storage";
 import { readJSON, writeJSON } from "../storage";
+import type { MessageKey } from "@/lib/i18n/i18n";
 
 export interface RoutineItem {
   exercise: ExerciseId;
@@ -50,11 +51,17 @@ export function saveRoutines(list: Routine[], store?: StorageLike): boolean {
 }
 
 /** Kiểm tra trước khi lưu: tên, số bài và bài phải là bài AI. Trả về danh sách lỗi. */
-export function validateRoutine(r: Pick<Routine, "name" | "items">): string[] {
-  const errors: string[] = [];
-  if (!r.name.trim()) errors.push("Đặt tên cho buổi tập.");
-  if (r.items.length === 0) errors.push("Thêm ít nhất một bài.");
-  if (r.items.length > MAX_ITEMS) errors.push(`Tối đa ${MAX_ITEMS} bài trong một buổi.`);
+/** Lỗi kiểm tra buổi tập: khoá dịch và tham số, UI tự dịch theo ngôn ngữ đang chọn. */
+export interface RoutineError {
+  key: MessageKey;
+  vars?: Record<string, number>;
+}
+
+export function validateRoutine(r: Pick<Routine, "name" | "items">): RoutineError[] {
+  const errors: RoutineError[] = [];
+  if (!r.name.trim()) errors.push({ key: "rt.err.name" });
+  if (r.items.length === 0) errors.push({ key: "rt.err.empty" });
+  if (r.items.length > MAX_ITEMS) errors.push({ key: "rt.err.max", vars: { max: MAX_ITEMS } });
   return errors;
 }
 

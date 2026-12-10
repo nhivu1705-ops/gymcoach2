@@ -20,6 +20,6 @@ describe("bậc thang giảm tải", () => {
   it("có đủ 5 bậc theo thứ tự, và có dấu hiệu cần gặp bác sĩ", () => {
     expect(REGRESSION_LADDER.map((s) => s.step)).toEqual([1, 2, 3, 4, 5]);
     expect(RED_FLAGS.length).toBeGreaterThanOrEqual(4);
-    expect(RETURN_RULE).toContain("5–10%");
+    expect(RETURN_RULE).toBe("pain.return");
   });
 });

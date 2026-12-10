@@ -1,21 +1,25 @@
 // Thử thách ngắn hạn và huy hiệu, tính từ lịch sử buổi tập. Hàm thuần: truyền `now` vào, không đọc giờ hệ thống.
 import type { ExerciseId } from "../pose/exercises";
 import { currentStreak, localDateKey, trainedDays, type SessionRecord } from "./history";
+import type { MessageKey } from "../i18n/i18n";
 
+/** Tiêu đề, mô tả và đơn vị là khoá dịch; `params` điền vào chỗ {days}. */
 export interface ChallengeDef {
   id: string;
-  title: string;
-  description: string;
+  titleKey: MessageKey;
+  descKey: MessageKey;
+  unitKey: MessageKey;
+  params: Record<string, number>;
   target: number;
-  unit: string;
   progress: (sessions: readonly SessionRecord[], now: Date) => number;
 }
 
 export interface ChallengeStatus {
   id: string;
-  title: string;
-  description: string;
-  unit: string;
+  titleKey: MessageKey;
+  descKey: MessageKey;
+  unitKey: MessageKey;
+  params: Record<string, number>;
   target: number;
   progress: number;
   done: boolean;
@@ -43,10 +47,11 @@ export function totalValidOf(sessions: readonly SessionRecord[], exercise: Exerc
 
 const streakChallenge = (days: number): ChallengeDef => ({
   id: `streak-${days}`,
-  title: `Chuỗi ${days} ngày`,
-  description: `Tập ít nhất một buổi mỗi ngày trong ${days} ngày liên tiếp.`,
+  titleKey: "ch.streak.title",
+  descKey: "ch.streak.desc",
+  params: { days },
+  unitKey: "ch.unit.day",
   target: days,
-  unit: "ngày",
   progress: (sessions, now) => currentStreak(trainedDays(sessions), now),
 });
 
@@ -56,26 +61,29 @@ export const CHALLENGES: readonly ChallengeDef[] = [
   streakChallenge(30),
   {
     id: "plank-7",
-    title: "Plank 7 ngày không đứt",
-    description: "Mỗi ngày tập plank có giây giữ chuẩn, liên tiếp 7 ngày.",
+    titleKey: "ch.plank.title",
+    descKey: "ch.plank.desc",
+    params: {},
     target: 7,
-    unit: "ngày",
+    unitKey: "ch.unit.day",
     progress: (sessions, now) => consecutiveDaysOf(sessions, now, "plank"),
   },
   {
     id: "squat-500",
-    title: "500 Squat chuẩn",
-    description: "Cộng dồn số rep squat đạt chuẩn qua mọi buổi.",
+    titleKey: "ch.squat.title",
+    descKey: "ch.squat.desc",
+    params: {},
     target: 500,
-    unit: "rep chuẩn",
+    unitKey: "ch.unit.rep",
     progress: (sessions) => totalValidOf(sessions, "squat"),
   },
   {
     id: "pushup-100",
-    title: "100 Chống đẩy chuẩn",
-    description: "Cộng dồn số rep chống đẩy đạt chuẩn qua mọi buổi.",
+    titleKey: "ch.pushup.title",
+    descKey: "ch.pushup.desc",
+    params: {},
     target: 100,
-    unit: "rep chuẩn",
+    unitKey: "ch.unit.rep",
     progress: (sessions) => totalValidOf(sessions, "pushup"),
   },
 ];
@@ -85,9 +93,10 @@ export function evaluateChallenges(sessions: readonly SessionRecord[], now: Date
     const progress = d.progress(sessions, now);
     return {
       id: d.id,
-      title: d.title,
-      description: d.description,
-      unit: d.unit,
+      titleKey: d.titleKey,
+      descKey: d.descKey,
+      unitKey: d.unitKey,
+      params: d.params,
       target: d.target,
       progress,
       done: progress >= d.target,

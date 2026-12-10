@@ -25,7 +25,6 @@ import {
   weekStatus,
   type SessionRecord,
 } from "@/lib/progress/history";
-import { BackupPanel } from "./BackupPanel";
 import { MuscleHeatmap } from "./MuscleHeatmap";
 import { ChallengesPanel } from "./ChallengesPanel";
 import { ShareCardPanel } from "./ShareCardPanel";
@@ -35,7 +34,6 @@ import { GoalsCard } from "./GoalsCard";
 import { CardioCard } from "./CardioCard";
 import { VolumeCard } from "./VolumeCard";
 import { CorrectionsCard } from "./CorrectionsCard";
-import { VoiceSettingsCard } from "./VoiceSettingsCard";
 import { CalendarCard } from "./CalendarCard";
 import { TempChangeCard } from "./TempChangeCard";
 import { WeeklyReportCard } from "./WeeklyReportCard";
@@ -43,9 +41,7 @@ import { VideoReviewCard } from "./VideoReviewCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import type { Feeling } from "@/lib/session/workout";
 import { sessionsToCsv } from "@/lib/progress/csv";
-import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
-import { ReminderCard } from "./ReminderCard";
 
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 const EMPTY: SessionRecord[] = [];
@@ -108,12 +104,12 @@ export function ProgressApp() {
                 <div className="grid grid-cols-7 gap-1.5">
                   {week.map((d) => (
                     <div key={d.key} className="flex flex-col items-center gap-1">
-                      <span className="text-[11px] text-muted">{d.label}</span>
+                      <span className="text-[11px] text-muted">{t(d.labelKey)}</span>
                       <span
                         className={`flex h-10 w-full items-center justify-center rounded-full border text-sm font-bold transition-colors ${
                           d.done ? "border-accent bg-accent text-accent-ink shadow-[0_0_14px_rgba(198,255,0,0.35)]" : "border-border text-muted"
                         } ${d.isToday ? "ring-2 ring-accent/50" : ""}`}
-                        aria-label={`${d.label} ${d.done ? t("pg.week.done") : t("pg.week.notDone")}`}
+                        aria-label={`${t(d.labelKey)} ${d.done ? t("pg.week.done") : t("pg.week.notDone")}`}
                       >
                         {d.done ? "✓" : ""}
                       </span>
@@ -212,13 +208,6 @@ export function ProgressApp() {
         <Section id="co-the" title={t("pg.sec.body")} hint={t("pg.sec.body.hint")}>
           <MuscleHeatmap sessions={history} todayKey={todayKey} />
           <BodyMetrics todayKey={todayKey} />
-        </Section>
-
-        <Section id="du-lieu" title={t("pg.sec.data")} hint={t("pg.sec.data.hint")}>
-          <AccountCard />
-          <BackupPanel />
-          <ReminderCard sessions={history} />
-          <VoiceSettingsCard />
         </Section>
       </div>
     </>

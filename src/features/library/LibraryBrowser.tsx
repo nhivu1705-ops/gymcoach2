@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GROUP_FILTERS } from "@/data/exercises";
+import { localizedExercise } from "@/data/exercises-en";
 import { FIGURES } from "@/data/figures";
 import { PoseFigure } from "./PoseFigure";
 import { EXERCISE_PHOTOS } from "@/data/exercise-photos";
@@ -80,7 +81,8 @@ const DIFFICULTY_DOT: Record<Exercise["difficulty"], string> = {
 };
 
 function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const copy = localizedExercise(e, locale);
   // Chỉ hiện tên tiếng Anh khi khác tên tiếng Việt, tránh lặp "Squat / Squat"
   const showEn = e.nameEn.trim().toLowerCase() !== e.nameVi.trim().toLowerCase();
   const hasFigure = e.id in FIGURES;
@@ -116,13 +118,13 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
             </span>
           )}
         </div>
-        <p className="line-clamp-2 text-sm text-muted">{e.summary}</p>
+        <p className="line-clamp-2 text-sm text-muted">{copy.summary}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className={`h-2 w-2 rounded-full ${DIFFICULTY_DOT[e.difficulty]}`} />
             {t(DIFFICULTY_KEY[e.difficulty])}
           </span>
-          <span className="rounded-md border border-border px-2 py-0.5">{e.primary[0]}</span>
+          <span className="rounded-md border border-border px-2 py-0.5">{copy.primary[0]}</span>
           <span>{e.equipment.length ? e.equipment.join(", ") : t("lib.noEquip")}</span>
         </div>
       </div>

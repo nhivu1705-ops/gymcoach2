@@ -4,6 +4,7 @@ import { isHoldExercise, type Goal } from "../session/plan";
 import { faultLabel, type Feeling } from "../session/workout";
 import { readJSON, writeJSON, type StorageLike } from "../storage";
 import { isLoadKg, isRir } from "../session/load";
+import type { MessageKey } from "../i18n/i18n";
 
 export interface SessionSet {
   exercise: ExerciseId;
@@ -133,12 +134,12 @@ export function longestStreak(days: ReadonlySet<string>): number {
 export function weekStatus(days: ReadonlySet<string>, now: Date) {
   const offset = (now.getDay() + 6) % 7;
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-  const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+  const labelKeys: MessageKey[] = ["wk.short.0", "wk.short.1", "wk.short.2", "wk.short.3", "wk.short.4", "wk.short.5", "wk.short.6"];
   const today = localDateKey(now);
-  return labels.map((label, i) => {
+  return labelKeys.map((labelKey, i) => {
     const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
     const key = localDateKey(d);
-    return { label, key, done: days.has(key), isToday: key === today };
+    return { labelKey, key, done: days.has(key), isToday: key === today };
   });
 }
 

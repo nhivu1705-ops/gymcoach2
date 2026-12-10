@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { getAccount, listEmails } from "@/lib/server/accounts";
 import { isAdminRequest } from "@/lib/server/admin-auth";
 import { sendVerifyMail } from "@/lib/server/send-verify";
+import { apiError } from "@/lib/server/api-error";
 
 // Gửi lại thư xác nhận cho mọi tài khoản chưa xác nhận. Mỗi lần tối đa BATCH tài khoản để tránh vượt giới hạn gửi của Gmail.
 const BATCH = 80;
 
 export async function POST(req: Request) {
-  if (!isAdminRequest(req)) return NextResponse.json({ error: "Cần đăng nhập quản trị." }, { status: 401 });
+  if (!isAdminRequest(req)) return apiError("adm.e.auth", 401);
   const origin = new URL(req.url).origin;
   let sent = 0;
   let failed = 0;
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
       }
     }
   } catch {
-    return NextResponse.json({ error: "Không đọc được danh sách tài khoản." }, { status: 502 });
+    return apiError("adm.e.readAccounts", 502);
   }
   return NextResponse.json({ sent, failed, pending });
 }

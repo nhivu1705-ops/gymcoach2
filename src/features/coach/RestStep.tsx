@@ -11,7 +11,7 @@ import { exerciseNameFor } from "@/features/i18n/exerciseName";
 import { parseLoadKg } from "@/lib/session/load";
 import { adviceReason, type LoadAdvice } from "@/lib/progress/load-advice";
 import { useLocale } from "@/features/i18n/LocaleProvider";
-import { speakVi } from "./speech";
+import { speakText } from "./speech";
 import { fetchSetTip, speakAi } from "./remoteVoice";
 import type { SetTipFacts } from "@/lib/voice/tip";
 
@@ -49,18 +49,19 @@ export function RestStep({ record, set, next, restLeft, onFeel, onLoad, onAdd, o
   const validReps = record.validReps;
   const totalAttempts = record.totalAttempts;
   useEffect(() => {
-    if (!voiceOn) return;
+    // Mẹo nghỉ do AI viết bằng tiếng Việt, nên giao diện tiếng Anh không đọc mẹo này
+    if (!voiceOn || locale !== "vi") return;
     let cancelled = false;
     void (async () => {
       const text = await fetchSetTip({ exercise: exerciseLabel, unit: unitLabel, validReps, totalAttempts, feeling: null, topFault: topLabel });
       if (!text || cancelled) return;
       const ok = await speakAi(text);
-      if (!ok && !cancelled) speakVi(text, { interrupt: true });
+      if (!ok && !cancelled) speakText(text, "vi", { interrupt: true });
     })();
     return () => {
       cancelled = true;
     };
-  }, [voiceOn, exerciseLabel, unitLabel, validReps, totalAttempts, topLabel]);
+  }, [voiceOn, locale, exerciseLabel, unitLabel, validReps, totalAttempts, topLabel]);
   const mm = Math.floor(restLeft / 60);
   const ss = String(restLeft % 60).padStart(2, "0");
   const isLast = next === null;

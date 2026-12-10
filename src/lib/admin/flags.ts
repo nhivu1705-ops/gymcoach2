@@ -1,3 +1,5 @@
+import { translate, type MessageKey } from "../i18n/i18n";
+
 // Cờ bật/tắt tính năng và giới hạn dùng AI, admin chỉnh được mà không cần deploy lại. Hàm thuần.
 
 export interface Flags {
@@ -28,14 +30,17 @@ export function parseFlags(raw: unknown): Flags {
 }
 
 /** Kiểm tra dữ liệu gửi lên từ admin. Trả về lỗi tiếng Việt hoặc cờ đã chuẩn hoá. */
-export function validateFlags(raw: unknown): { ok: true; flags: Flags } | { ok: false; error: string } {
-  if (typeof raw !== "object" || raw === null) return { ok: false, error: "Dữ liệu cài đặt không đúng định dạng." };
+type FlagVars = Record<string, string | number>;
+export type FlagsResult = { ok: true; flags: Flags } | { ok: false; error: string; key: MessageKey; vars?: FlagVars };
+
+export function validateFlags(raw: unknown): FlagsResult {
+  if (typeof raw !== "object" || raw === null) return { ok: false, error: translate("vi", "adm.v.flagsShape"), key: "adm.v.flagsShape" };
   const o = raw as Record<string, unknown>;
   if (typeof o.photoEnabled !== "boolean" || typeof o.chatEnabled !== "boolean") {
-    return { ok: false, error: "Công tắc phải là bật hoặc tắt." };
+    return { ok: false, error: translate("vi", "adm.v.switch"), key: "adm.v.switch" };
   }
   if (typeof o.photoDailyLimit !== "number" || !Number.isInteger(o.photoDailyLimit) || o.photoDailyLimit < 0 || o.photoDailyLimit > PHOTO_LIMIT_MAX) {
-    return { ok: false, error: `Giới hạn ảnh mỗi ngày phải là số nguyên từ 0 đến ${PHOTO_LIMIT_MAX} (0 là không giới hạn).` };
+    return { ok: false, error: translate("vi", "adm.v.photoLimit", { max: PHOTO_LIMIT_MAX }), key: "adm.v.photoLimit", vars: { max: PHOTO_LIMIT_MAX } };
   }
   return { ok: true, flags: parseFlags(o) };
 }

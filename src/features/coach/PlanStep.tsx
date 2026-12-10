@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { EXERCISES, isExerciseEnabled } from "@/lib/pose/exercises";
 import { EXERCISES as LIBRARY } from "@/data/exercises";
+import { localizedExercise } from "@/data/exercises-en";
 import { GOALS, type Goal } from "@/lib/session/plan";
 import type { ExerciseId } from "@/lib/pose/exercises";
 import type { ModelState } from "./useMediaPipe";
@@ -79,7 +80,7 @@ function ControlRow({ label, children }: { label: string; children: React.ReactN
 
 // Bước 1: lộ trình tuần. Chọn mục tiêu, xem buổi tập gợi ý hôm nay, rồi bắt đầu.
 export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, context, onContext, onShuffle, injuries, onToggleInjury, onTimeBoxStart, defaultMinutes }: Props) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [quickEx, setQuickEx] = useState<ExerciseId>("squat");
   const [quickSets, setQuickSets] = useState(2);
   const [quickTarget, setQuickTarget] = useState(10);
@@ -192,7 +193,8 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, con
             <ul className="flex flex-col gap-2">
               {plan.items.map((it) => {
                 const id = it.exercise;
-                const tip = LIBRARY.find((e) => e.id === id)?.cameraTip;
+                const libEntry = LIBRARY.find((e) => e.id === id);
+                const tip = libEntry ? localizedExercise(libEntry, locale).cameraTip : undefined;
                 return (
                   <li key={id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
                     <div className="min-w-0">

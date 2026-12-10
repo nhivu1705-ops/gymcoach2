@@ -15,6 +15,11 @@ describe("funnelSteps", () => {
     const f = funnelSteps(users, NOW);
     expect(f.map((x) => x.count)).toEqual([3, 2, 2, 2, 1]);
   });
+  it("keeps labels as i18n keys, with the window length as a variable", () => {
+    const f = funnelSteps([base], NOW);
+    expect(f.map((x) => x.labelKey)).toEqual(["adm.f.signup", "adm.f.verified", "adm.f.onboarding", "adm.f.session", "adm.f.active"]);
+    expect(f[4].labelVars).toEqual({ n: 7 });
+  });
 });
 
 describe("countBy and frequencyBucket", () => {
@@ -33,8 +38,8 @@ describe("photoWeeks", () => {
   it("compares the older and newer seven days", () => {
     const days: DayStat[] = Array.from({ length: 14 }, (_, i) => ({ date: `d${i}`, chats: 0, errors: 0, photos: i < 7 ? 2 : 4, photoErrors: i < 7 ? 1 : 0, photoMs: i < 7 ? 2000 : 8000 }));
     const w = photoWeeks(days);
-    expect(w[0]).toMatchObject({ label: "Tuần trước", photos: 14, successPct: 50 });
-    expect(w[1]).toMatchObject({ label: "Tuần này", photos: 28, successPct: 100 });
+    expect(w[0]).toMatchObject({ labelKey: "adm.w.prev", photos: 14, successPct: 50 });
+    expect(w[1]).toMatchObject({ labelKey: "adm.w.this", photos: 28, successPct: 100 });
   });
 });
 

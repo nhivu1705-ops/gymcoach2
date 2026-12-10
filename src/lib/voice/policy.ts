@@ -4,6 +4,8 @@ import type { RepSummary } from "../pose/repCounter";
 
 export type Utterance = { kind: "count" | "cue" | "countdown" | "info" | "confirm"; text: string };
 
+export type SpeechLocale = "vi" | "en";
+
 /** Tên khớp đọc to, để người tập ở xa vẫn biết chỗ nào cần sửa. */
 export const JOINT_VI: Record<Joint, string> = {
   shoulder: "vai",
@@ -14,16 +16,35 @@ export const JOINT_VI: Record<Joint, string> = {
   ankle: "cổ chân",
 };
 
-/** Câu nhắc sẽ đọc: nói trước chỗ sai rồi đến cách sửa, ví dụ "Chú ý đầu gối. Đẩy hông ra sau". */
-export function cueSpeech(cue: string, joints: readonly Joint[]): string {
+export const JOINT_EN: Record<Joint, string> = {
+  shoulder: "shoulder",
+  elbow: "elbow",
+  wrist: "wrist",
+  hip: "hip",
+  knee: "knee",
+  ankle: "ankle",
+};
+
+/**
+ * Câu nhắc sẽ đọc: nói trước chỗ sai rồi đến cách sửa, ví dụ "Chú ý đầu gối. Đẩy hông ra sau".
+ * Bản tiếng Anh chỉ đọc tên khớp (ví dụ "Watch your knee."): nội dung cách sửa trong cấu hình bài
+ * vẫn là tiếng Việt, nên không đọc, tránh giọng tiếng Anh đọc câu Việt.
+ */
+export function cueSpeech(cue: string, joints: readonly Joint[], locale: SpeechLocale = "vi"): string {
+  if (locale === "en") {
+    const names = [...new Set(joints)].map((j) => JOINT_EN[j]);
+    return names.length > 0 ? `Watch your ${names.join(" and ")}.` : "Check your form.";
+  }
   const names = [...new Set(joints)].map((j) => JOINT_VI[j]);
   return names.length > 0 ? `Chú ý ${names.join(" và ")}. ${cue}` : cue;
 }
 
 export const COUNT_WORD: Record<3 | 2 | 1, string> = { 3: "Ba", 2: "Hai", 1: "Một" };
+const COUNT_WORD_EN: Record<3 | 2 | 1, string> = { 3: "Three", 2: "Two", 1: "One" };
 
-export function createSpeechPolicy(opts: { cueCooldownMs?: number } = {}) {
+export function createSpeechPolicy(opts: { cueCooldownMs?: number; locale?: SpeechLocale } = {}) {
   const cooldown = opts.cueCooldownMs ?? 3000;
+  const en = opts.locale === "en";
   // Cooldown tính riêng cho từng lỗi: lỗi A vừa được nhắc không được phép chặn lỗi B
   const lastCueAt = new Map<string, number>();
   // Lỗi đã được nhắc trong rep hiện tại, để không đọc lặp cả rep
@@ -41,7 +62,11 @@ export function createSpeechPolicy(opts: { cueCooldownMs?: number } = {}) {
   return {
     /** Đọc số rep chuẩn mỗi lần tăng. Không có cooldown vì đây là phản hồi chính. */
     repCount(validReps: number): Utterance {
-      return { kind: "count", text: `Được ${validReps} rep chuẩn` };
+      return { kind: "count", text: en ? `${validReps} good reps` : `Được ${validReps} rep chuẩn` };
+    },
+    /** Mốc giữ đúng tư thế cho bài giữ (plank). */
+    holdTime(seconds: number): Utterance {
+      return { kind: "count", text: en ? `Held for ${seconds} seconds` : `Giữ được ${seconds} giây` };
     },
     /**
      * Câu nhắc sửa form. Mỗi lỗi (key, mặc định là chính câu nhắc) giới hạn mỗi cooldownMs
@@ -67,14 +92,14 @@ export function createSpeechPolicy(opts: { cueCooldownMs?: number } = {}) {
       const hasFault = rep.majorFaults.length + rep.minorFaults.length > 0;
       const fixed = rep.valid && !hasFault && lastRepHadFault;
       lastRepHadFault = hasFault;
-      return fixed ? { kind: "confirm", text: "Đúng rồi, giữ như vậy" } : null;
+      return fixed ? { kind: "confirm", text: en ? "Good, keep it that way" : "Đúng rồi, giữ như vậy" } : null;
     },
     countdown(count: 3 | 2 | 1 | null): Utterance | null {
       if (count === null) return null;
-      return { kind: "countdown", text: COUNT_WORD[count] };
+      return { kind: "countdown", text: en ? COUNT_WORD_EN[count] : COUNT_WORD[count] };
     },
     start(): Utterance {
-      return { kind: "countdown", text: "Bắt đầu" };
+      return { kind: "countdown", text: en ? "Start" : "Bắt đầu" };
     },
   };
 }
