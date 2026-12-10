@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { BASE_EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { validateTuningFile } from "@/lib/pose/tuning";
+import { issueVi } from "@/lib/pose/issue";
 import { isAdminRequest } from "@/lib/server/admin-auth";
 import { loadTuningFile, saveTuningFile } from "@/lib/server/tuning";
 import { kvReady } from "@/lib/server/kv";
@@ -38,7 +39,7 @@ export async function PUT(req: Request) {
     return adminError("adm.e.badFormat", 400);
   }
   const checked = validateTuningFile(body, BASE_EXERCISES);
-  if (!checked.ok) return NextResponse.json({ error: checked.errors[0], errors: checked.errors }, { status: 400 });
+  if (!checked.ok) return NextResponse.json({ error: checked.errors.map(issueVi).join(" "), issues: checked.errors }, { status: 400 });
   try {
     await saveTuningFile(checked.file);
     return NextResponse.json({ ok: true, file: checked.file });

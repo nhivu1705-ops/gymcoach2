@@ -1,3 +1,4 @@
+import { issueVi } from "@/lib/pose/issue";
 import { describe, expect, it } from "vitest";
 import { EXERCISES, getExercise, validateExercise, type ExerciseConfig } from "@/lib/pose/exercises";
 import { SQUAT } from "@/lib/pose/exercises/squat";
@@ -31,7 +32,7 @@ describe("cấu hình bài tập", () => {
       goalAngle: 175,
       faults: [{ ...SQUAT.faults[0], metric: "khongco", cue: "" }],
     };
-    const errors = validateExercise(bad);
+    const errors = validateExercise(bad).map(issueVi);
     expect(errors.join(" ")).toContain("primary");
     expect(errors.join(" ")).toContain("descendBelow");
     expect(errors.join(" ")).toContain("goalAngle");

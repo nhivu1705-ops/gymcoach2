@@ -1,6 +1,7 @@
 // Tinh chỉnh ngưỡng góc của từng bài mà không sửa code. Hàm thuần: nhận cấu hình gốc và trả về bản mới.
 import type { ExerciseConfig } from "./exercises/types";
 import { validateExercise } from "./exercises/validate";
+import type { Issue } from "./issue";
 
 export const TUNING_KEY = "gc:tuning";
 
@@ -46,31 +47,31 @@ export function applyTuning(base: ExerciseConfig, t: ExerciseTuning | undefined)
 }
 
 /** Kiểm tra một tinh chỉnh cho một bài. Dùng lại validateExercise để bắt các điều kiện như descendBelow < ascendAbove. */
-export function validateExerciseTuning(base: ExerciseConfig, raw: unknown): { ok: true; value: ExerciseTuning } | { ok: false; error: string } {
-  if (!isObj(raw)) return { ok: false, error: "Dữ liệu bài tập không đúng định dạng." };
+export function validateExerciseTuning(base: ExerciseConfig, raw: unknown): { ok: true; value: ExerciseTuning } | { ok: false; issue: Issue } {
+  if (!isObj(raw)) return { ok: false, issue: { key: "tune.shape" } };
   const out: ExerciseTuning = {};
   if (raw.enabled !== undefined) {
-    if (typeof raw.enabled !== "boolean") return { ok: false, error: "Trạng thái bật/tắt phải là true hoặc false." };
+    if (typeof raw.enabled !== "boolean") return { ok: false, issue: { key: "tune.enabled" } };
     out.enabled = raw.enabled;
   }
   for (const key of ["descendBelow", "ascendAbove", "goalAngle"] as const) {
     const v = raw[key];
     if (v === undefined) continue;
-    if (!isNum(v) || v < ANGLE_MIN || v > ANGLE_MAX) return { ok: false, error: `${key} phải là số từ ${ANGLE_MIN} đến ${ANGLE_MAX} độ.` };
+    if (!isNum(v) || v < ANGLE_MIN || v > ANGLE_MAX) return { ok: false, issue: { key: "tune.angle", vars: { key, min: ANGLE_MIN, max: ANGLE_MAX } } };
     out[key] = v;
   }
   if (raw.faults !== undefined) {
-    if (!isObj(raw.faults)) return { ok: false, error: "Ngưỡng lỗi không đúng định dạng." };
+    if (!isObj(raw.faults)) return { ok: false, issue: { key: "tune.faultsShape" } };
     out.faults = {};
     for (const [id, v] of Object.entries(raw.faults)) {
-      if (!base.faults.some((f) => f.id === id)) return { ok: false, error: `Không có lỗi "${id}" trong bài này.` };
-      if (!isNum(v) || v < FAULT_MIN || v > FAULT_MAX) return { ok: false, error: `Ngưỡng lỗi ${id} phải là số từ ${FAULT_MIN} đến ${FAULT_MAX}.` };
+      if (!base.faults.some((f) => f.id === id)) return { ok: false, issue: { key: "tune.noFault", vars: { id } } };
+      if (!isNum(v) || v < FAULT_MIN || v > FAULT_MAX) return { ok: false, issue: { key: "tune.faultRange", vars: { id, min: FAULT_MIN, max: FAULT_MAX } } };
       out.faults[id] = v;
     }
   }
   // Kiểm tra cấu hình sau khi áp dụng, để không lưu một bài không đếm được rep
   const errors = validateExercise(applyTuning(base, out));
-  if (errors.length) return { ok: false, error: errors[0] };
+  if (errors.length) return { ok: false, issue: errors[0] };
   return { ok: true, value: out };
 }
 
@@ -96,25 +97,25 @@ export function parseTuningFile(raw: unknown, base: Record<string, ExerciseConfi
 }
 
 /** Kiểm tra toàn bộ file khi admin lưu. Trả về mọi lỗi để hiển thị. */
-export function validateTuningFile(raw: unknown, base: Record<string, ExerciseConfig>): { ok: true; file: TuningFile } | { ok: false; errors: string[] } {
-  if (!isObj(raw)) return { ok: false, errors: ["Dữ liệu cấu hình không đúng định dạng."] };
-  const errors: string[] = [];
+export function validateTuningFile(raw: unknown, base: Record<string, ExerciseConfig>): { ok: true; file: TuningFile } | { ok: false; errors: Issue[] } {
+  if (!isObj(raw)) return { ok: false, errors: [{ key: "tune.fileShape" }] };
+  const errors: Issue[] = [];
   if (!isNum(raw.cueCooldownMs) || raw.cueCooldownMs < COOLDOWN_MIN_MS || raw.cueCooldownMs > COOLDOWN_MAX_MS) {
-    errors.push(`Cooldown nhắc lỗi phải từ ${COOLDOWN_MIN_MS} đến ${COOLDOWN_MAX_MS} ms.`);
+    errors.push({ key: "tune.cooldown", vars: { min: COOLDOWN_MIN_MS, max: COOLDOWN_MAX_MS } });
   }
   const exercises: Record<string, ExerciseTuning> = {};
   if (!isObj(raw.exercises)) {
-    errors.push("Danh sách bài tập không đúng định dạng.");
+    errors.push({ key: "tune.listShape" });
   } else {
     for (const [id, t] of Object.entries(raw.exercises)) {
       const cfg = base[id];
       if (!cfg) {
-        errors.push(`Không có bài "${id}".`);
+        errors.push({ key: "tune.noExercise", vars: { id } });
         continue;
       }
       const checked = validateExerciseTuning(cfg, t);
       if (checked.ok) exercises[id] = checked.value;
-      else errors.push(`${cfg.name}: ${checked.error}`);
+      else errors.push({ ...checked.issue, name: cfg.name });
     }
   }
   if (errors.length) return { ok: false, errors };

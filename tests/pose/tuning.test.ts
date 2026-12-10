@@ -58,6 +58,7 @@ describe("validateTuningFile", () => {
     const r = validateTuningFile({ cueCooldownMs: 0, exercises: { squat: { goalAngle: 10 } } }, BASE_EXERCISES);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.length).toBe(2);
+    if (!r.ok) expect(r.errors.map((e) => e.key)).toEqual(["tune.cooldown", "tune.angle"]);
   });
 });
 
