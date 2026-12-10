@@ -84,7 +84,7 @@ export function CardioCard() {
           <p className="mt-1 text-sm text-muted">{t("cd.desc")}</p>
         </div>
         <label className="cursor-pointer rounded-full border border-accent/60 px-4 py-2 text-sm font-bold text-accent hover:bg-accent/10">
-          Nhập file
+          {t("cd.import")}
           <input ref={input} type="file" accept=".gpx,.tcx" className="sr-only" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
         </label>
       </div>
@@ -95,12 +95,12 @@ export function CardioCard() {
         <ul className="flex flex-col divide-y divide-white/[0.06]">
           {sorted.map((a) => {
             const min = Math.round(a.durationSec / 60);
-            const pace = a.avgSpeed > 0 ? `${(1000 / a.avgSpeed / 60).toFixed(1)} phút/km` : "—";
+            const pace = a.avgSpeed > 0 ? t("cd.pace", { pace: (1000 / a.avgSpeed / 60).toFixed(1) }) : "—";
             return (
               <li key={a.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <div className="truncate font-bold">{a.name}</div>
-                  <div className="text-xs text-muted">{a.startedAt.slice(0, 10)} · {min} phút · {pace}</div>
+                  <div className="text-xs text-muted">{a.startedAt.slice(0, 10)} · {t("cd.duration", { min })} · {pace}</div>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <span className="text-lg font-black text-accent tabular-nums">{(a.distanceM / 1000).toFixed(2)} km</span>
