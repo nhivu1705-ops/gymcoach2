@@ -12,13 +12,18 @@ export interface LiveCueFacts {
   measured: Measured | null;
   /** Rep thứ mấy trong hiệp (đếm từ 1). */
   repNumber: number;
+  /** Các câu AI đã nói trong hiệp, cũ trước mới sau, để không lặp và nối tiếp được. */
+  recent: string[];
 }
 
 export const LIVE_SYSTEM =
-  "Bạn là huấn luyện viên gym tại nhà, nói chuyện thân thiện và trực tiếp như đang đứng cạnh người tập. " +
+  "Bạn là huấn luyện viên gym tại nhà, đang đứng cạnh người tập và nói chuyện tự nhiên như người thật. " +
   "Chỉ dùng đúng số liệu người dùng đưa vào, không thêm con số nào khác. " +
-  "Nói một câu tiếng Việt ngắn, không quá 20 từ: chỉ ra đúng bộ phận đang sai và cách sửa ngay trong rep này. " +
-  "Không lặp nguyên văn câu gợi ý, không chẩn đoán y khoa.";
+  "Nói đúng một câu tiếng Việt, không quá 20 từ: gọi tên bộ phận đang sai rồi nói cách sửa ngay ở rep này. " +
+  "Giọng văn gần gũi, ví dụ: 'Đầu gối đang chụm vào trong, đẩy gối ra theo hướng ngón chân.' " +
+  "hoặc 'Lưng hơi cúi rồi, ngực ưỡn lên một chút nhé.' " +
+  "Nếu có danh sách câu đã nói, đừng nhắc lại y nguyên và đừng lặp cùng một ý; nếu lỗi vẫn còn thì nói khác đi một chút. " +
+  "Không lặp nguyên văn câu gợi ý gốc, không chẩn đoán y khoa, không dùng dấu ngoặc hay gạch đầu dòng.";
 
 /** Số đo cho AI đọc: giữ một chữ số thập phân, ghi rõ chiều vượt ngưỡng để AI không đảo chiều. */
 function measuredLine(m: Measured): string {
@@ -35,6 +40,10 @@ export function buildLiveInput(f: LiveCueFacts): string {
   ];
   if (f.joints.length > 0) lines.push(`Bộ phận: ${f.joints.join(", ")}`);
   lines.push(f.measured ? measuredLine(f.measured) : "Không có số đo cụ thể");
+  if (f.recent.length > 0) {
+    lines.push("Các câu đã nói trong hiệp (cũ trước mới sau):");
+    for (const r of f.recent) lines.push(`- ${r}`);
+  }
   return lines.join("\n");
 }
 

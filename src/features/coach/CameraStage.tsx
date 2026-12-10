@@ -15,11 +15,13 @@ import type { Landmarks } from "@/lib/pose/landmarks";
 import type { FaultCue } from "@/lib/pose/faultCues";
 import { createSpeechPolicy, JOINT_VI } from "@/lib/voice/policy";
 import { liveSpeech, LIVE_TIMEOUT_MS, shouldAskLive, type LiveCueFacts } from "@/lib/voice/live-cue";
+import { createSpeechQueue } from "@/lib/voice/speech-queue";
+import { createLineMemory } from "@/lib/voice/line-memory";
 import { recordRep, type SetStats } from "@/lib/session/workout";
 import { validUnit, type SetPlan } from "@/lib/session/plan";
 import { drawSkeleton } from "./draw";
 import { speakText, subscribeVoices, voiceAvailable } from "./speech";
-import { speakAi } from "./remoteVoice";
+import { playAi, stopAi } from "./remoteVoice";
 import { cueSpeech } from "@/lib/voice/policy";
 import { loadCueBank, spokenCue } from "@/lib/voice/cue-text";
 import { nextCleanStreak, praiseFor } from "@/lib/voice/praise";
@@ -189,15 +191,40 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     };
 
     // Ưu tiên giọng AI (Gemini, giống nhau trên mọi máy). Lỗi mạng hoặc trình duyệt chặn thì quay về giọng có sẵn.
-    const speak = (u: { kind: string; text: string } | null, interrupt = false) => {
+    // Các câu xếp vào hàng và đọc lần lượt, không đè lên nhau. Cùng khoá thì câu mới thay câu chờ cũ.
+    const queue = createSpeechQueue();
+    let playing = false;
+    const pump = () => {
+      if (playing) return;
+      const item = queue.next(performance.now());
+      if (!item) return;
+      playing = true;
+      void playAi(item.text).then((ok) => {
+        if (!ok) speakText(item.text, "vi");
+        playing = false;
+        pump();
+      });
+    };
+    const speak = (u: { kind: string; text: string } | null, interrupt = false, key?: string) => {
       if (!u || !voiceRef.current) return;
       if (localeRef.current !== "vi") {
         speakText(u.text, localeRef.current, { interrupt });
         return;
       }
-      void speakAi(u.text).then((ok) => {
-        if (!ok) speakText(u.text, "vi", { interrupt });
-      });
+      if (interrupt) {
+        queue.clear();
+        stopAi();
+      }
+      queue.push({ key: key ?? u.text, text: u.text, at: performance.now() });
+      pump();
+    };
+    // Nhớ các câu đã đọc trong hiệp, để lời AI sau không lặp lại
+    const memory = createLineMemory();
+    const sayCue = (text: string, key: string) => {
+      const u = policy.repCue(text, performance.now(), key);
+      if (!u) return;
+      memory.push(u.text);
+      speak(u, false, key);
     };
 
     // Lời AI viết theo lỗi và số đo thật, mỗi lỗi hỏi lại sau một khoảng, và chỉ một yêu cầu tại một thời điểm.
@@ -229,7 +256,7 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
         const cfg = EXERCISES[set.exercise];
         const canAsk = voiceRef.current && localeRef.current === "vi" && !liveBusy && shouldAskLive(liveAskAt.get(f.id), now);
         if (!canAsk) {
-          speak(policy.repCue(scripted, now, f.id));
+          sayCue(scripted, f.id);
           continue;
         }
         liveAskAt.set(f.id, now);
@@ -241,11 +268,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
           joints: f.joints.map((j) => JOINT_VI[j]),
           measured: f.measured ?? null,
           repNumber: turn,
+          recent: memory.recent(),
         };
         void askLive(facts).then((live) => {
           liveBusy = false;
-          const text = live ? liveSpeech(live) : scripted;
-          speak(policy.repCue(text, performance.now(), f.id));
+          sayCue(live ? liveSpeech(live) : scripted, f.id);
         });
       }
     };

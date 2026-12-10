@@ -8,6 +8,7 @@ const base: LiveCueFacts = {
   joints: ["vai", "hông"],
   measured: { value: 62, limit: 50, when: "above", unit: "°" },
   repNumber: 3,
+  recent: [],
 };
 
 describe("buildLiveInput", () => {
@@ -19,6 +20,14 @@ describe("buildLiveInput", () => {
   });
   it("ghi rõ khi thiếu số đo để AI không tự bịa", () => {
     expect(buildLiveInput({ ...base, measured: null })).toContain("Không có số đo cụ thể");
+  });
+  it("đưa các câu đã nói vào để AI không lặp lại", () => {
+    const text = buildLiveInput({ ...base, recent: ["Giữ lưng thẳng nhé.", "Ngực ưỡn lên thêm chút."] });
+    expect(text).toContain("- Giữ lưng thẳng nhé.");
+    expect(text).toContain("- Ngực ưỡn lên thêm chút.");
+  });
+  it("không thêm mục câu đã nói khi chưa có câu nào", () => {
+    expect(buildLiveInput(base)).not.toContain("Các câu đã nói");
   });
   it("dùng chiều thấp hơn ngưỡng khi chỉ số đi xuống", () => {
     const text = buildLiveInput({ ...base, measured: { value: 0.6, limit: 0.75, when: "below", unit: "tỉ lệ" } });
