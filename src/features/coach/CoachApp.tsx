@@ -278,6 +278,15 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
                 <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("co.app.position")}</div>
                 <p className="mt-1 text-sm text-muted">{t("co.app.positionDesc")}</p>
               </div>
+              <section aria-label={t("co.guide.title")} className="mx-auto mb-4 max-w-md rounded-2xl border border-border bg-card p-4 text-left">
+                <h3 className="text-sm font-bold">{t("co.guide.title")}</h3>
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-muted">
+                  <li>{t("co.guide.1")}</li>
+                  <li>{t("co.guide.2")}</li>
+                  <li>{t("co.guide.3")}</li>
+                  <li>{t("co.guide.4")}</li>
+                </ol>
+              </section>
               <SourcePicker onPick={setChoice} />
               <p className="mx-auto mt-4 max-w-md text-center text-xs text-muted">{t("co.camera.privacy")}</p>
             </>
