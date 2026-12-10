@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSpeechPolicy } from "@/lib/voice/policy";
+import { createSpeechPolicy, cueSpeech } from "@/lib/voice/policy";
 import type { RepSummary } from "@/lib/pose/repCounter";
 
 const rep = (over: Partial<RepSummary> = {}): RepSummary => ({
@@ -57,5 +57,27 @@ describe("repCue: mỗi lỗi một lần mỗi rep", () => {
     const p = createSpeechPolicy();
     expect(p.repCue("Giữ lưng thẳng", 0, "torso")).not.toBeNull();
     expect(p.repCue("Đẩy hông ra sau", 0, "hip")).not.toBeNull();
+  });
+});
+
+describe("createSpeechPolicy (tiếng Anh)", () => {
+  it("đọc số rep, mốc giữ và đếm ngược bằng tiếng Anh", () => {
+    const p = createSpeechPolicy({ locale: "en" });
+    expect(p.repCount(2).text).toBe("2 good reps");
+    expect(p.holdTime(10).text).toBe("Held for 10 seconds");
+    expect(p.countdown(3)?.text).toBe("Three");
+    expect(p.countdown(1)?.text).toBe("One");
+    expect(p.start().text).toBe("Start");
+  });
+
+  it("xác nhận sửa form bằng tiếng Anh", () => {
+    const p = createSpeechPolicy({ locale: "en" });
+    p.afterRep(rep({ valid: false, majorFaults: [{ id: "x", severity: "major", cue: "c", joints: ["hip"] } as never] }));
+    expect(p.afterRep(rep())?.text).toBe("Good, keep it that way");
+  });
+
+  it("câu nhắc lỗi chỉ đọc tên khớp, không đọc nội dung tiếng Việt", () => {
+    expect(cueSpeech("Đẩy hông ra sau", ["knee", "knee"], "en")).toBe("Watch your knee.");
+    expect(cueSpeech("Đẩy hông ra sau", [], "en")).toBe("Check your form.");
   });
 });

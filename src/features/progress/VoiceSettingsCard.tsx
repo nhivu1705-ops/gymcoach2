@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { Card } from "@/components/ui/Card";
-import { speakVi } from "@/features/coach/speech";
+import { speakText } from "@/features/coach/speech";
 import { clampPitch, clampRate, DEFAULT_VOICE_PREF, isVoicePref, VOICE_PREF_KEY, withPreset, type VoicePref } from "@/lib/voice/prefs";
 import { writeJSON } from "@/lib/storage";
 import { useLocale } from "@/features/i18n/LocaleProvider";
@@ -12,7 +12,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 const isPrefOrDefault = (v: unknown): v is VoicePref => isVoicePref(v);
 
 export function VoiceSettingsCard() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [pref, setPref] = useStoredValue<VoicePref>(VOICE_PREF_KEY, isPrefOrDefault, DEFAULT_VOICE_PREF);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
@@ -78,7 +78,7 @@ export function VoiceSettingsCard() {
         <input type="range" min={0.7} max={1.5} step={0.05} value={pref.rate} onChange={(e) => save({ ...pref, rate: clampRate(Number(e.target.value)) })} className="accent-[var(--color-accent)]" />
       </label>
 
-      <button type="button" disabled={!supported} onClick={() => speakVi("Xin chào, mình là huấn luyện viên của bạn. Hít vào khi xuống, thở ra khi đứng lên.")} className="w-fit rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40">
+      <button type="button" disabled={!supported} onClick={() => speakText(t("voi.previewText"), locale)} className="w-fit rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40">
         {t("voi.preview")}
       </button>
     </Card>
