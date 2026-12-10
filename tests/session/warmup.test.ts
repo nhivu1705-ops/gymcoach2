@@ -9,8 +9,8 @@ describe("khởi động", () => {
   });
   it("mọi động tác có tên, hướng dẫn và hình minh họa", () => {
     for (const m of WARMUP_MOVES) {
-      expect(m.name.length).toBeGreaterThan(0);
-      expect(m.cue.length).toBeGreaterThan(5);
+      expect(m.nameKey.startsWith("wu.")).toBe(true);
+      expect(m.cueKey.startsWith("wu.")).toBe(true);
       expect(m.figure.length).toBeGreaterThan(0);
     }
   });

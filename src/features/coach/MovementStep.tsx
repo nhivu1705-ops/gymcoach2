@@ -66,9 +66,9 @@ export function MovementStep({ eyebrow, title, moves, sfxOn, onDone, onSkip }: P
       </div>
 
       <Card className="flex flex-col items-center gap-4 text-center">
-        <PoseFigure exerciseId={move.figure} label={move.name} />
-        <div className="text-xl font-black">{move.name}</div>
-        <p className="text-sm text-muted">{move.cue}</p>
+        <PoseFigure exerciseId={move.figure} label={t(move.nameKey)} />
+        <div className="text-xl font-black">{t(move.nameKey)}</div>
+        <p className="text-sm text-muted">{t(move.cueKey)}</p>
         <ProgressRing value={left} max={move.seconds} size={132} stroke={10}>
           <span className="text-4xl font-black tabular-nums text-accent">{left}</span>
           <span className="text-[10px] text-muted">{t("prog.unit.sec")}</span>

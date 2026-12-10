@@ -1,10 +1,12 @@
 // Khởi động và giãn cơ. Không cần camera AI. Hàm thuần.
 import type { MuscleGroup } from "@/types/exercise";
+import type { MessageKey } from "@/lib/i18n/i18n";
 
 export interface Move {
   id: string;
-  name: string;
-  cue: string;
+  /** Khoá dịch của tên và câu nhắc; UI tự dịch theo ngôn ngữ đang chọn. */
+  nameKey: MessageKey;
+  cueKey: MessageKey;
   seconds: number;
   /** Mã bài trong thư viện để vẽ hình minh họa đơn giản. */
   figure: string;
@@ -13,21 +15,21 @@ export interface Move {
 }
 
 export const WARMUP_MOVES: readonly Move[] = [
-  { id: "arm-circles", name: "Xoay vai", cue: "Xoay hai vai chậm, 10 vòng mỗi chiều", seconds: 30, figure: "lateral-raise", groups: [] },
-  { id: "hip-circles", name: "Xoay hông", cue: "Hai tay chống hông, xoay hông tròn đều", seconds: 30, figure: "lunge", groups: [] },
-  { id: "chest-opener", name: "Mở ngực", cue: "Dang tay ra sau, mở ngực, giữ hơi thở đều", seconds: 30, figure: "lateral-raise", groups: [] },
-  { id: "march", name: "Bước tại chỗ", cue: "Nâng gối nhẹ nhàng, tăng dần nhịp", seconds: 30, figure: "high-knees", groups: [] },
-  { id: "ankle-rolls", name: "Xoay cổ chân", cue: "Xoay cổ chân tròn đều cả hai bên", seconds: 30, figure: "calf-raise", groups: [] },
+  { id: "arm-circles", nameKey: "wu.arm-circles.n", cueKey: "wu.arm-circles.c", seconds: 30, figure: "lateral-raise", groups: [] },
+  { id: "hip-circles", nameKey: "wu.hip-circles.n", cueKey: "wu.hip-circles.c", seconds: 30, figure: "lunge", groups: [] },
+  { id: "chest-opener", nameKey: "wu.chest-opener.n", cueKey: "wu.chest-opener.c", seconds: 30, figure: "lateral-raise", groups: [] },
+  { id: "march", nameKey: "wu.march.n", cueKey: "wu.march.c", seconds: 30, figure: "high-knees", groups: [] },
+  { id: "ankle-rolls", nameKey: "wu.ankle-rolls.n", cueKey: "wu.ankle-rolls.c", seconds: 30, figure: "calf-raise", groups: [] },
 ];
 
 export const COOLDOWN_STRETCHES: readonly Move[] = [
-  { id: "quad-stretch", name: "Giãn đùi trước", cue: "Co gót về mông, giữ 30 giây mỗi bên", seconds: 30, figure: "lunge", groups: ["legs"] },
-  { id: "hamstring-stretch", name: "Giãn đùi sau", cue: "Cúi nhẹ, giữ lưng thẳng, giữ 30 giây", seconds: 30, figure: "romanian-deadlift", groups: ["hips", "legs"] },
-  { id: "glute-stretch", name: "Giãn mông", cue: "Gác mắt cá lên đùi đối diện, giữ 30 giây", seconds: 30, figure: "glute-bridge", groups: ["hips"] },
-  { id: "chest-stretch", name: "Giãn ngực", cue: "Tay chống khung cửa, xoay người nhẹ ra sau", seconds: 30, figure: "pushup", groups: ["chest_back", "arms"] },
-  { id: "shoulder-stretch", name: "Giãn vai", cue: "Kéo một tay qua ngực, giữ 30 giây mỗi bên", seconds: 30, figure: "lateral-raise", groups: ["arms"] },
-  { id: "back-twist", name: "Xoắn lưng", cue: "Nằm ngửa, xoay hông sang hai bên", seconds: 30, figure: "superman", groups: ["core", "chest_back"] },
-  { id: "child-pose", name: "Tư thế em bé", cue: "Quỳ, ngồi gót, thả người xuống, thở chậm", seconds: 30, figure: "superman", groups: ["core", "chest_back", "fullbody"] },
+  { id: "quad-stretch", nameKey: "wu.quad-stretch.n", cueKey: "wu.quad-stretch.c", seconds: 30, figure: "lunge", groups: ["legs"] },
+  { id: "hamstring-stretch", nameKey: "wu.hamstring-stretch.n", cueKey: "wu.hamstring-stretch.c", seconds: 30, figure: "romanian-deadlift", groups: ["hips", "legs"] },
+  { id: "glute-stretch", nameKey: "wu.glute-stretch.n", cueKey: "wu.glute-stretch.c", seconds: 30, figure: "glute-bridge", groups: ["hips"] },
+  { id: "chest-stretch", nameKey: "wu.chest-stretch.n", cueKey: "wu.chest-stretch.c", seconds: 30, figure: "pushup", groups: ["chest_back", "arms"] },
+  { id: "shoulder-stretch", nameKey: "wu.shoulder-stretch.n", cueKey: "wu.shoulder-stretch.c", seconds: 30, figure: "lateral-raise", groups: ["arms"] },
+  { id: "back-twist", nameKey: "wu.back-twist.n", cueKey: "wu.back-twist.c", seconds: 30, figure: "superman", groups: ["core", "chest_back"] },
+  { id: "child-pose", nameKey: "wu.child-pose.n", cueKey: "wu.child-pose.c", seconds: 30, figure: "superman", groups: ["core", "chest_back", "fullbody"] },
 ];
 
 /** Chọn các bài giãn phù hợp nhóm cơ vừa tập. Luôn có ít nhất hai bài để không bị trống. */
