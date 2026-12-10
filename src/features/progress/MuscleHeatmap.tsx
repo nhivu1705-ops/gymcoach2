@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { muscleHeatStats, type HeatLevel, type RegionId, type RegionStat } from "@/lib/progress/heatmap";
 import type { SessionRecord } from "@/lib/progress/history";
+import { useLocale } from "@/features/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/i18n";
 
 // Màu lấy từ token trong globals.css. Chưa tập thì xám, tập 1 ngày thì lime đậm, từ 2 ngày thì lime nhạt.
 const FILL: Record<HeatLevel, string> = {
@@ -56,6 +58,8 @@ function Figure({
   label: string;
   offset: number;
 }) {
+  const { t } = useLocale();
+  const regionName = (id: RegionId) => t(REGION_KEY[id]);
   return (
     <g transform={`translate(${offset} 0)`} aria-label={label}>
       <path d={BODY_OUTLINE} fill="none" stroke={OUTLINE} strokeWidth={1.5} />
@@ -71,7 +75,7 @@ function Figure({
             strokeWidth={isActive ? 2 : 0}
             role="button"
             tabIndex={0}
-            aria-label={`${stat.label}: ${stat.sets} hiệp trong 7 ngày`}
+            aria-label={t("mh.regionAria", { label: regionName(stat.id), sets: stat.sets })}
             className="cursor-pointer transition-opacity hover:opacity-80 focus:outline-none"
             onClick={() => onPick(s.region)}
             onMouseEnter={() => onPick(s.region)}
@@ -85,7 +89,18 @@ function Figure({
   );
 }
 
+const REGION_KEY: Record<RegionId, MessageKey> = {
+  chest: "reg.chest",
+  arms: "reg.arms",
+  core: "reg.core",
+  back: "reg.back",
+  hips: "reg.hips",
+  legs: "reg.legs",
+};
+
 export function MuscleHeatmap({ sessions, todayKey }: { sessions: readonly SessionRecord[]; todayKey: string }) {
+  const { t } = useLocale();
+  const regionName = (id: RegionId) => t(REGION_KEY[id]);
   const stats = muscleHeatStats(sessions, todayKey, 7);
   const byId = Object.fromEntries(stats.map((s) => [s.id, s])) as Record<RegionId, RegionStat>;
   const [active, setActive] = useState<RegionId | null>(null);
@@ -94,37 +109,37 @@ export function MuscleHeatmap({ sessions, todayKey }: { sessions: readonly Sessi
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Bản đồ nhóm cơ</div>
-        <p className="mt-1 text-sm text-muted">7 ngày gần nhất. Chạm vào một vùng để xem số hiệp.</p>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{t("mh.title")}</div>
+        <p className="mt-1 text-sm text-muted">{t("mh.desc")}</p>
       </div>
 
       <div className="flex justify-center">
-        <svg viewBox="0 0 240 260" className="h-72 w-auto max-w-full" role="img" aria-label="Hình người trước và sau, tô theo nhóm cơ đã tập">
-          <Figure shapes={FRONT} stats={byId} active={active} onPick={setActive} label="Mặt trước" offset={0} />
-          <Figure shapes={BACK} stats={byId} active={active} onPick={setActive} label="Mặt sau" offset={120} />
-          <text x={60} y={256} textAnchor="middle" className="fill-current text-[9px]" style={{ fill: "var(--color-muted)" }}>Trước</text>
-          <text x={180} y={256} textAnchor="middle" style={{ fill: "var(--color-muted)", fontSize: 9 }}>Sau</text>
+        <svg viewBox="0 0 240 260" className="h-72 w-auto max-w-full" role="img" aria-label={t("mh.figureAria")}>
+          <Figure shapes={FRONT} stats={byId} active={active} onPick={setActive} label={t("mh.front")} offset={0} />
+          <Figure shapes={BACK} stats={byId} active={active} onPick={setActive} label={t("mh.back")} offset={120} />
+          <text x={60} y={256} textAnchor="middle" className="fill-current text-[9px]" style={{ fill: "var(--color-muted)" }}>{t("mh.frontShort")}</text>
+          <text x={180} y={256} textAnchor="middle" style={{ fill: "var(--color-muted)", fontSize: 9 }}>{t("mh.backShort")}</text>
         </svg>
       </div>
 
       <div className="min-h-12 rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm">
         {current ? (
           <>
-            <div className="font-bold">{current.label}</div>
+            <div className="font-bold">{regionName(current.id)}</div>
             <div className="text-muted">
-              {current.sets} hiệp trong {current.days} ngày tập
-              {current.level === "untrained" ? " · chưa tập vùng này" : ""}
+              {t("mh.summary", { sets: current.sets, days: current.days })}
+              {current.level === "untrained" ? t("mh.untrainedSuffix") : ""}
             </div>
           </>
         ) : (
-          <div className="text-muted">Chưa chọn vùng nào.</div>
+          <div className="text-muted">{t("mh.none")}</div>
         )}
       </div>
 
       <div className="flex flex-wrap gap-3 text-xs text-muted">
-        <Legend color={FILL.untrained} label="Chưa tập" />
-        <Legend color={FILL.low} label="1 ngày" />
-        <Legend color={FILL.high} label="2 ngày trở lên" />
+        <Legend color={FILL.untrained} label={t("mh.legend.untrained")} />
+        <Legend color={FILL.low} label={t("mh.legend.low")} />
+        <Legend color={FILL.high} label={t("mh.legend.high")} />
       </div>
     </Card>
   );
