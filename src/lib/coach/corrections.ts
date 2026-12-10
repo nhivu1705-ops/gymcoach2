@@ -1,18 +1,19 @@
 // Gợi ý bài sửa lỗi cho từng lỗi form hay gặp. Hàm thuần.
 import { topFaultsAcross, type SessionRecord } from "../progress/history";
 import { EXERCISES, type ExerciseId } from "../pose/exercises";
+import type { MessageKey } from "../i18n/i18n";
 
 /** Bài nền giúp sửa từng loại lỗi, chọn theo cơ hay lỗi kéo theo. Mọi bài đều có trong thư viện AI. */
-export const DRILL_FOR_FAULT: Record<string, { drill: ExerciseId; why: string }> = {
-  kneeCave: { drill: "glute-bridge", why: "Mông khoẻ giúp đầu gối không chụm vào trong." },
-  kneeBend: { drill: "glute-bridge", why: "Hông và mông làm việc nhiều hơn, giảm gập gối quá mức." },
-  sag: { drill: "plank", why: "Siết bụng và giữ thân thẳng là nền cho mọi bài." },
-  arch: { drill: "plank", why: "Giữ thân thẳng giúp lưng không ưỡn quá mức." },
-  torso: { drill: "plank", why: "Củng cố thân để giữ lưng thẳng khi tập." },
-  lean: { drill: "plank", why: "Giữ thân thẳng và cân bằng hai bên." },
-  swing: { drill: "lateral-raise", why: "Tập chậm, kiểm soát tay, không vung." },
-  tooHigh: { drill: "lateral-raise", why: "Dừng tay ngang vai để giữ kiểm soát." },
-  high: { drill: "wall-sit", why: "Tập ngồi tựa tường để quen tư thế đúng độ cao." },
+export const DRILL_FOR_FAULT: Record<string, { drill: ExerciseId; why: MessageKey }> = {
+  kneeCave: { drill: "glute-bridge", why: "cor.why.kneeCave" },
+  kneeBend: { drill: "glute-bridge", why: "cor.why.kneeBend" },
+  sag: { drill: "plank", why: "cor.why.sag" },
+  arch: { drill: "plank", why: "cor.why.arch" },
+  torso: { drill: "plank", why: "cor.why.torso" },
+  lean: { drill: "plank", why: "cor.why.lean" },
+  swing: { drill: "lateral-raise", why: "cor.why.swing" },
+  tooHigh: { drill: "lateral-raise", why: "cor.why.tooHigh" },
+  high: { drill: "wall-sit", why: "cor.why.high" },
 };
 
 export interface CorrectionTip {
@@ -24,7 +25,8 @@ export interface CorrectionTip {
   count: number;
   drill: ExerciseId;
   drillName: string;
-  why: string;
+  /** Khoá dịch của lý do chọn bài sửa lỗi. */
+  why: MessageKey;
 }
 
 /** Các lỗi hay gặp nhất, kèm câu nhắc và bài sửa lỗi gợi ý. */
