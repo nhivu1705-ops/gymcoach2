@@ -13,11 +13,13 @@ const FEELING_KEY: Record<Feeling, MessageKey> = { light: "pg.feeling.light", mo
 interface Props {
   goal: Goal;
   records: SetRecord[];
+  /** Calo ước tính của buổi, null khi chưa đủ dữ liệu (thiếu cân nặng). */
+  kcal?: number | null;
   onRestart: () => void;
 }
 
 // Bước 4b: tổng kết buổi tập
-export function DoneStep({ goal, records, onRestart }: Props) {
+export function DoneStep({ goal, records, kcal = null, onRestart }: Props) {
   const { t, locale } = useLocale();
   const validTotal = records.reduce((s, r) => s + r.validReps, 0);
   const attempts = records.reduce((s, r) => s + r.totalAttempts, 0);
@@ -34,6 +36,7 @@ export function DoneStep({ goal, records, onRestart }: Props) {
           <span className="text-2xl text-muted"> / {target} {hasHold ? t("co.done.unitMixed") : t("co.done.unitRep")}</span>
         </div>
         <div className="text-sm text-muted">{t("co.done.total", { attempts, n: records.length })}</div>
+        {kcal !== null && <div className="text-sm text-muted">{t("co.done.kcal", { kcal })}</div>}
       </Card>
 
       <Card className="flex flex-col gap-3">

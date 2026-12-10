@@ -3,6 +3,8 @@
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { EXERCISES as LIBRARY_EXERCISES } from "@/data/exercises";
+import { estimateSessionKcal } from "@/lib/session/calories";
+import { loadOnboarding } from "@/lib/onboarding/onboarding";
 import { localizedExercise } from "@/data/exercises-en";
 
 const localizedCameraTip = (id: string, locale: "vi" | "en") => {
@@ -72,6 +74,8 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
   const routine = routineId ? routines.find((r) => r.id === routineId) : undefined;
   const startedAt = useRef<string>(new Date().toISOString());
   const savedRef = useRef(false);
+  // Calo ước tính của buổi vừa xong, tính lúc lưu để hiện ở tổng kết
+  const [doneKcal, setDoneKcal] = useState<number | null>(null);
 
   // Khi buổi kết thúc, lưu vào lịch sử đúng một lần
   useEffect(() => {
@@ -102,6 +106,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
       }),
     };
     setHistory([...history, record].slice(-300));
+    setDoneKcal(estimateSessionKcal(record, loadOnboarding()?.weightKg ?? null));
   }, [state.stage, state.records, state.sets, state.goal, history, setHistory]);
 
   // Đồng hồ nghỉ: mỗi giây gửi một TICK. Ngay trước khi hết giờ thì báo chuông.
@@ -340,6 +345,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
             <DoneStep
               goal={state.goal}
               records={state.records}
+              kcal={doneKcal}
               onRestart={() => dispatch({ type: "ABORT" })}
             />
           </div>
