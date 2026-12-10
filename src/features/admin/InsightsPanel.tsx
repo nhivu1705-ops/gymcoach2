@@ -87,9 +87,9 @@ export function InsightsPanel() {
               const pctTotal = top > 0 ? Math.round((s.count / top) * 100) : 0;
               const pctPrev = i === 0 ? null : prev > 0 ? Math.round((s.count / prev) * 100) : 0;
               return (
-                <li key={s.label} className="flex flex-col gap-1">
+                <li key={s.labelKey} className="flex flex-col gap-1">
                   <div className="flex flex-wrap justify-between gap-2 text-sm">
-                    <span className="font-semibold">{s.label}</span>
+                    <span className="font-semibold">{t(s.labelKey, s.labelVars)}</span>
                     <span className="tabular-nums text-muted">
                       {s.count} · {t("adm.i.funnel.ofTotal", { pct: pctTotal })}
                       {pctPrev !== null ? ` · ${t("adm.i.funnel.ofPrev", { pct: pctPrev })}` : ""}
@@ -134,8 +134,8 @@ export function InsightsPanel() {
         <Card className="flex flex-col gap-3">
           <h3 className="font-black">{t("adm.i.photo.title")}</h3>
           <div className="grid grid-cols-2 gap-3">
-            <StatTile label={t("adm.i.photo.success", { label: w0.label })} value={w0.successPct !== null ? `${w0.successPct}%` : "—"} hint={t("adm.i.photo.count", { n: w0.photos })} />
-            <StatTile label={t("adm.i.photo.success", { label: w1.label })} value={w1.successPct !== null ? `${w1.successPct}%` : "—"} hint={t("adm.i.photo.count", { n: w1.photos })} tone={w1.successPct !== null && w1.successPct < 80 ? "warn" : "accent"} />
+            <StatTile label={t("adm.i.photo.success", { label: t(w0.labelKey) })} value={w0.successPct !== null ? `${w0.successPct}%` : "—"} hint={t("adm.i.photo.count", { n: w0.photos })} />
+            <StatTile label={t("adm.i.photo.success", { label: t(w1.labelKey) })} value={w1.successPct !== null ? `${w1.successPct}%` : "—"} hint={t("adm.i.photo.count", { n: w1.photos })} tone={w1.successPct !== null && w1.successPct < 80 ? "warn" : "accent"} />
           </div>
           <p className="text-sm text-muted">
             {t("adm.i.photo.timeNote", { a: w0.avgSec ?? "—", b: w1.avgSec ?? "—", trend: trend(w0.avgSec, w1.avgSec) })}
