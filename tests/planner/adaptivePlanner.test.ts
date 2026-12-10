@@ -176,9 +176,35 @@ describe("trọng tâm và xoay vòng", () => {
 });
 
 describe("dự kiến những ngày tới", () => {
-  it("có đúng 3 ngày và nhãn cố định", () => {
+  it("có đúng 7 ngày và nhãn cố định", () => {
     const plan = planDaily(input());
-    expect(plan.upcoming.map((u) => u.label)).toEqual(["Ngày mai", "Ngày kia", "Ngày sau nữa"]);
+    expect(plan.upcoming.map((u) => u.label)).toEqual(["Ngày mai", "Ngày kia", "Ngày sau nữa", "Ngày thứ 4", "Ngày thứ 5", "Ngày thứ 6", "Ngày thứ 7"]);
+  });
+
+  it("ngày nghỉ không có bài, ngày tập có danh sách bài", () => {
+    const plan = planDaily(input());
+    for (const u of plan.upcoming) {
+      if (u.cluster === null) expect(u.exercises).toEqual([]);
+      else expect(u.exercises.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("sau ba ngày tập liền nhau thì xen một ngày nhẹ", () => {
+    const plan = planDaily(input());
+    const days = plan.upcoming;
+    // Buổi hôm nay có tập thì tính vào chuỗi ngày tập liền nhau
+    let streak = plan.items.length > 0 ? 1 : 0;
+    for (const u of days) {
+      if (u.cluster === null) { streak = 0; continue; }
+      if (streak >= 3) {
+        expect(u.light).toBe(true);
+        expect(u.exercises.length).toBeLessThanOrEqual(2);
+        streak = 0;
+      } else {
+        expect(u.light).toBe(false);
+        streak += 1;
+      }
+    }
   });
 
   it("hai ngày liền nhau không xếp cùng một cụm", () => {

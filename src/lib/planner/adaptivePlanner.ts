@@ -54,8 +54,11 @@ const LOAD_PENALTY_PER_SET = 1;
 const MAX_LOAD_PENALTY = 15;
 /** Điểm cụm tốt nhất dưới mức này thì các ngày dự kiến ghi "Nghỉ chủ động". */
 const REST_SCORE = 45;
-const PREVIEW_DAYS = 3;
-const PREVIEW_LABELS = ["Ngày mai", "Ngày kia", "Ngày sau nữa"] as const;
+const PREVIEW_DAYS = 7;
+const PREVIEW_LABELS = ["Ngày mai", "Ngày kia", "Ngày sau nữa", "Ngày thứ 4", "Ngày thứ 5", "Ngày thứ 6", "Ngày thứ 7"] as const;
+/** Sau bấy nhiêu ngày tập liền nhau thì xen một ngày nhẹ. */
+const TRAINING_STREAK_BEFORE_LIGHT = 3;
+const LIGHT_DAY_EXERCISES = 2;
 
 /** Buổi 30 phút cần đủ bài; với mục tiêu Nền tảng (2 hiệp) 5 bài chưa lấp đủ thời gian. */
 const MAX_EXERCISES = 8;
@@ -113,6 +116,10 @@ export interface UpcomingDay {
   /** null khi là ngày nghỉ chủ động. */
   cluster: Cluster | null;
   title: string;
+  /** Các bài dự kiến trong ngày. Rỗng khi nghỉ. */
+  exercises: ExerciseId[];
+  /** Ngày nhẹ xen sau nhiều ngày tập liền nhau để phục hồi. */
+  light: boolean;
 }
 
 export interface DailyPlan {
@@ -279,18 +286,29 @@ function toSetPlans(items: readonly PlanItem[]): SetPlan[] {
 function previewDays(events: readonly LoadEvent[], now: number, usable: (id: ExerciseId) => boolean, todayIds: readonly ExerciseId[]): UpcomingDay[] {
   let sim: LoadEvent[] = [...events, ...todayIds.map((exercise) => ({ at: now, exercise }))];
   const out: UpcomingDay[] = [];
+  // Số ngày tập liền nhau tính từ hôm nay (buổi hôm nay đã có trong sim)
+  let streak = todayIds.length > 0 ? 1 : 0;
   for (let d = 1; d <= PREVIEW_DAYS; d++) {
     const at = now + d * DAY_MS;
     const label = PREVIEW_LABELS[d - 1];
     const ranking = rankClusters(sim, at, usable);
     const best = ranking[0];
     if (!best || clusterScore(best, sim, at) < REST_SCORE) {
-      out.push({ label, cluster: null, title: "Nghỉ chủ động" });
+      out.push({ label, cluster: null, title: "Nghỉ chủ động", exercises: [], light: false });
+      streak = 0;
+      continue;
+    }
+    if (streak >= TRAINING_STREAK_BEFORE_LIGHT) {
+      const members = orderedMembers(best, sim, at, usable, 0).slice(0, LIGHT_DAY_EXERCISES);
+      sim = [...sim, ...members.map((exercise) => ({ at, exercise }))];
+      out.push({ label, cluster: best, title: `${CLUSTER_LABEL[best]} (nhẹ)`, exercises: members, light: true });
+      streak = 0;
       continue;
     }
     const members = orderedMembers(best, sim, at, usable, 0).slice(0, 3);
     sim = [...sim, ...members.map((exercise) => ({ at, exercise }))];
-    out.push({ label, cluster: best, title: CLUSTER_LABEL[best] });
+    out.push({ label, cluster: best, title: CLUSTER_LABEL[best], exercises: members, light: false });
+    streak += 1;
   }
   return out;
 }

@@ -229,6 +229,9 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, con
                   <span aria-hidden className="text-muted">→</span>
                   <span className="text-muted">{u.label}:</span>
                   <span className={u.cluster ? "font-bold" : "italic text-muted"}>{u.title}</span>
+                  {u.exercises.length > 0 && (
+                    <span className="text-xs text-muted">({u.exercises.map((id) => EXERCISES[id].name).join(", ")})</span>
+                  )}
                 </li>
               ))}
             </ol>
