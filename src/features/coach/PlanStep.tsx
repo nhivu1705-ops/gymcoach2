@@ -54,6 +54,8 @@ interface Props {
   /** Bắt đầu buổi đã lắp theo thời gian rảnh. */
   onTimeBoxStart: (sets: SetPlan[]) => void;
   defaultMinutes?: number;
+  /** Bài mở từ thư viện: thẻ Tập nhanh bắt đầu với bài này thay vì squat. */
+  pinned?: ExerciseId;
 }
 
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -81,9 +83,9 @@ function ControlRow({ label, children }: { label: string; children: React.ReactN
 }
 
 // Bước 1: lộ trình tuần. Chọn mục tiêu, xem buổi tập gợi ý hôm nay, rồi bắt đầu.
-export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, context, onContext, onShuffle, injuries, onToggleInjury, onTimeBoxStart, defaultMinutes }: Props) {
+export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, context, onContext, onShuffle, injuries, onToggleInjury, onTimeBoxStart, defaultMinutes, pinned }: Props) {
   const { t, locale } = useLocale();
-  const [quickEx, setQuickEx] = useState<ExerciseId>("squat");
+  const [quickEx, setQuickEx] = useState<ExerciseId>(pinned ?? "squat");
   const [quickSets, setQuickSets] = useState(2);
   const [quickTarget, setQuickTarget] = useState(10);
   const [quickRest, setQuickRest] = useState(45);
