@@ -18,6 +18,7 @@ import { correctionTips } from "@/lib/coach/corrections";
 import { deloadAdvice } from "@/lib/session/deload";
 import { goalProgress, loadGoals } from "@/lib/progress/goals";
 import { loadSoreness, SORENESS_LABEL } from "@/lib/recovery/soreness";
+import { translate } from "@/lib/i18n/i18n";
 import { REGIONS } from "@/lib/progress/heatmap";
 import { CHAT_HISTORY_KEY, isChatMessageList } from "@/lib/coach-chat/history";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -67,7 +68,7 @@ function collectContext(history: readonly SessionRecord[]): CoachContext {
     goals: goals.map((g) => ({ exercise: g.exercise, target: g.target, done: g.done })),
     memory: readJSON<MemoryNote[]>(MEMORY_KEY, isMemoryList, []).map((n) => n.text),
     soreness: todaySoreness && todaySoreness.level > 0
-      ? `${SORENESS_LABEL[todaySoreness.level]}${todaySoreness.regions.length ? `: ${todaySoreness.regions.map(regionLabel).join(", ")}` : ""}`
+      ? `${translate("vi", SORENESS_LABEL[todaySoreness.level])}${todaySoreness.regions.length ? `: ${todaySoreness.regions.map(regionLabel).join(", ")}` : ""}`
       : null,
   };
 }

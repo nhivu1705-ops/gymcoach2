@@ -1,17 +1,18 @@
 // Mức đau cơ mỗi ngày và gợi ý nghỉ hay tập nhẹ. Hàm thuần: ngày và số liệu truyền vào, không đọc giờ hệ thống.
 import type { RegionId, RegionStat } from "../progress/heatmap";
 import { readJSON, writeJSON, type StorageLike } from "../storage";
+import type { MessageKey } from "../i18n/i18n";
 
 export const SORENESS_KEY = "gymcoach.soreness.v1";
 const MAX_ENTRIES = 120;
 const REGION_IDS: readonly RegionId[] = ["chest", "arms", "core", "back", "hips", "legs"];
 
 export type SorenessLevel = 0 | 1 | 2 | 3;
-export const SORENESS_LABEL: Record<SorenessLevel, string> = {
-  0: "Không đau",
-  1: "Hơi mỏi",
-  2: "Đau rõ",
-  3: "Rất đau",
+export const SORENESS_LABEL: Record<SorenessLevel, MessageKey> = {
+  0: "sor.lvl.0",
+  1: "sor.lvl.1",
+  2: "sor.lvl.2",
+  3: "sor.lvl.3",
 };
 
 export interface SorenessEntry {
@@ -53,7 +54,8 @@ export function upsertSoreness(list: readonly SorenessEntry[], entry: SorenessEn
 
 export interface RecoveryAdvice {
   mode: "rest" | "light" | "normal";
-  message: string;
+  /** Khoá dịch của lời khuyên, UI tự dịch theo ngôn ngữ đang chọn. */
+  messageKey: MessageKey;
   /** Vùng nên tránh hôm nay. */
   avoid: RegionId[];
 }
@@ -65,26 +67,26 @@ export function recoveryAdvice(today: SorenessEntry | null, heat: readonly Regio
   const level = today?.level ?? 0;
   const sore = today?.regions ?? [];
   if (level >= 3) {
-    return { mode: "rest", message: "Đau rõ nhiều: hôm nay nghỉ tập, chỉ đi bộ nhẹ hoặc giãn cơ.", avoid: sore };
+    return { mode: "rest", messageKey: "sor.adv.rest", avoid: sore };
   }
   if (level === 2) {
     return {
       mode: "light",
-      message: "Đau rõ: tập nhẹ, giảm số rep một nửa và tránh vùng đang đau.",
+      messageKey: "sor.adv.lightPain",
       avoid: sore,
     };
   }
   // Vùng đã tập nặng trong tuần: nên dành cho các vùng khác hôm nay
   const overloaded = heat.filter((r) => r.sets >= HEAVY_SETS).map((r) => r.id);
   if (level === 1) {
-    return { mode: "light", message: "Hơi mỏi: khởi động kỹ hơn, tập bình thường nhưng dừng nếu đau tăng.", avoid: [] };
+    return { mode: "light", messageKey: "sor.adv.lightMild", avoid: [] };
   }
   if (overloaded.length > 0) {
     return {
       mode: "normal",
-      message: "Tuần này một số vùng đã tập khá nhiều. Hôm nay ưu tiên các vùng còn lại.",
+      messageKey: "sor.adv.overload",
       avoid: overloaded,
     };
   }
-  return { mode: "normal", message: "Cơ thể đang ổn. Tập theo lịch hôm nay.", avoid: [] };
+  return { mode: "normal", messageKey: "sor.adv.ok", avoid: [] };
 }

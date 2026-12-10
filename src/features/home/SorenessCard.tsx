@@ -50,7 +50,7 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
               level === l ? "border-text bg-text text-bg" : "border-border text-muted hover:border-accent/40 hover:text-text"
             }`}
           >
-            {SORENESS_LABEL[l]}
+            {t(SORENESS_LABEL[l])}
           </button>
         ))}
       </div>
@@ -83,7 +83,7 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
         {justSaved && <span className="text-xs text-ok">{t("sor.saved")}</span>}
       </div>
 
-      <p className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">{advice.message}</p>
+      <p className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">{t(advice.messageKey)}</p>
 
       {level >= 1 && regions.length > 0 && (
         <details className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">
@@ -91,16 +91,16 @@ export function SorenessCard({ todayKey, heat }: { todayKey: string; heat: reado
           <ol className="mt-3 flex flex-col gap-2">
             {REGRESSION_LADDER.map((s) => (
               <li key={s.step}>
-                <span className="font-bold">{s.step}. {s.title}:</span> <span className="text-muted">{s.text}</span>
+                <span className="font-bold">{s.step}. {t(s.title)}:</span> <span className="text-muted">{t(s.text)}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-xs text-muted">{RETURN_RULE}</p>
+          <p className="mt-3 text-xs text-muted">{t(RETURN_RULE)}</p>
           <div className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-2.5 text-xs text-danger">
             <div className="font-bold">{t("sor.doctor")}</div>
             <ul className="mt-1 list-disc pl-4">
               {RED_FLAGS.map((f) => (
-                <li key={f}>{f}</li>
+                <li key={f}>{t(f)}</li>
               ))}
             </ul>
           </div>

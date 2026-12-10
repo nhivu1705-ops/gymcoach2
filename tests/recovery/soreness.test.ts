@@ -34,6 +34,6 @@ describe("gợi ý phục hồi", () => {
     expect(r.avoid).toEqual(["legs"]);
   });
   it("không đau và không tập nặng thì tập theo lịch", () => {
-    expect(recoveryAdvice(null, quiet)).toEqual({ mode: "normal", message: expect.any(String), avoid: [] });
+    expect(recoveryAdvice(null, quiet)).toEqual({ mode: "normal", messageKey: expect.any(String), avoid: [] });
   });
 });
