@@ -25,6 +25,8 @@ import {
   weekStatus,
   type SessionRecord,
 } from "@/lib/progress/history";
+import { loadOnboarding } from "@/lib/onboarding/onboarding";
+import { estimateSessionKcal } from "@/lib/session/calories";
 import { MuscleHeatmap } from "./MuscleHeatmap";
 import { ChallengesPanel } from "./ChallengesPanel";
 import { ShareCardPanel } from "./ShareCardPanel";
@@ -217,6 +219,8 @@ export function ProgressApp() {
 function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
   const { t, locale } = useLocale();
   const recent = [...sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  // Cân nặng từ bảng hỏi để ước tính calo. Chưa có thì không hiện calo.
+  const weightKg = loadOnboarding()?.weightKg ?? null;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,6 +245,10 @@ function RecentSessions({ sessions }: { sessions: readonly SessionRecord[] }) {
                       <div className="font-bold">{formatDateTime(s.startedAt)}</div>
                       <div className="text-xs text-muted">
                         {t("pg.recent.sets", { n: s.sets.length, pct: sum.formPct })}
+                        {(() => {
+                          const kcal = estimateSessionKcal(s, weightKg);
+                          return kcal === null ? null : <span> · {t("pg.recent.kcal", { kcal })}</span>;
+                        })()}
                       </div>
                     </div>
                     <div className="text-right text-sm font-black tabular-nums">
