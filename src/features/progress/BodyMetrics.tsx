@@ -68,7 +68,7 @@ export function BodyMetrics({ todayKey }: { todayKey: string }) {
 
       <div className="grid grid-cols-3 gap-2">
         <Field label={t("bm.weight")} value={weight} onChange={setWeight} placeholder={last ? String(last.weightKg) : "68"} />
-        <Field label="Vòng eo (cm)" value={waist} onChange={setWaist} placeholder={t("bm.optional")} />
+        <Field label={t("bm.waist")} value={waist} onChange={setWaist} placeholder={t("bm.optional")} />
         <Field label={t("bm.hip")} value={hip} onChange={setHip} placeholder={t("bm.optional")} />
       </div>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
