@@ -6,6 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import { DEFAULT_FLAGS, PHOTO_LIMIT_MAX, type Flags } from "@/lib/admin/flags";
 import { SectionTitle } from "./AdminUI";
 import type { ModelCheck } from "@/lib/coach-chat/gemini-text";
+import { type ApiErr, errText, pick } from "./api-error";
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -32,7 +33,7 @@ export function SettingsPanel() {
   const [flags, setFlags] = useState<Flags | null>(null);
   const [kvReady, setKvReady] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [busy, setBusy] = useState(false);
   const [checks, setChecks] = useState<ModelCheck[] | null>(null);
   const [checking, setChecking] = useState(false);
@@ -45,9 +46,9 @@ export function SettingsPanel() {
       const res = await fetch("/api/admin/gemini-check", { method: "POST" });
       const d = (await res.json()) as { results?: ModelCheck[]; error?: string };
       if (d.results) setChecks(d.results);
-      else setErr(d.error ?? t("adm.c.check.fail"));
+      else setErr(pick(d, "adm.c.check.fail"));
     } catch {
-      setErr(t("adm.noConn"));
+      setErr({ errorKey: "adm.noConn" });
     } finally {
       setChecking(false);
     }
@@ -57,7 +58,7 @@ export function SettingsPanel() {
     fetch("/api/admin/flags", { cache: "no-store" })
       .then((r) => r.json())
       .then((d: { flags?: Flags; kvReady?: boolean; error?: string }) => {
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         setKvReady(d.kvReady !== false);
         setFlags(d.flags ?? DEFAULT_FLAGS);
       })
@@ -77,9 +78,9 @@ export function SettingsPanel() {
       const res = await fetch("/api/admin/flags", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(flags) });
       const d = (await res.json()) as { ok?: boolean; error?: string };
       if (res.ok) setMsg(t("adm.c.saved"));
-      else setErr(d.error ?? t("adm.saveFail"));
+      else setErr(pick(d, "adm.saveFail"));
     } catch {
-      setErr(t("adm.noConn"));
+      setErr({ errorKey: "adm.noConn" });
     } finally {
       setBusy(false);
     }
@@ -144,7 +145,7 @@ export function SettingsPanel() {
           {t("adm.c.save")}
         </button>
         {msg && <span role="status" className="text-sm text-ok">{msg}</span>}
-        {err && <span role="alert" className="text-sm text-danger">{err}</span>}
+        {errText(err, t) && <span role="alert" className="text-sm text-danger">{errText(err, t)}</span>}
         {loadFailed && <span role="alert" className="text-sm text-danger">{t("adm.c.loadFail")}</span>}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import { draftFrom, overrideFor, type Draft, type DefaultExercise } from "@/lib/admin/exercise-tuning";
 import { ANGLE_MAX, ANGLE_MIN, COOLDOWN_MAX_MS, COOLDOWN_MIN_MS, DEFAULT_COOLDOWN_MS, FAULT_MAX, FAULT_MIN, type ExerciseTuning, type TuningFile } from "@/lib/pose/tuning";
 import { SectionTitle } from "./AdminUI";
+import { type ApiErr, errText, pick } from "./api-error";
 
 interface Payload {
   file: TuningFile;
@@ -25,7 +26,7 @@ export function ExerciseTuningPanel() {
   const [cooldown, setCooldown] = useState(DEFAULT_COOLDOWN_MS);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
   const reset = (p: Payload) => {
@@ -39,14 +40,14 @@ export function ExerciseTuningPanel() {
     fetch("/api/admin/exercise-tuning", { cache: "no-store" })
       .then((r) => r.json())
       .then((p: Payload) => {
-        if (p.error) setErr(p.error);
+        if (p.error) setErr(p);
         else reset(p);
       })
       .catch(() => setLoadFailed(true));
   }, []);
 
   if (!data && !err && !loadFailed) return <Card>{t("adm.loading")}</Card>;
-  if (!data || !saved) return <Card><p className="text-sm text-danger">{loadFailed ? t("adm.t.loadFail") : err}</p></Card>;
+  if (!data || !saved) return <Card><p className="text-sm text-danger">{loadFailed ? t("adm.t.loadFail") : errText(err, t)}</p></Card>;
 
   // Gửi toàn bộ cấu hình, thay đổi một bài bằng cách đổi phần của bài đó
   const send = async (label: string, nextExercises: Record<string, ExerciseTuning>, nextCooldown: number) => {
@@ -61,14 +62,14 @@ export function ExerciseTuningPanel() {
       });
       const d = (await res.json()) as { file?: TuningFile; error?: string };
       if (!res.ok || !d.file) {
-        setErr(d.error ?? t("adm.saveFail"));
+        setErr(pick(d, "adm.saveFail"));
         return false;
       }
       reset({ ...data, file: d.file });
       setMsg(t("adm.t.saved"));
       return true;
     } catch {
-      setErr(t("adm.noConn"));
+      setErr({ errorKey: "adm.noConn" });
       return false;
     } finally {
       setBusy(null);
@@ -123,7 +124,7 @@ export function ExerciseTuningPanel() {
       </Card>
 
       {msg && <p role="status" className="text-sm text-ok">{msg}</p>}
-      {err && <p role="alert" className="text-sm text-danger">{err}</p>}
+      {errText(err, t) && <p role="alert" className="text-sm text-danger">{errText(err, t)}</p>}
 
       <SectionTitle>{t("adm.t.count", { n: data.defaults.length })}</SectionTitle>
       {data.defaults.map((def) => {

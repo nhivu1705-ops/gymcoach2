@@ -6,6 +6,7 @@ import { useLocale } from "@/features/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/i18n";
 import { SectionTitle, StatTile } from "./AdminUI";
 import type { Count, Insights } from "@/lib/admin/insights";
+import { type ApiErr, errText } from "./api-error";
 
 // Khoá nhãn cho các giá trị lưu trong dữ liệu. Giá trị lạ thì hiện nguyên văn.
 const GOAL_LABEL: Record<string, MessageKey> = { base: "adm.i.goal.base", fatloss: "adm.i.goal.fatloss", muscle: "adm.i.goal.muscle" };
@@ -41,7 +42,7 @@ function CountList({ items, map, name }: { items: Count[]; map: Record<string, M
 export function InsightsPanel() {
   const { t, locale } = useLocale();
   const [d, setD] = useState<Insights | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [kvMissing, setKvMissing] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [updated, setUpdated] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function InsightsPanel() {
     fetch("/api/admin/insights", { cache: "no-store" })
       .then((r) => r.json())
       .then((x: Insights & { error?: string; kvReady?: boolean; updatedAt?: string }) => {
-        if (x.error) return setErr(x.error);
+        if (x.error) return setErr(x);
         if (x.kvReady === false) return setKvMissing(true);
         setUpdated(x.updatedAt ?? null);
         setD(x);
@@ -57,7 +58,7 @@ export function InsightsPanel() {
       .catch(() => setLoadFailed(true));
   }, []);
 
-  if (err) return <p className="text-sm text-danger">{err}</p>;
+  if (err) return <p className="text-sm text-danger">{errText(err, t)}</p>;
   if (kvMissing) return <p className="text-sm text-danger">{t("adm.i.kvMissing")}</p>;
   if (loadFailed) return <p className="text-sm text-danger">{t("adm.i.loadFail")}</p>;
   if (!d) return <Card>{t("adm.i.loading")}</Card>;

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import type { Question } from "@/lib/community/qa";
 import { StatTile } from "./AdminUI";
+import { type ApiErr, errText, pick } from "./api-error";
 
 type Action = "hide" | "show" | "clear" | "delete";
 
@@ -12,7 +13,7 @@ export function CommunityPanel() {
   const { t, locale } = useLocale();
   const [queue, setQueue] = useState<Question[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [netErr, setNetErr] = useState(false);
 
@@ -20,7 +21,7 @@ export function CommunityPanel() {
     fetch("/api/admin/community", { cache: "no-store" })
       .then((r) => r.json() as Promise<{ queue?: Question[]; total?: number; error?: string }>)
       .then((d) => {
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         else {
           setQueue(d.queue ?? []);
           setTotal(d.total ?? 0);
@@ -28,7 +29,7 @@ export function CommunityPanel() {
           setNetErr(false);
         }
       })
-      .catch(() => setErr(t("adm.noConn")));
+      .catch(() => setErr({ errorKey: "adm.noConn" }));
 
   useEffect(() => {
     let alive = true;
@@ -36,7 +37,7 @@ export function CommunityPanel() {
       .then((r) => r.json() as Promise<{ queue?: Question[]; total?: number; error?: string }>)
       .then((d) => {
         if (!alive) return;
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         else {
           setQueue(d.queue ?? []);
           setTotal(d.total ?? 0);
@@ -56,10 +57,10 @@ export function CommunityPanel() {
     try {
       const r = await fetch("/api/admin/community", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: q.id, action }) });
       const d = (await r.json()) as { error?: string };
-      if (!r.ok) setErr(d.error ?? t("adm.m.failed"));
+      if (!r.ok) setErr(pick(d, "adm.m.failed"));
       else await load();
     } catch {
-      setErr(t("adm.noConn"));
+      setErr({ errorKey: "adm.noConn" });
     } finally {
       setBusyId(null);
     }
@@ -78,7 +79,7 @@ export function CommunityPanel() {
         <StatTile label={t("adm.m.stat.hidden")} value={hidden} tone={hidden ? "warn" : "default"} hint={t("adm.m.stat.hiddenHint")} />
       </div>
 
-      {(err || netErr) && <p role="alert" className="text-sm text-danger">{err ?? t("adm.noConn")}</p>}
+      {(err || netErr) && <p role="alert" className="text-sm text-danger">{errText(err, t) ?? t("adm.noConn")}</p>}
 
       {queue?.length === 0 && <Card className="text-sm text-muted">{t("adm.m.none")}</Card>}
 

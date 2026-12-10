@@ -8,6 +8,7 @@ import { photoSuccessPct, avgSeconds, type DayStat } from "@/lib/admin/stats";
 import type { Flags } from "@/lib/admin/flags";
 import { StatTile, SectionTitle } from "./AdminUI";
 import { InsightsPanel } from "./InsightsPanel";
+import { type ApiErr, errText } from "./api-error";
 
 interface StatsPayload {
   kvReady?: boolean;
@@ -51,13 +52,13 @@ function GrowthCard({ growth }: { growth: { date: string; total: number }[] }) {
 export function OverviewPanel() {
   const { t } = useLocale();
   const [d, setD] = useState<StatsPayload | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     fetch("/api/admin/stats", { cache: "no-store" })
       .then((r) => r.json())
       .then((x: StatsPayload) => {
-        if (x.error) setErr(x.error);
+        if (x.error) setErr(x);
         setD(x);
       })
       .catch(() => setLoadFailed(true));
@@ -75,7 +76,7 @@ export function OverviewPanel() {
   return (
     <div className="flex flex-col gap-5">
       {loadFailed && <p className="text-sm text-danger">{t("adm.o.loadFail")}</p>}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {errText(err, t) && <p className="text-sm text-danger">{errText(err, t)}</p>}
       {d && d.kvReady === false && <p className="text-sm text-warn">{t("adm.o.kvMissing")}</p>}
       {warnings.length > 0 && (
         <Card className="flex flex-col gap-2 border-warn/40 bg-warn/10">

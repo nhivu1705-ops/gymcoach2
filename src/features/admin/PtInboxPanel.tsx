@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { PT_MSG_MAX, type PtMessage } from "@/lib/pt-chat/thread";
+import { type ApiErr, errText, pick } from "./api-error";
 
 interface Thread { email: string; lastAt: string | null; unanswered: number; last: string }
 
@@ -15,7 +16,7 @@ export function PtInboxPanel() {
   const [messages, setMessages] = useState<PtMessage[]>([]);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErr | null>(null);
   const [netErr, setNetErr] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -23,19 +24,19 @@ export function PtInboxPanel() {
     fetch("/api/admin/pt-chat", { cache: "no-store" })
       .then((r) => r.json() as Promise<{ threads?: Thread[]; error?: string }>)
       .then((d) => {
-        if (d.error) setError(d.error);
+        if (d.error) setError(d);
         else setThreads(d.threads ?? []);
       })
-      .catch(() => setError(t("adm.noConn")));
+      .catch(() => setError({ errorKey: "adm.noConn" }));
 
   const loadThread = (email: string) =>
     fetch(`/api/admin/pt-chat?email=${encodeURIComponent(email)}`, { cache: "no-store" })
       .then((r) => r.json() as Promise<{ messages?: PtMessage[]; error?: string }>)
       .then((d) => {
-        if (d.error) setError(d.error);
+        if (d.error) setError(d);
         else setMessages(d.messages ?? []);
       })
-      .catch(() => setError(t("adm.noConn")));
+      .catch(() => setError({ errorKey: "adm.noConn" }));
 
   useEffect(() => {
     let alive = true;
@@ -44,7 +45,7 @@ export function PtInboxPanel() {
         .then((r) => r.json() as Promise<{ threads?: Thread[]; error?: string }>)
         .then((d) => {
           if (!alive) return;
-          if (d.error) setError(d.error);
+          if (d.error) setError(d);
           else {
             setThreads(d.threads ?? []);
             setNetErr(false);
@@ -99,14 +100,14 @@ export function PtInboxPanel() {
     try {
       const r = await fetch("/api/admin/pt-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: selected, body: reply }) });
       const d = (await r.json()) as { error?: string };
-      if (!r.ok) setError(d.error ?? t("adm.sendFail"));
+      if (!r.ok) setError(pick(d, "adm.sendFail"));
       else {
         setReply("");
         await loadThread(selected);
         await loadThreads();
       }
     } catch {
-      setError(t("adm.noConn"));
+      setError({ errorKey: "adm.noConn" });
     } finally {
       setBusy(false);
     }
@@ -149,7 +150,7 @@ export function PtInboxPanel() {
                 </div>
               ))}
             </div>
-            {(error || netErr) && <p role="alert" className="text-sm text-danger">{error ?? t("adm.noConn")}</p>}
+            {(error || netErr) && <p role="alert" className="text-sm text-danger">{errText(error, t) ?? t("adm.noConn")}</p>}
             <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
               <input
                 value={reply}

@@ -7,6 +7,7 @@ import type { MessageKey } from "@/lib/i18n/i18n";
 import type { AutoRule } from "@/lib/coach-chat/auto-reply";
 import { avgSeconds, photoSuccessPct, type DayStat } from "@/lib/admin/stats";
 import { StatTile } from "./AdminUI";
+import { type ApiErr, errText, pick } from "./api-error";
 
 export type AdminTab = "overview" | "users" | "rules" | "questions" | "usage" | "settings" | "exercises" | "community" | "ptchat";
 interface TopItem { text: string; count: number }
@@ -30,7 +31,7 @@ export function UsersPanel() {
   const { t } = useLocale();
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -39,7 +40,7 @@ export function UsersPanel() {
     fetch("/api/admin/users", { cache: "no-store" })
       .then((r) => r.json())
       .then((d: { users?: UserRow[]; error?: string }) => {
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         setUsers(d.users ?? []);
       });
   }, []);
@@ -60,7 +61,7 @@ export function UsersPanel() {
     try {
       const r = await fetch("/api/admin/resend-verify", { method: "POST" });
       const d = (await r.json()) as { sent?: number; failed?: number; pending?: number; error?: string };
-      if (!r.ok) setMsg(d.error ?? t("adm.sendFail"));
+      if (!r.ok) setMsg(errText(pick(d, "adm.sendFail"), t));
       else
         setMsg(
           t("adm.u.sent", { n: d.sent ?? 0 }) +
@@ -118,7 +119,7 @@ export function UsersPanel() {
         </div>
         <p className="text-xs text-muted">{t("adm.u.note")}</p>
         {msg && <p role="status" className="text-sm text-muted">{msg}</p>}
-        {err && <p className="text-sm text-danger">{err}</p>}
+        {errText(err, t) && <p className="text-sm text-danger">{errText(err, t)}</p>}
         {users.length === 0 && !err && <p className="text-sm text-muted">{t("adm.u.none")}</p>}
         {selected && <UserDetail key={selected} email={selected} onClose={() => setSelected(null)} />}
         {users.length > 0 && shown.length === 0 && <p className="text-sm text-muted">{t("adm.u.noMatch")}</p>}
@@ -159,13 +160,13 @@ export function RulesEditor() {
   const [rules, setRules] = useState<AutoRule[] | null>(null);
   const [sourceKey, setSourceKey] = useState<MessageKey | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/rules", { cache: "no-store" })
       .then((r) => r.json())
       .then((d: { rules: AutoRule[]; source: string; kvReady: boolean; error?: string }) => {
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         setRules(d.rules);
         setSourceKey(d.kvReady === false ? "adm.r.srcMissing" : d.source === "server" ? "adm.r.srcServer" : "adm.r.srcDefault");
       });
@@ -180,7 +181,7 @@ export function RulesEditor() {
     const res = await fetch("/api/admin/rules", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rules }) });
     const d = (await res.json()) as { ok?: boolean; error?: string; count?: number };
     if (res.ok) setMsg(t("adm.r.saved", { n: d.count ?? 0 }));
-    else setErr(d.error ?? t("adm.saveFail"));
+    else setErr(pick(d, "adm.saveFail"));
   };
 
   return (
@@ -235,7 +236,7 @@ export function RulesEditor() {
         </button>
       </div>
       {msg && <p role="status" className="text-sm text-ok">{msg}</p>}
-      {err && <p role="alert" className="text-sm text-danger">{err}</p>}
+      {errText(err, t) && <p role="alert" className="text-sm text-danger">{errText(err, t)}</p>}
     </div>
   );
 }
@@ -243,13 +244,13 @@ export function RulesEditor() {
 export function QuestionsPanel() {
   const { t } = useLocale();
   const [top, setTop] = useState<TopItem[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [kvMissing, setKvMissing] = useState(false);
   useEffect(() => {
     fetch("/api/admin/stats", { cache: "no-store" })
       .then((r) => r.json())
       .then((d: { top?: TopItem[]; error?: string; kvReady?: boolean }) => {
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         else if (d.kvReady === false) setKvMissing(true);
         setTop(d.top ?? []);
       });
@@ -260,7 +261,7 @@ export function QuestionsPanel() {
       <h2 className="font-black">{t("adm.q.title")}</h2>
       <p className="text-xs text-muted">{t("adm.q.note")}</p>
       {kvMissing && <p className="text-sm text-danger">{t("adm.kv.hint")}</p>}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {errText(err, t) && <p className="text-sm text-danger">{errText(err, t)}</p>}
       <ol className="flex flex-col gap-2 text-sm">
         {top.map((item) => (
           <li key={item.text} className="flex justify-between gap-3">
@@ -276,13 +277,13 @@ export function QuestionsPanel() {
 export function UsagePanel() {
   const { t } = useLocale();
   const [days, setDays] = useState<DayStat[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [kvMissing, setKvMissing] = useState(false);
   useEffect(() => {
     fetch("/api/admin/stats", { cache: "no-store" })
       .then((r) => r.json())
       .then((d: { days?: DayStat[]; error?: string; kvReady?: boolean }) => {
-        if (d.error) setErr(d.error);
+        if (d.error) setErr(d);
         else if (d.kvReady === false) setKvMissing(true);
         setDays(d.days ?? []);
       });
@@ -298,7 +299,7 @@ export function UsagePanel() {
   return (
     <div className="flex flex-col gap-5">
       {kvMissing && <p className="text-sm text-danger">{t("adm.kv.short")}</p>}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {errText(err, t) && <p className="text-sm text-danger">{errText(err, t)}</p>}
       <div className="grid grid-cols-3 gap-3">
         <StatTile label={t("adm.us.photos14")} value={totalPhotos} />
         <StatTile label={t("adm.us.success")} value={pct === null ? "—" : `${pct}%`} tone={pct !== null && pct < 80 ? "warn" : "accent"} />
@@ -352,13 +353,13 @@ interface UserDetailData {
 function UserDetail({ email, onClose }: { email: string; onClose: () => void }) {
   const { t } = useLocale();
   const [d, setD] = useState<UserDetailData | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ApiErr | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     fetch(`/api/admin/users/${encodeURIComponent(email)}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((x: UserDetailData & { error?: string }) => {
-        if (x.error) setErr(x.error);
+        if (x.error) setErr(x);
         else setD(x);
       })
       .catch(() => setLoadFailed(true));
@@ -373,7 +374,7 @@ function UserDetail({ email, onClose }: { email: string; onClose: () => void }) 
         <button type="button" onClick={onClose} className="text-xs font-bold text-muted hover:text-text">{t("adm.d.close")}</button>
       </div>
       {loadFailed && <p className="text-sm text-danger">{t("adm.loadFail")}</p>}
-      {err && <p className="text-sm text-danger">{err}</p>}
+      {errText(err, t) && <p className="text-sm text-danger">{errText(err, t)}</p>}
       {!d && !err && !loadFailed && <p className="text-sm text-muted">{t("adm.loading")}</p>}
       {d && (
         <>
