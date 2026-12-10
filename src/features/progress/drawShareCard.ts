@@ -1,6 +1,18 @@
 // Vẽ thẻ chia sẻ 9:16 lên canvas. Canvas không đọc được token CSS, nên bảng màu ở đây đồng bộ thủ công với globals.css.
 import type { ShareCardData } from "@/lib/progress/share";
 
+/** Nhãn đã dịch để vẽ lên ảnh; component truyền vào theo ngôn ngữ đang chọn. */
+export type ShareCardLabels = {
+  reps: string;
+  form: string;
+  streak: string;
+  days: (n: number) => string;
+  exercises: string;
+  noExercises: string;
+  regions: string;
+  footer: string;
+};
+
 export const SHARE_W = 1080;
 export const SHARE_H = 1920;
 
@@ -33,7 +45,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, maxW: number): string 
   return `${t}…`;
 }
 
-export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData) {
+export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData, L: ShareCardLabels) {
   const W = SHARE_W;
   const H = SHARE_H;
   ctx.textBaseline = "alphabetic";
@@ -77,13 +89,13 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData) {
   ctx.fillText(String(d.validTotal), W / 2, 760);
   ctx.fillStyle = C.muted;
   ctx.font = `600 52px ${FONT}`;
-  ctx.fillText("rep chuẩn", W / 2, 850);
+  ctx.fillText(L.reps, W / 2, 850);
   ctx.textAlign = "left";
 
   // Hai ô nhỏ: form và chuỗi ngày
   const boxes: Array<[string, string, number]> = [
-    ["Form chuẩn", `${d.formPct}%`, 80],
-    ["Chuỗi ngày", `${d.streak} ngày`, W / 2 + 20],
+    [L.form, `${d.formPct}%`, 80],
+    [L.streak, L.days(d.streak), W / 2 + 20],
   ];
   for (const [label, value, x] of boxes) {
     rr(ctx, x, 990, W / 2 - 100, 260, 40);
@@ -102,16 +114,16 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData) {
   // Bài đã tập
   ctx.fillStyle = C.muted;
   ctx.font = `700 40px ${FONT}`;
-  ctx.fillText("BÀI ĐÃ TẬP", 80, 1360);
+  ctx.fillText(L.exercises.toUpperCase(), 80, 1360);
   ctx.fillStyle = C.text;
   ctx.font = `600 56px ${FONT}`;
-  const list = d.exercises.length ? d.exercises.join(" · ") : "Chưa có bài";
+  const list = d.exercises.length ? d.exercises.join(" · ") : L.noExercises;
   ctx.fillText(fit(ctx, list, W - 160), 80, 1440);
 
   // Vùng cơ đã tập: chip có viền lime
   ctx.fillStyle = C.muted;
   ctx.font = `700 40px ${FONT}`;
-  ctx.fillText("NHÓM CƠ", 80, 1550);
+  ctx.fillText(L.regions.toUpperCase(), 80, 1550);
   let cx = 80;
   let cy = 1600;
   ctx.font = `700 44px ${FONT}`;
@@ -136,5 +148,5 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, d: ShareCardData) {
   ctx.fillStyle = C.muted;
   ctx.font = `600 42px ${FONT}`;
   ctx.textAlign = "center";
-  ctx.fillText("Form trước, số sau", W / 2, H - 120);
+  ctx.fillText(L.footer, W / 2, H - 120);
 }

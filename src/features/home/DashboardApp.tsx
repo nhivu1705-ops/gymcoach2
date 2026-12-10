@@ -61,7 +61,7 @@ export function DashboardApp({ onboarding }: { onboarding: Onboarding }) {
         description={`${onboarding.name ? t("dash.greet", { name: onboarding.name }) : ""}${t("dash.goalLine", { goal: GOALS[goal].label, days: onboarding.daysPerWeek })}`}
         action={
           <Link href="/lo-trinh" className="tap-target inline-flex items-center rounded-full border border-border bg-surface px-4 text-sm font-bold text-accent">
-            Cá nhân hóa
+            {t("dash.personalize")}
           </Link>
         }
       />

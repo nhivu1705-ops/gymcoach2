@@ -5,11 +5,24 @@ import { Card } from "@/components/ui/Card";
 import { useLocale } from "@/features/i18n/LocaleProvider";
 import { buildShareCard } from "@/lib/progress/share";
 import type { SessionRecord } from "@/lib/progress/history";
-import { drawShareCard, SHARE_H, SHARE_W } from "./drawShareCard";
+import { drawShareCard, SHARE_H, SHARE_W, type ShareCardLabels } from "./drawShareCard";
 
 // Thẻ 9:16 của buổi gần nhất. Ảnh chỉ tạo trên trình duyệt khi bấm tải, không gửi đi đâu.
 export function ShareCardPanel({ sessions, now }: { sessions: readonly SessionRecord[]; now: Date }) {
   const { t } = useLocale();
+  const labels = useMemo<ShareCardLabels>(
+    () => ({
+      reps: t("sc.img.reps"),
+      form: t("sc.img.form"),
+      streak: t("sc.img.streak"),
+      days: (n) => t("sc.img.days", { n }),
+      exercises: t("sc.img.exercises"),
+      noExercises: t("sc.img.none"),
+      regions: t("sc.img.regions"),
+      footer: t("sc.img.footer"),
+    }),
+    [t],
+  );
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
   const nowKey = now.getTime();
@@ -22,8 +35,8 @@ export function ShareCardPanel({ sessions, now }: { sessions: readonly SessionRe
     canvas.width = SHARE_W;
     canvas.height = SHARE_H;
     const ctx = canvas.getContext("2d");
-    if (ctx) drawShareCard(ctx, data);
-  }, [data]);
+    if (ctx) drawShareCard(ctx, data, labels);
+  }, [data, labels]);
 
   const download = () => {
     const canvas = canvasRef.current;
