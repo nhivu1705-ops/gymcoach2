@@ -9,7 +9,7 @@ describe("applyTuning", () => {
     expect(out.goalAngle).toBe(110);
     expect(out.faults.find((f) => f.id === "torso")?.threshold).toBe(40);
     expect(out.descendBelow).toBe(SQUAT.descendBelow);
-    expect(SQUAT.goalAngle).toBe(100);
+    expect(SQUAT.goalAngle).toBe(85);
   });
   it("không tinh chỉnh thì trả về đúng cấu hình gốc", () => {
     expect(applyTuning(SQUAT, undefined)).toBe(SQUAT);

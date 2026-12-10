@@ -1,7 +1,9 @@
 import type { ExerciseConfig } from "./types";
 
-// Squat: góc gối chạm ~100° là gần song song. Lỗi lưng nghiêng dùng ngưỡng 50°
-// so với phương thẳng đứng; chụm gối khi tỉ lệ khoảng cách gối/cổ chân dưới 0.75.
+// Squat: góc gối (hông–gối–cổ chân) từ 85° trở xuống mới tính là đủ sâu (trước là 100°).
+// Trên dữ liệu EC3D, 100° bỏ sót hơn một nửa rep chưa đủ sâu; 85° không báo nhầm rep đúng nào
+// (docs/form-eval-ec3d.md). Lỗi lưng nghiêng dùng ngưỡng 50° so với phương thẳng đứng;
+// chụm gối khi tỉ lệ khoảng cách gối/cổ chân dưới 0.75.
 export const SQUAT: ExerciseConfig = {
   id: "squat",
   name: "Squat",
@@ -16,7 +18,7 @@ export const SQUAT: ExerciseConfig = {
   },
   descendBelow: 150,
   ascendAbove: 160,
-  goalAngle: 100,
+  goalAngle: 85,
   faults: [
     {
       id: "torso",

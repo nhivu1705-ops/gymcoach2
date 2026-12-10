@@ -19,7 +19,7 @@ function withFeet(lm: Point[], lift: number, visibility = 1): Point[] {
   return out;
 }
 
-const DEEP_KNEES = [180, 170, 150, 130, 110, 95, 90, 95, 110, 130, 150, 165, 180, 180, 180];
+const DEEP_KNEES = [180, 170, 150, 130, 110, 85, 80, 85, 110, 130, 150, 165, 180, 180, 180];
 
 describe("gót nhấc khỏi sàn (heelLift)", () => {
   it("chân phẳng cho giá trị gần 0", () => {

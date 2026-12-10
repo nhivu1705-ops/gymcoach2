@@ -3,7 +3,7 @@ import { analyzeVideoFrames, type VideoFrame } from "@/lib/pose/video-analysis";
 import { SQUAT } from "@/lib/pose/exercises/squat";
 import { hideJoint, squatPose } from "./fixtures";
 
-const DEEP = [180, 170, 150, 130, 110, 95, 90, 95, 110, 130, 150, 165, 180, 180, 180];
+const DEEP = [180, 170, 150, 130, 110, 85, 80, 85, 110, 130, 150, 165, 180, 180, 180];
 const frames = (knees: number[], lean = 10, dt = 100): VideoFrame[] =>
   knees.map((knee, i) => ({ tMs: i * dt, landmarks: squatPose({ knee, lean }) }));
 

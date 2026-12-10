@@ -10,7 +10,7 @@ function run(cfg: ExerciseConfig, frames: Point[][], opts = {}): RepFrame[] {
   return frames.map((lm, i) => counter.update(lm, i * 100));
 }
 
-const DEEP_KNEES = [180, 170, 150, 130, 110, 95, 90, 95, 110, 130, 150, 165, 180, 180, 180];
+const DEEP_KNEES = [180, 170, 150, 130, 110, 85, 80, 85, 110, 130, 150, 165, 180, 180, 180];
 // Lưng cúi 60° (vượt ngưỡng 45° của squat). Đặt ở các khung giữa lúc xuống sâu.
 const withLean = (leans: number[]) => DEEP_KNEES.map((knee, i) => squatPose({ knee, lean: leans[i] ?? 10 }));
 
