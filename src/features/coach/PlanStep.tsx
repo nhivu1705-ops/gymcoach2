@@ -220,6 +220,9 @@ export function PlanStep({ goal, onGoal, model, onStart, onQuickStart, plan, con
 
           <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-sm">
             <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t("co.plan.upcoming")}</div>
+            <p className="mb-2 text-xs text-muted">
+              {t("co.plan.weekLine", { train: plan.week.trainingDays, light: plan.week.lightDays, rest: plan.week.restDays, sets: plan.week.totalSets })}
+            </p>
             <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <li>
                 <span className="text-muted">{t("co.plan.todayLabel")}</span> <span className="font-bold">{plan.focusLabel}</span>

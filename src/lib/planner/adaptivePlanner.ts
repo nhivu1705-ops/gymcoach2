@@ -59,6 +59,7 @@ const PREVIEW_LABELS = ["Ngày mai", "Ngày kia", "Ngày sau nữa", "Ngày th�
 /** Sau bấy nhiêu ngày tập liền nhau thì xen một ngày nhẹ. */
 const TRAINING_STREAK_BEFORE_LIGHT = 3;
 const LIGHT_DAY_EXERCISES = 2;
+const LIGHT_DAY_SETS = 2;
 
 /** Buổi 30 phút cần đủ bài; với mục tiêu Nền tảng (2 hiệp) 5 bài chưa lấp đủ thời gian. */
 const MAX_EXERCISES = 8;
@@ -120,6 +121,16 @@ export interface UpcomingDay {
   exercises: ExerciseId[];
   /** Ngày nhẹ xen sau nhiều ngày tập liền nhau để phục hồi. */
   light: boolean;
+  /** Số hiệp dự kiến trong ngày, theo mục tiêu và cường độ ngày nhẹ. */
+  sets: number;
+}
+
+/** Tóm tắt cả tuần dự kiến để người dùng biết khối lượng trước khi tập. */
+export interface WeekSummary {
+  trainingDays: number;
+  lightDays: number;
+  restDays: number;
+  totalSets: number;
 }
 
 export interface DailyPlan {
@@ -134,6 +145,7 @@ export interface DailyPlan {
   reason: string;
   notes: string[];
   upcoming: UpcomingDay[];
+  week: WeekSummary;
 }
 
 interface LoadEvent {
@@ -283,7 +295,7 @@ function toSetPlans(items: readonly PlanItem[]): SetPlan[] {
 }
 
 /** Dự kiến 3 ngày tới, giả định mỗi ngày làm theo cụm được gợi ý. Mỗi ngày thêm tải giả vào lịch sử để xoay vòng tiếp. */
-function previewDays(events: readonly LoadEvent[], now: number, usable: (id: ExerciseId) => boolean, todayIds: readonly ExerciseId[]): UpcomingDay[] {
+function previewDays(events: readonly LoadEvent[], now: number, usable: (id: ExerciseId) => boolean, todayIds: readonly ExerciseId[], goal: Goal): UpcomingDay[] {
   let sim: LoadEvent[] = [...events, ...todayIds.map((exercise) => ({ at: now, exercise }))];
   const out: UpcomingDay[] = [];
   // Số ngày tập liền nhau tính từ hôm nay (buổi hôm nay đã có trong sim)
@@ -294,20 +306,20 @@ function previewDays(events: readonly LoadEvent[], now: number, usable: (id: Exe
     const ranking = rankClusters(sim, at, usable);
     const best = ranking[0];
     if (!best || clusterScore(best, sim, at) < REST_SCORE) {
-      out.push({ label, cluster: null, title: "Nghỉ chủ động", exercises: [], light: false });
+      out.push({ label, cluster: null, title: "Nghỉ chủ động", exercises: [], light: false, sets: 0 });
       streak = 0;
       continue;
     }
     if (streak >= TRAINING_STREAK_BEFORE_LIGHT) {
       const members = orderedMembers(best, sim, at, usable, 0).slice(0, LIGHT_DAY_EXERCISES);
       sim = [...sim, ...members.map((exercise) => ({ at, exercise }))];
-      out.push({ label, cluster: best, title: `${CLUSTER_LABEL[best]} (nhẹ)`, exercises: members, light: true });
+      out.push({ label, cluster: best, title: `${CLUSTER_LABEL[best]} (nhẹ)`, exercises: members, light: true, sets: members.length * Math.min(LIGHT_DAY_SETS, GOALS[goal].sets) });
       streak = 0;
       continue;
     }
     const members = orderedMembers(best, sim, at, usable, 0).slice(0, 3);
     sim = [...sim, ...members.map((exercise) => ({ at, exercise }))];
-    out.push({ label, cluster: best, title: CLUSTER_LABEL[best], exercises: members, light: false });
+    out.push({ label, cluster: best, title: CLUSTER_LABEL[best], exercises: members, light: false, sets: members.length * GOALS[goal].sets });
     streak += 1;
   }
   return out;
@@ -382,7 +394,13 @@ export function planDaily(input: PlanInput): DailyPlan {
   const reason = buildReason({ events, at, primary, context, intensity, heavy, ranking, injuries, items });
   if (items.length === 0) notes.push("Không còn bài nào phù hợp với lựa chọn hiện tại. Thử đổi trọng tâm hoặc dụng cụ.");
 
-  const upcoming = previewDays(events, at, usable, items.map((it) => it.exercise));
+  const upcoming = previewDays(events, at, usable, items.map((it) => it.exercise), goal);
+  const week: WeekSummary = {
+    trainingDays: upcoming.filter((u) => u.cluster !== null).length,
+    lightDays: upcoming.filter((u) => u.light).length,
+    restDays: upcoming.filter((u) => u.cluster === null).length,
+    totalSets: upcoming.reduce((sum, u) => sum + u.sets, 0),
+  };
   return {
     focusLabel,
     primary,
@@ -394,6 +412,7 @@ export function planDaily(input: PlanInput): DailyPlan {
     reason,
     notes,
     upcoming,
+    week,
   };
 }
 

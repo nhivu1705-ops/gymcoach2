@@ -220,3 +220,22 @@ describe("dự kiến những ngày tới", () => {
     expect(plan.upcoming[0].title).toBe("Nghỉ chủ động");
   });
 });
+
+describe("tóm tắt tuần", () => {
+  it("số ngày tập, nhẹ, nghỉ cộng lại bằng 7 và khớp với lịch dự kiến", () => {
+    const plan = planDaily(input());
+    const { trainingDays, lightDays, restDays, totalSets } = plan.week;
+    expect(trainingDays + restDays).toBe(7);
+    expect(lightDays).toBe(plan.upcoming.filter((u) => u.light).length);
+    expect(totalSets).toBe(plan.upcoming.reduce((sum, u) => sum + u.sets, 0));
+  });
+
+  it("ngày nghỉ không có hiệp, ngày nhẹ ít hiệp hơn ngày thường", () => {
+    const plan = planDaily(input());
+    for (const u of plan.upcoming) {
+      if (u.cluster === null) expect(u.sets).toBe(0);
+      if (u.light) expect(u.sets).toBeLessThanOrEqual(u.exercises.length * 2);
+    }
+  });
+});
+
