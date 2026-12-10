@@ -250,7 +250,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
               </Card>
             )}
             {plan && dailyCtx && (
-              <PlanStep goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} plan={plan} context={dailyCtx} onContext={updateContext} onShuffle={shuffle} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
+              <PlanStep pinned={initialExercise} goal={goal} onGoal={chooseGoal} model={model} onStart={() => beginWith(start)} onQuickStart={(q) => beginWith(() => startQuick(q))} plan={plan} context={dailyCtx} onContext={updateContext} onShuffle={shuffle} injuries={injuries} onToggleInjury={(z) => setInjuries(toggleZone(injuries, z))} onTimeBoxStart={(sets) => beginWith(() => startTimeBox(sets))} defaultMinutes={onboarding?.minutesPerSession} />
             )}
           </div>
         </>
