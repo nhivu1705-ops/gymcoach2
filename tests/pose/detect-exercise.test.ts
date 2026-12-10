@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectExercise, countCycles, scoreExercise } from "@/lib/pose/detect-exercise";
+import { detectExercise, countCycles, pushWindow, scoreExercise } from "@/lib/pose/detect-exercise";
 import { SQUAT } from "@/lib/pose/exercises/squat";
 import { PUSHUP } from "@/lib/pose/exercises/pushup";
 import type { ExerciseConfig } from "@/lib/pose/exercises/types";
@@ -51,5 +51,24 @@ describe("detectExercise", () => {
   });
   it("trả về null khi không có bài nào", () => {
     expect(detectExercise([], [SQUAT])).toBeNull();
+  });
+});
+
+describe("khớp bắt buộc khi nhận diện", () => {
+  it("bỏ frame thiếu khớp bắt buộc, dù chỉ số chính vẫn đo được", () => {
+    // Thiếu cổ chân: góc hông–gối–cổ chân không xác định nên frame không được tính
+    const frames = squatFrames(SQUAT_ANGLES).map((f) => hideJoint(f, "ankle"));
+    expect(scoreExercise(frames, SQUAT)).toBeNull();
+  });
+});
+
+describe("pushWindow", () => {
+  it("giữ tối đa size frame mới nhất và không đổi mảng cũ", () => {
+    const w = [1, 2, 3];
+    expect(pushWindow(w, 4, 3)).toEqual([2, 3, 4]);
+    expect(w).toEqual([1, 2, 3]);
+  });
+  it("chưa đầy thì chỉ thêm vào", () => {
+    expect(pushWindow([1], 2, 5)).toEqual([1, 2]);
   });
 });

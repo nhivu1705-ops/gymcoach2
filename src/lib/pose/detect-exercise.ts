@@ -4,7 +4,7 @@
 // đẩy và bench đều gập khuỷu) thì trả về null, vì đoán sai còn tệ hơn để người dùng tự chọn.
 import { measure } from "./metrics";
 import type { ExerciseConfig } from "./exercises/types";
-import type { Landmarks } from "./landmarks";
+import { visibleSide, type Landmarks } from "./landmarks";
 
 /** Số chu kỳ xuống–lên tối thiểu để coi là đang tập bài đó. Một chu kỳ dễ bị nhiễu. */
 export const MIN_CYCLES = 2;
@@ -42,12 +42,17 @@ export function countCycles(series: readonly number[], descendBelow: number, asc
 export function scoreExercise(frames: readonly Landmarks[], ex: ExerciseConfig): DetectionScore | null {
   if (ex.mode === "hold") return null;
   const series: number[] = [];
+  // Một frame chỉ tính khi đủ khớp bắt buộc của bài thấy rõ; nếu không, chỉ số chính có thể
+  // đo ra số giả khi thiếu khớp (ví dụ thiếu cổ chân).
+  let usable = 0;
   for (const lm of frames) {
+    if (!ex.requiredJoints.every((j) => visibleSide(lm, j) !== null)) continue;
+    usable += 1;
     const v = measure(ex.metrics.primary, lm);
     if (v !== null) series.push(v);
   }
   if (frames.length === 0) return null;
-  const coverage = series.length / frames.length;
+  const coverage = usable / frames.length;
   if (coverage < MIN_COVERAGE || series.length === 0) return null;
   const range = Math.max(...series) - Math.min(...series);
   return {
@@ -68,4 +73,13 @@ export function detectExercise(frames: readonly Landmarks[], candidates: readonl
   const [best, second] = scored;
   if (second && second.cycles === best.cycles && second.range >= best.range * AMBIGUITY_RATIO) return null;
   return best;
+}
+
+/**
+ * Thêm một frame vào cửa sổ, giữ tối đa `size` frame mới nhất. Không đổi mảng đầu vào.
+ * Dùng cho nhận diện liên tục: cửa sổ đủ dài để thấy ít nhất hai chu kỳ.
+ */
+export function pushWindow<T>(window: readonly T[], next: T, size: number): T[] {
+  const out = [...window, next];
+  return out.length > size ? out.slice(out.length - size) : out;
 }
