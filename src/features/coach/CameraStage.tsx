@@ -97,7 +97,11 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
   }, [set.exercise, set.setNumber]);
   useEffect(() => {
     voiceRef.current = voiceOn;
-    localeRef.current = locale;
+    if (localeRef.current !== locale) {
+      // Đổi ngôn ngữ giữa buổi thì tạo lại chính sách đọc để câu nhắc theo đúng ngôn ngữ mới
+      localeRef.current = locale;
+      policyRef.current = createSpeechPolicy({ cueCooldownMs: getCueCooldownMs(), locale });
+    }
     sfxRef.current = sfxOn;
     onCalibratedRef.current = onCalibrated;
     onSetDoneRef.current = onSetDone;
