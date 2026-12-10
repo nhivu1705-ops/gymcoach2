@@ -25,7 +25,6 @@ import {
   weekStatus,
   type SessionRecord,
 } from "@/lib/progress/history";
-import { BackupPanel } from "./BackupPanel";
 import { MuscleHeatmap } from "./MuscleHeatmap";
 import { ChallengesPanel } from "./ChallengesPanel";
 import { ShareCardPanel } from "./ShareCardPanel";
@@ -42,7 +41,6 @@ import { VideoReviewCard } from "./VideoReviewCard";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import type { Feeling } from "@/lib/session/workout";
 import { sessionsToCsv } from "@/lib/progress/csv";
-import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
 
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
@@ -213,8 +211,6 @@ export function ProgressApp() {
         </Section>
 
         <Section id="du-lieu" title={t("pg.sec.data")} hint={t("pg.sec.data.hint")}>
-          <AccountCard />
-          <BackupPanel />
         </Section>
       </div>
     </>
