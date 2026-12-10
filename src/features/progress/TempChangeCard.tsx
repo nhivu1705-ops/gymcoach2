@@ -55,7 +55,7 @@ export function TempChangeCard({ todayKey }: { todayKey: string }) {
         <label className="flex flex-col gap-1 text-xs font-bold text-muted">
           {t("tc.field.kind")}
           <select value={kind} onChange={(e) => setKind(e.target.value as TempKind)} className="tap-target rounded-xl border border-border bg-surface-2 px-3 text-sm text-text">
-            {(Object.keys(KIND_LABEL) as TempKind[]).map((k) => (
+            {(Object.keys(KIND_KEY) as TempKind[]).map((k) => (
               <option key={k} value={k}>
                 {kindLabel(k)}
               </option>
