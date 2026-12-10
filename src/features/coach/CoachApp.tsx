@@ -23,7 +23,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EXERCISES, type ExerciseId } from "@/lib/pose/exercises";
 import { useExerciseTuning } from "./useExerciseTuning";
 import { Card } from "@/components/ui/Card";
-import { buildCustomSets, type SetPlan } from "@/lib/session/plan";
+import { buildCustomSets, targetOf, type SetPlan } from "@/lib/session/plan";
 import { createWorkout, workoutReducer, type Feeling } from "@/lib/session/workout";
 import { saveFeeling } from "@/lib/storage";
 import { HISTORY_KEY, isSessionRecord, type SessionRecord } from "@/lib/progress/history";
@@ -48,6 +48,10 @@ const EMPTY_ZONES: InjuryZone[] = [];
 
 // Điều phối 4 bước của buổi tập: lộ trình → vào vị trí → đang tập → nghỉ & tổng kết
 // Chờ tải tinh chỉnh ngưỡng xong rồi mới dựng buổi tập, để mọi lượt đếm dùng đúng cấu hình
+// Cấu hình mặc định khi vào thẳng bài từ thư viện
+const DIRECT_SETS = 2;
+const DIRECT_REST_SEC = 45;
+
 export function CoachApp(props: { initialExercise?: ExerciseId; routineId?: string }) {
   const { t } = useLocale();
   const ready = useExerciseTuning();
@@ -186,6 +190,23 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
     });
   };
 
+  // Vào từ thư viện ("Tập bài này"): bắt đầu ngay bài đó thay vì dừng ở lộ trình. Vẫn qua khởi động
+  // (có nút bỏ qua) và chọn nguồn hình như thường. Chỉ chạy một lần khi vào trang; "Thoát" về lộ trình.
+  // Giữ bản mới nhất của hành động để effect một lần không cần phụ thuộc hàm tạo lại mỗi lần render
+  const directLaunch = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    directLaunch.current = () =>
+      beginWith(() =>
+        startQuick({ exercise: initialExercise!, sets: DIRECT_SETS, target: targetOf(goal, initialExercise!), restSec: DIRECT_REST_SEC }),
+      );
+  });
+  const directStarted = useRef(false);
+  useEffect(() => {
+    if (!initialExercise || directStarted.current) return;
+    directStarted.current = true;
+    directLaunch.current();
+  }, [initialExercise]);
+
   const onFeel = (feeling: Feeling) => {
     if (!record) return;
     saveFeeling({
@@ -257,7 +278,7 @@ function CoachAppInner({ initialExercise, routineId }: { initialExercise?: Exerc
       )}
 
       {showHeader && set && state.stage !== "done" && (
-        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 md:px-8">
+        <div className="flex items-center justify-between gap-3 border-b border-border py-3 pl-5 pr-24 md:px-8">
           <div className="text-sm">
             <span className="font-bold text-accent">{EXERCISES[set.exercise].name}</span>
             <span className="text-muted">
