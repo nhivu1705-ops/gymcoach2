@@ -24,7 +24,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/progress", label: "nav.progress", short: "nav.short.progress", icon: "progress", mobile: true, group: "nav.group.track" },
   { href: "/chat", label: "nav.chat", short: "nav.short.chat", icon: "chat", mobile: false, group: "nav.group.more" },
   { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false, group: "nav.group.more" },
-  { href: "/expert", label: "nav.expert", short: "nav.expert", icon: "expert", mobile: false, group: "nav.group.more" },
   { href: "/gyms", label: "nav.gyms", short: "nav.gyms", icon: "map", mobile: false, group: "nav.group.more" },
   { href: "/buddy", label: "nav.buddy", short: "nav.buddy", icon: "pair", mobile: false, group: "nav.group.more" },
 ];
