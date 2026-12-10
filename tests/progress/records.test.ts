@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { personalRecords } from "@/lib/progress/records";
+import { bestOneRmByExercise, personalRecords } from "@/lib/progress/records";
 import { monthGrid } from "@/lib/progress/calendar";
 import { sessionAsText } from "@/lib/progress/copy-text";
 import type { SessionRecord } from "@/lib/progress/history";
@@ -62,5 +62,29 @@ describe("máy tính đĩa tạ", () => {
   });
   it("tải nhỏ hơn thanh thì không có đĩa", () => {
     expect(platesPerSide(10).perSide).toEqual([]);
+  });
+});
+
+describe("1RM ước lượng theo bài", () => {
+  const wset = (exercise: SessionRecord["sets"][number]["exercise"], validReps: number, weightKg: number | null): SessionRecord["sets"][number] => ({
+    ...set(exercise, validReps), weightKg,
+  });
+  it("chọn 1RM cao nhất và giữ tạ, rep đã dùng để tính", () => {
+    const r = bestOneRmByExercise([
+      s("a", 1, [wset("squat", 5, 100)]),
+      s("b", 3, [wset("squat", 8, 90)]),
+    ]);
+    // 100 × (1 + 5/30) = 116.7 ; 90 × (1 + 8/30) = 114.0
+    expect(r).toEqual([{ exercise: "squat", oneRm: 116.7, weightKg: 100, reps: 5, date: "2026-12-01" }]);
+  });
+  it("bỏ qua hiệp không ghi tạ, không có rep chuẩn, hoặc bài giữ tư thế", () => {
+    const r = bestOneRmByExercise([
+      s("a", 1, [wset("squat", 5, null), wset("squat", 0, 100), wset("plank", 30, 10)]),
+    ]);
+    expect(r).toEqual([]);
+  });
+  it("tạo 1RM cho nhiều bài và sắp xếp giảm dần", () => {
+    const r = bestOneRmByExercise([s("a", 1, [wset("pushup", 10, 20), wset("squat", 5, 100)])]);
+    expect(r.map((x) => x.exercise)).toEqual(["squat", "pushup"]);
   });
 });
