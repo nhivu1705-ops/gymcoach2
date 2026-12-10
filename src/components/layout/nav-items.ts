@@ -26,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/community", label: "nav.community", short: "nav.short.community", icon: "users", mobile: false, group: "nav.group.more" },
   { href: "/gyms", label: "nav.gyms", short: "nav.gyms", icon: "map", mobile: false, group: "nav.group.more" },
   { href: "/buddy", label: "nav.buddy", short: "nav.buddy", icon: "pair", mobile: false, group: "nav.group.more" },
+  { href: "/settings", label: "nav.settings", short: "nav.settings", icon: "rules", mobile: false, group: "nav.group.more" },
 ];
 
 /** Thanh điều hướng khi đăng nhập bằng tài khoản quản trị: chỉ các mục quản trị. */

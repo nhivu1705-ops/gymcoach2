@@ -35,7 +35,6 @@ import { GoalsCard } from "./GoalsCard";
 import { CardioCard } from "./CardioCard";
 import { VolumeCard } from "./VolumeCard";
 import { CorrectionsCard } from "./CorrectionsCard";
-import { VoiceSettingsCard } from "./VoiceSettingsCard";
 import { CalendarCard } from "./CalendarCard";
 import { TempChangeCard } from "./TempChangeCard";
 import { WeeklyReportCard } from "./WeeklyReportCard";
@@ -45,7 +44,6 @@ import type { Feeling } from "@/lib/session/workout";
 import { sessionsToCsv } from "@/lib/progress/csv";
 import { AccountCard } from "@/features/auth/AccountCard";
 import { BodyMetrics } from "./BodyMetrics";
-import { ReminderCard } from "./ReminderCard";
 
 const isHistoryList = (v: unknown): v is SessionRecord[] => Array.isArray(v) && v.every(isSessionRecord);
 const EMPTY: SessionRecord[] = [];
@@ -217,8 +215,6 @@ export function ProgressApp() {
         <Section id="du-lieu" title={t("pg.sec.data")} hint={t("pg.sec.data.hint")}>
           <AccountCard />
           <BackupPanel />
-          <ReminderCard sessions={history} />
-          <VoiceSettingsCard />
         </Section>
       </div>
     </>
