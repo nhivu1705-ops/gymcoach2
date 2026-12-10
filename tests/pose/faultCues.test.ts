@@ -27,3 +27,19 @@ describe("faultCuesOf", () => {
     expect(rule.highlight).toEqual(["knee"]);
   });
 });
+
+describe("faultCuesOf với số đo thực tế", () => {
+  it("gắn giá trị xấu nhất và đơn vị theo chỉ số", () => {
+    const rule = { ...fault("torso", "minor"), metric: "torso", when: "above", threshold: 50 } as FaultRule;
+    const [cue] = faultCuesOf([rule], { worst: { torso: 62.34 }, unitOf: () => "°" });
+    expect(cue.measured).toEqual({ value: 62.3, limit: 50, when: "above", unit: "°" });
+  });
+  it("không gắn số đo khi chưa có giá trị", () => {
+    const [cue] = faultCuesOf([fault("a", "minor")], { worst: {}, unitOf: () => "°" });
+    expect(cue.measured).toBeUndefined();
+  });
+  it("giữ hành vi cũ khi không truyền số đo", () => {
+    const [cue] = faultCuesOf([fault("a", "minor")]);
+    expect(cue).not.toHaveProperty("measured");
+  });
+});

@@ -23,12 +23,12 @@ describe("xác nhận lỗi qua nhiều khung hình", () => {
     expect(done.valid).toBe(true);
   });
 
-  it("lỗi kéo dài đủ 4 khung hình thì được tính", () => {
+  it("lỗi nhẹ kéo dài đủ 4 khung hình thì được ghi nhận, rep vẫn chuẩn", () => {
     const leans = DEEP_KNEES.map((_, i) => (i >= 5 && i <= 8 ? 60 : 10));
     const rs = run(SQUAT, withLean(leans));
     const done = rs.find((r) => r.completedRep)!.completedRep!;
-    expect(done.majorFaults).toEqual(["torso"]);
-    expect(done.valid).toBe(false);
+    expect(done.minorFaults).toEqual(["torso"]);
+    expect(done.valid).toBe(true);
   });
 
   it("3 khung vi phạm rồi một khung tốt thì chuỗi bị reset, không được tính", () => {
@@ -42,6 +42,6 @@ describe("xác nhận lỗi qua nhiều khung hình", () => {
     const leans = DEEP_KNEES.map((_, i) => (i === 6 ? 60 : 10));
     const rs = run(SQUAT, withLean(leans), { faultConfirmFrames: 1 });
     const done = rs.find((r) => r.completedRep)!.completedRep!;
-    expect(done.majorFaults).toEqual(["torso"]);
+    expect(done.minorFaults).toEqual(["torso"]);
   });
 });

@@ -39,15 +39,16 @@ describe("squat", () => {
     expect(rs.some((r) => r.cue?.includes("Xuống sâu"))).toBe(true);
   });
 
-  it("lưng cúi quá nhiều là lỗi nặng: không tính rep chuẩn, tô đỏ vai và hông", () => {
+  it("lưng cúi quá nhiều là lỗi nhẹ: vẫn tính rep chuẩn, nhưng vẫn nhắc và tô đỏ vai và hông", () => {
     const seq = [
-      [180, 10], [150, 10], [120, 30], [100, 60], [95, 60], [90, 60], [95, 60], [120, 60], [150, 30], [180, 10], [180, 10], [180, 10],
+      [180, 10], [150, 10], [120, 30], [100, 60], [95, 60], [80, 60], [95, 60], [120, 60], [150, 30], [180, 10], [180, 10], [180, 10],
     ] as const;
     const rs = run(SQUAT, seq.map(([k, l]) => squatPose({ knee: k, lean: l })));
-    expect(last(rs).validReps).toBe(0);
+    expect(last(rs).validReps).toBe(1);
     expect(last(rs).totalAttempts).toBe(1);
     const done = rs.find((r) => r.completedRep)!.completedRep!;
-    expect(done.majorFaults).toEqual(["torso"]);
+    expect(done.majorFaults).toEqual([]);
+    expect(done.minorFaults).toEqual(["torso"]);
     const during = rs.find((r) => r.activeFaults.includes("torso"))!;
     expect(during.highlightJoints).toEqual(expect.arrayContaining(["shoulder", "hip"]));
     expect(during.cue).toBe("Giữ lưng thẳng, ngực mở");

@@ -13,7 +13,8 @@ import { describeMetrics, type MetricReading } from "@/lib/pose/debug";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { Landmarks } from "@/lib/pose/landmarks";
 import type { FaultCue } from "@/lib/pose/faultCues";
-import { createSpeechPolicy } from "@/lib/voice/policy";
+import { createSpeechPolicy, JOINT_VI } from "@/lib/voice/policy";
+import { liveSpeech, LIVE_TIMEOUT_MS, shouldAskLive, type LiveCueFacts } from "@/lib/voice/live-cue";
 import { recordRep, type SetStats } from "@/lib/session/workout";
 import { validUnit, type SetPlan } from "@/lib/session/plan";
 import { drawSkeleton } from "./draw";
@@ -199,9 +200,54 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
       });
     };
 
-    // Đọc mọi lỗi đang có, lỗi nặng trước. Mỗi lỗi có cooldown riêng nên không bị đọc lặp mỗi frame.
+    // Lời AI viết theo lỗi và số đo thật, mỗi lỗi hỏi lại sau một khoảng, và chỉ một yêu cầu tại một thời điểm.
+    // Quá thời gian hoặc lỗi mạng thì đọc câu có sẵn, nên người tập không bao giờ im lặng vì AI chậm.
+    const liveAskAt = new Map<string, number>();
+    let liveBusy = false;
+    const askLive = async (facts: LiveCueFacts): Promise<string | null> => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), LIVE_TIMEOUT_MS);
+      try {
+        const res = await fetch("/api/coach-live", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ facts }),
+          signal: ctrl.signal,
+        });
+        if (!res.ok) return null;
+        const data = (await res.json()) as { text?: unknown };
+        return typeof data.text === "string" && data.text.trim() !== "" ? data.text : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
     const speakRepFaults = (faults: readonly FaultCue[], now: number, turn: number) => {
-      for (const f of faults) speak(policy.repCue(cueSpeech(spokenCue(CUE_BANK, set.exercise, f.id, f.cue, turn), f.joints), now, f.id));
+      for (const f of faults) {
+        const scripted = cueSpeech(spokenCue(CUE_BANK, set.exercise, f.id, f.cue, turn), f.joints);
+        const cfg = EXERCISES[set.exercise];
+        const canAsk = voiceRef.current && localeRef.current === "vi" && !liveBusy && shouldAskLive(liveAskAt.get(f.id), now);
+        if (!canAsk) {
+          speak(policy.repCue(scripted, now, f.id));
+          continue;
+        }
+        liveAskAt.set(f.id, now);
+        liveBusy = true;
+        const facts: LiveCueFacts = {
+          exercise: cfg.name,
+          fault: cfg.faults.find((x) => x.id === f.id)?.label ?? f.id,
+          cue: f.cue,
+          joints: f.joints.map((j) => JOINT_VI[j]),
+          measured: f.measured ?? null,
+          repNumber: turn,
+        };
+        void askLive(facts).then((live) => {
+          liveBusy = false;
+          const text = live ? liveSpeech(live) : scripted;
+          speak(policy.repCue(text, performance.now(), f.id));
+        });
+      }
     };
     // Bài giữ tư thế không có rep nên dùng cooldown theo thời gian
     const speakHoldFaults = (faults: readonly FaultCue[], now: number, turn: number) => {
