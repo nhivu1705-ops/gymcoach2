@@ -209,9 +209,6 @@ export function ProgressApp() {
           <MuscleHeatmap sessions={history} todayKey={todayKey} />
           <BodyMetrics todayKey={todayKey} />
         </Section>
-
-        <Section id="du-lieu" title={t("pg.sec.data")} hint={t("pg.sec.data.hint")}>
-        </Section>
       </div>
     </>
   );
