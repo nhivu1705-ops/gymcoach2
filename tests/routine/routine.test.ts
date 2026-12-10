@@ -20,8 +20,8 @@ describe("buổi tập tùy chỉnh", () => {
     expect(sets[2].targetReps).toBe(30);
   });
   it("kiểm tra tên, số bài và giới hạn", () => {
-    expect(validateRoutine({ name: "  ", items: routine.items })).toContain("Đặt tên cho buổi tập.");
-    expect(validateRoutine({ name: "x", items: [] })).toContain("Thêm ít nhất một bài.");
+    expect(validateRoutine({ name: "  ", items: routine.items }).map((e) => e.key)).toContain("rt.err.name");
+    expect(validateRoutine({ name: "x", items: [] }).map((e) => e.key)).toContain("rt.err.empty");
     const many = Array.from({ length: MAX_ITEMS + 1 }, () => routine.items[0]);
     expect(validateRoutine({ name: "x", items: many }).length).toBe(1);
     expect(validateRoutine(routine)).toEqual([]);
