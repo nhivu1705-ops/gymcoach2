@@ -103,17 +103,17 @@ export function PtChatPanel() {
 
       <Card className="p-3">
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
-          <label className="sr-only" htmlFor="pt-input">Nhắn PT</label>
+          <label className="sr-only" htmlFor="pt-input">{t("pt.srLabel")}</label>
           <input
             id="pt-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             maxLength={PT_MSG_MAX}
-            placeholder="Nhắn cho PT…"
+            placeholder={t("pt.ph")}
             className="min-w-0 flex-1 rounded-full border border-border bg-surface px-4 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-accent"
           />
           <button type="submit" disabled={busy || !input.trim()} className="rounded-full bg-accent px-5 py-2.5 text-sm font-black text-accent-ink disabled:opacity-40">
-            Gửi
+            {t("pt.send")}
           </button>
         </form>
       </Card>

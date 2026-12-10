@@ -110,14 +110,14 @@ function AskForm({ onPosted }: { onPosted: () => void }) {
         <label className="flex flex-col gap-1 text-sm font-semibold">
           {t("cm.field.title")}
           <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} placeholder={t("cm.placeholder.title")} />
-          <span className="text-xs font-normal text-muted">Ít nhất {TITLE_MIN} ký tự</span>
+          <span className="text-xs font-normal text-muted">{t("cm.minChars", { n: TITLE_MIN })}</span>
         </label>
         <label className="flex flex-col gap-1 text-sm font-semibold">
           {t("cm.field.tag")}
           <input className={field} value={tag} onChange={(e) => setTag(e.target.value)} maxLength={TAG_MAX} placeholder="Squat, Plank…" />
         </label>
         <label className="flex flex-col gap-1 text-sm font-semibold">
-          Chi tiết
+          {t("cm.detail")}
           <textarea className={`${field} min-h-28`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={BODY_MAX} />
         </label>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}

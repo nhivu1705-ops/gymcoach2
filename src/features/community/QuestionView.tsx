@@ -84,7 +84,7 @@ export function QuestionView({ id }: { id: string }) {
               onClick={() => (loggedIn ? helpful(a.id) : setNotice(t("cm.loginHelpful")))}
               className="w-fit rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted hover:text-text"
             >
-              Hữu ích · {a.helpful}
+              {t("cm.helpfulBtn", { n: a.helpful })}
             </button>
           </Card>
         ))}

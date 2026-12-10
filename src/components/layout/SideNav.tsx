@@ -56,7 +56,7 @@ export function SideNav() {
         </span>
         <div className="leading-none">
           <div className="text-base font-black tracking-tight">GymCoach</div>
-          <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-muted">Tập tại nhà</div>
+          <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-muted">{t("nav.brandTag")}</div>
         </div>
       </div>
       <nav aria-label={t("nav.aria.main")} className="flex flex-col gap-1">
