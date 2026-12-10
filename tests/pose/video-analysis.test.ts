@@ -27,7 +27,8 @@ describe("phân tích video: rep và lỗi theo thời điểm", () => {
     // Thân nghiêng 60° suốt rep, đủ lâu để vượt xác nhận 4 khung
     const leaned = DEEP.map((knee, i) => ({ tMs: i * 100, landmarks: squatPose({ knee, lean: 60 }) }));
     const r = analyzeVideoFrames(SQUAT, leaned);
-    expect(r.validReps).toBe(0);
+    // Lưng nghiêng là lỗi nhẹ nên rep vẫn tính là chuẩn, chỉ được ghi lại để nhắc
+    expect(r.validReps).toBe(1);
     const torso = r.moments.find((m) => m.id === "torso");
     expect(torso).toBeDefined();
     expect(torso!.rep).toBe(1);

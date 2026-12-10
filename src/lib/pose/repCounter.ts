@@ -57,6 +57,8 @@ type Stats = {
   run: Record<string, number>;
   /** Lỗi đã vi phạm đủ liên tiếp trong rep này. */
   confirmed: Record<string, boolean>;
+  /** Giá trị xấu nhất của mỗi lỗi trong rep, để nhắc kèm số đo. */
+  worst: Record<string, number>;
 };
 
 function addStats(
@@ -75,6 +77,10 @@ function addStats(
     const v = values[f.metric];
     const bad = v !== null && v !== undefined && (f.when === "above" ? v > f.threshold : v < f.threshold);
     stats.run[f.id] = bad ? (stats.run[f.id] ?? 0) + 1 : 0;
+    if (bad && v !== null && v !== undefined) {
+      const prev = stats.worst[f.id];
+      stats.worst[f.id] = prev === undefined ? v : f.when === "above" ? Math.max(prev, v) : Math.min(prev, v);
+    }
     if (stats.run[f.id] >= confirmFrames) stats.confirmed[f.id] = true;
   }
 }
@@ -157,7 +163,7 @@ export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions
       if (phase === "up") {
         if (smoothed < config.descendBelow) {
           phase = "down";
-          stats = { min: {}, max: {}, run: {}, confirmed: {} };
+          stats = { min: {}, max: {}, run: {}, confirmed: {}, worst: {} };
           startedAt = t;
           addStats(stats, values, config.faults, faultConfirmFrames);
         }
@@ -175,7 +181,10 @@ export function createRepCounter(config: ExerciseConfig, opts: RepCounterOptions
       const highlight = new Set<Joint>(active.flatMap((f) => f.highlight));
 
       // Đọc hết mọi lỗi đang có, không chỉ lỗi đầu tiên
-      const faultCues = faultCuesOf(active);
+      const faultCues = faultCuesOf(active, {
+        worst: stats?.worst ?? {},
+        unitOf: (metric) => (config.metrics[metric]?.kind === "ratio" || config.metrics[metric]?.kind === "heelLift" ? "tỉ lệ" : "°"),
+      });
       if (faultCues.length === 0 && completedRep && !completedRep.reachedGoal) {
         faultCues.push({ id: "depth", severity: "minor", cue: "Xuống sâu thêm chút để tính là rep chuẩn.", joints: [] });
       }

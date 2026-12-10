@@ -23,7 +23,8 @@ export const SQUAT: ExerciseConfig = {
     {
       id: "torso",
       label: "Lưng cúi quá nhiều",
-      severity: "major",
+      // Lỗi nhẹ: vẫn nhắc, nhưng không làm mất rep chuẩn. Người dùng thấy rep khó đếm khi lỗi này là nặng.
+      severity: "minor",
       metric: "torso",
       when: "above",
       threshold: 50,
