@@ -16,6 +16,5 @@ export const LEG_PRESS: ExerciseConfig = {
   ascendAbove: 160,
   goalAngle: 100,
   faults: [
-    { id: "heel", label: "Gót chân nhấc lên", severity: "minor", metric: "heel", when: "above", threshold: 0.08, highlight: ["ankle"], cue: "Giữ gót chân ép chặt bàn đạp" },
   ],
 };

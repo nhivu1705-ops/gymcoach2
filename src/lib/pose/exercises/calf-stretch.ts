@@ -25,6 +25,5 @@ export const CALF_STRETCH: ExerciseConfig = {
     highlight: ["knee"],
   },
   faults: [
-    { id: "heel", label: "Gót nhấc khỏi sàn", severity: "major", metric: "heel", when: "above", threshold: 0.05, highlight: ["ankle"], cue: "Ấn gót chân sau xuống sàn" },
   ],
 };

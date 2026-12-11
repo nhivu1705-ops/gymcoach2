@@ -27,15 +27,5 @@ export const COSSACK_SQUAT: ExerciseConfig = {
       highlight: ["shoulder", "hip"],
       cue: "Giữ ngực mở, lưng thẳng",
     },
-    {
-      id: "heel",
-      label: "Gót nhấc khỏi sàn",
-      severity: "major",
-      metric: "heel",
-      when: "above",
-      threshold: 0.05,
-      highlight: ["ankle"],
-      cue: "Ép cả bàn chân xuống sàn",
-    },
   ],
 };

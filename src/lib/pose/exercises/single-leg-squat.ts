@@ -18,6 +18,5 @@ export const SINGLE_LEG_SQUAT: ExerciseConfig = {
   goalAngle: 100,
   faults: [
     { id: "torso", label: "Lưng cúi quá nhiều", severity: "major", metric: "torso", when: "above", threshold: 50, highlight: ["shoulder", "hip"], cue: "Giữ lưng thẳng, ngực mở" },
-    { id: "heel", label: "Gót chân nhấc lên", severity: "minor", metric: "heel", when: "above", threshold: 0.08, highlight: ["ankle"], cue: "Gót chân giữ chặt sàn" },
   ],
 };
