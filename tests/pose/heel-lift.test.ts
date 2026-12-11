@@ -41,16 +41,16 @@ describe("gót nhấc khỏi sàn (heelLift)", () => {
     expect(measure(SQUAT.metrics.heel, squatPose({ knee: 180 }))).toBeNull();
   });
 
-  it("gót nhấc kéo đủ 4 khung là lỗi nhẹ: nhắc nhưng rep vẫn chuẩn", () => {
+  it("squat không còn chấm lỗi gót nhấc: rep vẫn chuẩn, không có lỗi gót", () => {
     const frames = DEEP_KNEES.map((knee, i) =>
       withFeet(squatPose({ knee }), i >= 5 && i <= 8 ? 0.2 : 0),
     );
     const counter = createRepCounter(SQUAT);
     const rs: RepFrame[] = frames.map((lm, i) => counter.update(lm, i * 100));
     const done = rs.find((r) => r.completedRep)!.completedRep!;
-    expect(done.minorFaults).toEqual(["heel"]);
+    expect(done.minorFaults).toEqual([]);
     expect(done.majorFaults).toEqual([]);
     expect(done.valid).toBe(true);
-    expect(rs.some((r) => r.faultCues.some((f) => f.id === "heel"))).toBe(true);
+    expect(rs.some((r) => r.faultCues.some((f) => f.id === "heel"))).toBe(false);
   });
 });
