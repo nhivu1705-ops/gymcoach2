@@ -194,19 +194,22 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     // Các câu xếp vào hàng và đọc lần lượt, không đè lên nhau. Cùng khoá thì câu mới thay câu chờ cũ.
     const queue = createSpeechQueue();
     let playing = false;
+    // Khi effect dọn dẹp (kết thúc hiệp, rời màn tập) thì không đọc thêm câu nào của hiệp này
+    let disposed = false;
     const pump = () => {
-      if (playing) return;
+      if (playing || disposed) return;
       const item = queue.next(performance.now());
       if (!item) return;
       playing = true;
       void playAi(item.text).then((ok) => {
-        if (!ok) speakText(item.text, "vi");
         playing = false;
+        if (disposed) return;
+        if (!ok) speakText(item.text, "vi");
         pump();
       });
     };
     const speak = (u: { kind: string; text: string } | null, interrupt = false, key?: string) => {
-      if (!u || !voiceRef.current) return;
+      if (!u || !voiceRef.current || disposed) return;
       if (localeRef.current !== "vi") {
         speakText(u.text, localeRef.current, { interrupt });
         return;
@@ -429,7 +432,12 @@ export function CameraStage({ stage, set, landmarker, choice, voiceOn, onToggleV
     };
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      disposed = true;
+      queue.clear();
+      stopAi();
+    };
   }, [landmarker, stage, set, kind, videoRef, restartFile, noPersonHint, holdStillHint, locale]);
 
   const mirrored = choice.kind === "camera" && choice.facing === "user";
