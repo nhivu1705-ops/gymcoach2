@@ -26,7 +26,7 @@ Hiện tất cả ngưỡng đều là **kinh nghiệm, chưa kiểm chứng b�
 | side-leg-raise | lean | nặng | lean | vượt | 10 | Giữ thân thẳng, chỉ đá chân | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
 | squat | torso | nặng | torso | vượt | 50 | Giữ lưng thẳng, ngực mở | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
 | squat | kneeCave | nhẹ | kneeGap | dưới | 0.75 | Đẩy đầu gối ra theo hướng mũi chân | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
-| squat | heel | nhẹ | heel | vượt | 0.08 | Gót chân giữ chặt sàn | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
+| squat | heel | nhẹ | heel | vượt | 0.15 | Gót chân giữ chặt sàn | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
 | step-up | torso | nặng | torso | vượt | 45 | Giữ ngực mở, đứng thẳng lên bục | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
 | sumo-squat | torso | nặng | torso | vượt | 45 | Giữ ngực mở, lưng thẳng | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
 | wall-sit | high | nặng | primary | vượt | 115 | Hạ hông thấp hơn | 〔kinh nghiệm〕, chưa kiểm chứng bằng video |
